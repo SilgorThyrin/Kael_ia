@@ -1,0 +1,81 @@
+import requests
+from core.api_manager import _load
+
+MODELOS_FALLBACK = {
+    "gemini": ["gemini-3-flash-preview"],
+    "groq": ["qwen/qwen3.8-27b", "openai/gpt-oss-20b", "allam-2-7b"],
+    "nvidia": ["minimaxai/minimax-m3.1-flash", "mistralai/mistral-large-4-1t-a52b"],
+    "mistral": ["mistral-small-latest"],
+    "deepseek": ["deepseek-chat"],
+    "openai": ["gpt-4o-mini"],
+    "openrouter": ["google/gemma-4-26b-a4b-it:free"],
+}
+
+BASE_URLS = {
+    "gemini": "https://generativelanguage.googleapis.com/v1beta",
+    "groq": "https://api.groq.com/openai/v1",
+    "mistral": "https://api.mistral.ai/v1",
+    "nvidia": "https://integrate.api.nvidia.com/v1",
+    "deepseek": "https://api.deepseek.com/v1",
+    "openai": "https://api.openai.com/v1",
+    "openrouter": "https://openrouter.ai/api/v1",
+}
+
+def _chamar_gemini(api_key, modelo, user_msg, timeout=10):
+    url = f"{BASE_URLS['gemini']}/models/{modelo}:generateContent?key={api_key}"
+    payload = {
+        "contents": [{"role": "user", "parts": [{"text": user_msg}]}],
+        "generationConfig": {"temperature": 0.7, "maxOutputTokens": 2048},
+    }
+    r = requests.post(url, json=payload, timeout=timeout)
+    if r.status_code == 200:
+        return r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+    raise Exception(f"HTTP {r.status_code}: {r.text[:150]}")
+
+def _chamar_openai_compat(api_key, base_url, modelo, user_msg, timeout=10):
+    url = f"{base_url.rstrip('/')}/chat/completions"
+    headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
+    payload = {
+        "model": modelo,
+        "messages": [{"role": "user", "content": user_msg}],
+        "temperature": 0.7,
+        "max_tokens": 2048,
+    }
+    r = requests.post(url, headers=headers, json=payload, timeout=timeout)
+    if r.status_code == 200:
+        return r.json()["choices"][0]["message"]["content"].strip()
+    raise Exception(f"HTTP {r.status_code}: {r.text[:150]}")
+
+def gerar_resposta_cloud(user_msg, sys_prompt=""):
+    cfg = _load()
+    providers = cfg.get("providers", {})
+    ordem = ["gemini", "groq", "nvidia", "mistral", "deepseek", "openai", "openrouter"]
+
+    for prov_nome in ordem:
+        prov = providers.get(prov_nome, {})
+        api_key = prov.get("api_key")
+        if not api_key or "teste" in api_key.lower() or "quebrada" in api_key.lower() or len(api_key) < 10:
+            continue
+
+        modelos = MODELOS_FALLBACK.get(prov_nome, [])
+        # Se o config tiver um modelo específico, tenta ele primeiro
+        modelo_config = prov.get("model")
+        if modelo_config and modelo_config not in modelos:
+            modelos = [modelo_config] + modelos
+
+        for modelo in modelos:
+            try:
+                print(f"[FALLBACK] Tentando {prov_nome} / {modelo}...")
+                if prov_nome == "gemini":
+                    return _chamar_gemini(api_key, modelo, user_msg)
+                else:
+                    base_url = prov.get("base_url") or BASE_URLS.get(prov_nome, "")
+                    if not base_url:
+                        continue
+                    return _chamar_openai_compat(api_key, base_url, modelo, user_msg)
+            except Exception as e:
+                print(f"[FALLBACK] {prov_nome}/{modelo} falhou: {e}")
+                continue  # tenta próximo modelo do mesmo provedor
+
+    print("[FALLBACK] Todas as APIs e modelos falharam!")
+    return None

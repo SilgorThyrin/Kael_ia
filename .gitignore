@@ -1,0 +1,43 @@
+# Modelos de IA e Arquivos Pesados
+*.gguf
+*.bin
+*.safetensors
+*.pt
+*.pth
+
+# Logs e Bancos de Dados Locais
+*.log
+*.db
+*.sqlite
+*.sqlite3
+kael_memoria_longo_prazo.db
+
+# Cache e Ambientes Virtuais
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+env/
+.venv/
+
+# Arquivos de Sistema e IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Chaves de API e Dados Sensíveis (se houver)
+.env
+*.key
+arquivos-de-inteligencia/
+
+# Diretórios de Sandbox e Testes Temporários
+sandbox_testes/temp_*
+config_apis.json
+config_apis.template.json
+config_apis.json
+config_apis.template.json
+config_apis.json
+config_apis.template.json

@@ -1,0 +1,18 @@
+[
+  {
+    "id": 1,
+    "titulo": "Organizar e limpar arquivos de backup da raiz do Kael_ia",
+    "categoria": "ti",
+    "prioridade": "media",
+    "status": "pendente",
+    "criada_em": "2026-11-25 14:26:39"
+  },
+  {
+    "id": 2,
+    "titulo": "Manter sempre os 2 últimos backups dos arquivos críticos na raiz",
+    "categoria": "ti",
+    "prioridade": "alta",
+    "status": "pendente",
+    "criada_em": "2026-11-25 14:29:48"
+  }
+]

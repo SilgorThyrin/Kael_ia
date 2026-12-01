@@ -1,0 +1,16 @@
+{
+  "atualizado_em": "2026-11-25T13:24:37.719847",
+  "aprovados": {
+    "gemini": [
+      "gemini-3.5-flash"
+    ],
+    "grog": [
+      "qwen/qwen3.8-27b",
+      "openai/gpt-oss-120b"
+    ],
+    "mistral": [],
+    "nvidia": [
+      "nvidia/nemotron-3.5-lightning-30b-a3b"
+    ]
+  }
+}
