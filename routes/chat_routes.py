@@ -734,7 +734,7 @@ def register_chat_routes(app, ns: dict):
                 yield _kael_sse({"type": "thinking", "text": f"Analisando pedido: {msg or '(vazio)'}\n"})
                 _kael_set_etapa("pensando e inspecionando")
 
-                if any(k in low for k in ("revisa", "revisar", "analisa", "analisar", "código", "codigo", "codigos", "códigos", "revisar pasta", "revisa a pasta")):
+                if any(k in low for k in ("revisa a pasta", "revisar pasta", "revisar projeto", "revisa o projeto", "revisar arquivos", "inspecionar pasta")):
                     alvo = Path.home() / "Projetos" / "Ecos_de_Aethelgard" if ("ecos" in low or "aethelgard" in low or "roblox" in low) else (Path.home() / "Kael_ia")
                     yield _kael_sse({"type": "thinking", "text": f"Alvo definido: {alvo}\nVerificando arquivos Python e scripts Lua/Luau...\n"})
                     _kael_set_etapa("revisando arquivos da pasta")
@@ -792,7 +792,7 @@ def register_chat_routes(app, ns: dict):
 
 
 
-                if any(k in low for k in ("listar", "pastas", "diretório", "diretorio", "/storage", "/sdcard", "arquivos do celular")):
+                if any(k in low for k in ("listar pastas", "listar arquivos", "pastas em", "/storage", "/sdcard", "arquivos do celular")):
                     _p_dir, _r_dir = _kael_explorar_pastas_local(msg)
                     yield _kael_sse({"type": "thinking", "text": _p_dir + "\n"})
                     for _linha in _r_dir.splitlines():

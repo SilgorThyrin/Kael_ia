@@ -222,11 +222,11 @@ def _kael_pensar_e_responder_com_ia(msg: str, think: bool = True, web_search: bo
                "revisar arquivo", "revisar arquivos")
     eh_codigo = (not any(w in low for w in _listagem)) and any(w in low for w in _codigo)
 
-    m_path = _re.search(r"(/[A-Za-z0-9_./-]+|~/[A-Za-z0-9_./-]+)", msg or "")
-    if m_path:
-        alvo = Path(m_path.group(1)).expanduser()
-    elif any(k in low for k in ("aethelgard", "roblox", "luau", "mount", "fasttravel", "trade")):
-        alvo = Path.home() / "Projetos" / "Ecos_de_Aethelgard"
+    from ai.conversation_memory import resolver_contexto_turno, registrar_turno_completo
+    ctx_conv = resolver_contexto_turno(msg, eh_codigo)
+    eh_codigo = ctx_conv["eh_codigo_efetivo"]
+    if ctx_conv["projeto_efetivo"]:
+        alvo = Path(ctx_conv["projeto_efetivo"])
     elif eh_codigo:
         alvo = Path.home() / "Kael_ia"
     else:
@@ -252,7 +252,7 @@ def _kael_pensar_e_responder_com_ia(msg: str, think: bool = True, web_search: bo
 
     from ai.reasoning import analisar_tarefa, construir_prompt_cognitivo, verificar_e_refinar, sanitizar_teatro_execucao
 
-    perfil = analisar_tarefa(msg, motor, eh_codigo)
+    perfil = analisar_tarefa(msg, motor, eh_codigo, nivel_herdado=ctx_conv['nivel_herdado'])
     motor = perfil["motor"]
     orcamento_tokens = perfil["max_tokens"]
     temp_adaptativa = perfil["temperature"]
@@ -283,6 +283,8 @@ def _kael_pensar_e_responder_com_ia(msg: str, think: bool = True, web_search: bo
     except Exception:
         pass
 
+    if ctx_conv["bloco_foco"]:
+        sys_prompt += "\n\n" + ctx_conv["bloco_foco"]
     sys_prompt, etapas_cog = construir_prompt_cognitivo(sys_prompt, msg, perfil["nivel"], think=think)
     etapas.extend(etapas_cog)
 
@@ -357,6 +359,7 @@ def _kael_pensar_e_responder_com_ia(msg: str, think: bool = True, web_search: bo
                 resp = f"Nem cloud nem local responderam. cloud={exc} | local={exc2}"
 
     resp = sanitizar_teatro_execucao(resp, executou_ferramenta=False)
+    registrar_turno_completo(msg, resp, projeto_efetivo=str(alvo) if alvo else "", eh_codigo=eh_codigo, nivel=perfil["nivel"])
     try:
         _kael_agendar_dormir_llama()
     except Exception:

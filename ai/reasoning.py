@@ -34,7 +34,7 @@ def carregar_regras_pensamento() -> str:
     )
 
 
-def analisar_tarefa(msg: str, motor_inicial: str, eh_codigo: bool) -> dict:
+def analisar_tarefa(msg: str, motor_inicial: str, eh_codigo: bool, nivel_herdado: str = 'simples') -> dict:
     """Define complexidade, motor ideal e orçamento de tokens/temperatura."""
     low = (msg or "").lower().strip()
     palavras = len(low.split())
@@ -52,9 +52,13 @@ def analisar_tarefa(msg: str, motor_inicial: str, eh_codigo: bool) -> dict:
         nivel = "analitica"
         max_tokens = 850
         temperature = 0.2
+    elif nivel_herdado in ("analitica", "arquitetura"):
+        nivel = nivel_herdado
+        max_tokens = 850 if nivel == "analitica" else 1100
+        temperature = 0.25
     else:
         nivel = "simples"
-        max_tokens = 280
+        max_tokens = 320
         temperature = 0.25
 
     motor = motor_inicial
@@ -84,8 +88,8 @@ def construir_prompt_cognitivo(
         partes.append(f"REGRAS OPERACIONAIS OBRIGATÓRIAS:\n{regras}")
 
     try:
-        from core.reflexion_loop import consultar_licoes_similares
-        licoes = consultar_licoes_similares(msg)
+        from core.memoria_longo_prazo import buscar_contexto_conversacional
+        licoes = buscar_contexto_conversacional(msg, limite=3)
         if licoes:
             etapas.append(f"Memória episódica: {len(licoes)} lição(ões) similar(es) consultada(s).")
             linhas_licoes = ["LIÇÕES APRENDIDAS ANTERIORMENTE (EVITE REPETIR ERROS):"]
