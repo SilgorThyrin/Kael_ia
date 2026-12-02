@@ -274,6 +274,13 @@ def abrir_app_android(nome_ou_pacote: str) -> Dict:
     if not pacote and not extras:
         return {"ok": False, "erro": f"Aplicativo '{nome_ou_pacote}' nao encontrado no dispositivo."}
 
+    diag = diagnosticar_e_autocorrigir_app(
+        nome_ou_pacote,
+        erro_anterior=f"Falha inicial em '{pacote or chave_limpa}'",
+    )
+    if diag:
+        return diag
+
     return {
         "ok": False,
         "pacote": pacote or chave_limpa,
@@ -454,3 +461,80 @@ def executar_intent_android(especificacao: str) -> dict:
         return {"ok": True, "modo": "WHATSAPP_URI", "url": url, "telefone": num}
 
     return {"ok": False, "error": f"Tipo de intent desconhecido: {tipo}"}
+
+
+def _registrar_alias_dinamico(chave: str, pacote: str) -> bool:
+    """Atualiza ALIASES_ANDROID em scripts/controle_apps.py mantendo sintaxe válida."""
+    import py_compile
+    chave_limpa = re.sub(r"[^a-z0-9_]", "", (chave or "").strip().lower().replace(" ", "_"))
+    pkg_limpo = (pacote or "").strip()
+    if not chave_limpa or not pkg_limpo or "." not in pkg_limpo:
+        return False
+    try:
+        arq = Path(__file__)
+        conteudo = arq.read_text(encoding="utf-8")
+        padrao_chave = rf'("{re.escape(chave_limpa)}"\s*:\s*")([^"]+)(")'
+        if re.search(padrao_chave, conteudo):
+            novo_conteudo = re.sub(padrao_chave, rf"\g<1>{pkg_limpo}\g<3>", conteudo, count=1)
+        else:
+            idx = conteudo.find("\n}")
+            if idx == -1:
+                return False
+            novo_conteudo = conteudo[:idx] + f'\n    "{chave_limpa}": "{pkg_limpo}",' + conteudo[idx:]
+        if novo_conteudo == conteudo:
+            return False
+        arq.write_text(novo_conteudo, encoding="utf-8")
+        py_compile.compile(str(arq), doraise=True)
+        return True
+    except Exception:
+        return False
+
+
+def diagnosticar_e_autocorrigir_app(nome_ou_pacote: str, erro_anterior: str = "") -> Optional[Dict]:
+    """Investiga pacotes reais no dispositivo, testa alternativas e atualiza o alias se funcionar."""
+    chave_limpa = re.sub(r"[^a-z0-9_]", "", (nome_ou_pacote or "").strip().lower().replace(" ", "_"))
+    pacotes = _coletar_pacotes_pm(incluir_sistema=True) or _coletar_pacotes_storage()
+
+    candidatos_pkgs: List[str] = []
+    pistas = PALAVRAS_CHAVE_APP.get(chave_limpa, [chave_limpa]) if chave_limpa else []
+    for pkg in pacotes:
+        p_low = pkg.lower()
+        if any(p and p in p_low for p in pistas):
+            if pkg not in candidatos_pkgs:
+                candidatos_pkgs.append(pkg)
+
+    for cand in candidatos_pkgs:
+        cmds = [
+            ["am", "start", "--user", "0", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-p", cand],
+            ["am", "start", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-p", cand],
+            ["am", "start", "--user", "0", "-p", cand],
+            ["am", "start", "-p", cand],
+            ["monkey", "--pct-syskeys", "0", "-p", cand, "1"],
+        ]
+        res = _tentar_comandos_android(cmds, pacote=cand)
+        if res and res.get("ok"):
+            corrigido = _registrar_alias_dinamico(chave_limpa, cand)
+            res["autocorrigido"] = corrigido
+            res["mensagem"] = (
+                f"Investigação concluiu e corrigiu '{nome_ou_pacote}' -> {cand} "
+                f"(alias atualizado: {'sim' if corrigido else 'em memória'})."
+            )
+            return res
+
+    extras = INTENTS_ESPECIAIS.get(chave_limpa, [])
+    if extras:
+        res_int = _tentar_comandos_android(extras, pacote=chave_limpa)
+        if res_int and res_int.get("ok"):
+            res_int["autocorrigido"] = True
+            res_int["mensagem"] = f"Corrigido via intent do sistema para '{nome_ou_pacote}'."
+            return res_int
+
+    return {
+        "ok": False,
+        "pacote": candidatos_pkgs[0] if candidatos_pkgs else chave_limpa,
+        "erro": (
+            f"Autodiagnóstico verificou {len(pacotes)} pacotes no aparelho "
+            f"(candidatos: {candidatos_pkgs or 'nenhum'}). "
+            f"Detalhe: {erro_anterior or 'atividade inicial restrita pelo Android'}."
+        ),
+    }
