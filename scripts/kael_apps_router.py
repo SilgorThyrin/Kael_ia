@@ -351,10 +351,13 @@ def _processar_unico_comando(raw: str, permitir_estado: bool = True) -> str:
             for v in ("pausa", "pausar", "retoma", "retomar", "continuar", "próxima", "proxima", "pular", "parar")
         ) and "tocar " not in low_m and "toca " not in low_m
         if not abrir_player and eh_controle_midia:
-            keycode = 87 if any(k in low_m for k in ("próxima", "proxima", "pular")) else (86 if "parar" in low_m else 85)
-            res_cmd = ca.executar_comando_shell(f"input keyevent {keycode}")
+            if any(k in low_m for k in ("próxima", "proxima", "pular")):
+                return "No Termux sem root/ADB não há comando direto de 'próxima faixa' em segundo plano sem abrir o player; diga 'abre o player' para abrir na tela."
+            subcmd = "stop" if "parar" in low_m else ("pause" if any(k in low_m for k in ("pausa", "pausar")) else "play")
+            res_cmd = ca.executar_comando_shell(f"termux-media-player {subcmd}")
             if res_cmd.get("ok"):
-                return "Enviei o comando de mídia em segundo plano sem abrir a tela."
+                return f"Comando de mídia ({subcmd}) executado em segundo plano sem abrir a tela."
+            return f"Controle de mídia em segundo plano ({subcmd}) indisponível no shell do Termux; peça para abrir o player se quiser controlar na tela."
         if falta == "conteudo" or not conteudo:
             _salvar_json_ttl(ESTADO_PATH, {"etapa": "musica_aguardando_query", "app_hint": player})
             return f"Qual música você quer ouvir no **{player}**?"
