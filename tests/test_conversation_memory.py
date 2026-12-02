@@ -38,14 +38,14 @@ class ConversationMemoryTests(unittest.TestCase):
         registrar_turno_completo(
             user_msg="Cria um sistema de montaria com stamina para Ecos de Aethelgard",
             assistant_reply="Criei o MountManager.server.lua com regeneração de stamina de 10 por segundo.",
-            projeto_detectado="Ecos de Aethelgard",
+            projeto_efetivo="Ecos de Aethelgard",
             nivel="analitica",
         )
         # Troca completamente de assunto para disparar a síntese automática do tópico anterior
         registrar_turno_completo(
             user_msg="Agora vamos configurar o bot de grid trading USDC/USDT na MEXC",
             assistant_reply="Certo, vamos ajustar as ordens maker na MEXC.",
-            projeto_detectado="Bot MEXC",
+            projeto_efetivo="Bot MEXC",
             nivel="analitica",
         )
         res = buscar_contexto_conversacional("MountManager stamina Ecos de Aethelgard", limite=3)

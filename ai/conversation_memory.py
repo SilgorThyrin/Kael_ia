@@ -137,6 +137,50 @@ def _extrair_e_salvar_fatos_naturais(user_msg: str):
             pass
 
 
+
+def _arquivar_topico_anterior_se_trocou(nova_msg: str) -> str:
+    """Se a nova mensagem inicia um assunto diferente, sintetiza o tópico anterior e salva no FTS5."""
+    try:
+        ctx = resolver_contexto_turno(nova_msg)
+        if ctx.get("continuacao"):
+            return ""
+        arq_estado = globals().get("ESTADO_PATH") or (Path(__file__).resolve().parent.parent / "data" / "estado_conversa.json")
+        if not Path(arq_estado).is_file():
+            return ""
+        ant = json.loads(Path(arq_estado).read_text(encoding="utf-8"))
+        assunto = str(
+            ant.get("assunto_atual")
+            or ant.get("topico_atual")
+            or ant.get("ultimo_assunto")
+            or ant.get("ultima_pergunta")
+            or ""
+        ).strip()
+        if len(assunto) < 6:
+            return ""
+
+        partes = []
+        proj = str(ant.get("projeto_atual") or ant.get("projeto_efetivo") or "").strip()
+        if proj:
+            partes.append(f"Projeto: {proj}")
+        partes.append(f"Assunto: {assunto[:100]}")
+
+        arq = str(ant.get("arquivo_foco") or "").strip()
+        if arq:
+            partes.append(f"Arquivo: {arq}")
+
+        dec = str(ant.get("ultima_decisao") or ant.get("ultimo_resumo") or "").strip()
+        if dec:
+            partes.append(f"Decisão: {dec[:140]}")
+
+        resumo = "[Tópico] " + " | ".join(partes)
+        from core.memoria_longo_prazo import registrar_resumo_topico
+        if registrar_resumo_topico(resumo):
+            return resumo
+    except Exception:
+        pass
+    return ""
+
+
 def registrar_turno_completo(
     user_msg: str,
     assistant_reply: str,
@@ -144,6 +188,7 @@ def registrar_turno_completo(
     eh_codigo: bool = False,
     nivel: str = "simples",
 ):
+    _arquivar_topico_anterior_se_trocou(user_msg)
     """Salva a resposta do assistente na sessão e atualiza o estado vivo da conversa."""
     try:
         from core.memoria_sessao import adicionar_troca
