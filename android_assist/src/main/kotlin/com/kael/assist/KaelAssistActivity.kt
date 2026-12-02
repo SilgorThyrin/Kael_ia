@@ -469,11 +469,16 @@ class KaelAssistActivity : Activity() {
     private fun enviarParaKael(msg: String) {
         statusView?.text = "Consultando Kael..."
         Thread {
-            if (!garantirTermuxEPorta8000()) {
-                for (i in 1..10) {
-                    Thread.sleep(400)
-                    if (porta8000Ativa()) break
+            val pronta = garantirTermuxEPorta8000()
+            if (!pronta) {
+                mainHandler.post {
+                    statusView?.text = "API 8000 offline."
+                    anexarMensagemChat(
+                        "Kael",
+                        "A API na porta 8000 não respondeu em segundo plano. Abra o Termux ou rode 'python3 kael_app.py acordar' e tente novamente."
+                    )
                 }
+                return@Thread
             }
             val resp = try {
                 val c = (URL("http://127.0.0.1:8000/chat").openConnection() as HttpURLConnection).apply {
