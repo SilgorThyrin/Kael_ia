@@ -201,7 +201,7 @@ class KaelAssistActivity : Activity() {
         }
         val btnFechar = criarBotaoEstilizado("Fechar", "#1E293B", "#FCA5A5", 1f).apply {
             layoutParams = (layoutParams as LinearLayout.LayoutParams).apply { marginEnd = 0 }
-            setOnClickListener { finish() }
+            setOnClickListener { encerrarTudoAoFechar(); finish() }
         }
         btns1.addView(btnFalar)
         btns1.addView(btnChat)
@@ -279,14 +279,41 @@ class KaelAssistActivity : Activity() {
     }
 
     private fun acordarEIniciar() {
-        statusView?.text = "Acordando Kael..."
+        statusView?.text = "Acordando Kael e motor 8080..."
         Thread {
             garantirTermuxEPorta8000()
-            val estadoMotor = consultarEstadoMotor()
+            val estadoAtual = consultarEstadoMotor()
+            val estadoMotor = if (estadoAtual.equals("ACORDADO", ignoreCase = true) || estadoAtual.equals("ONLINE", ignoreCase = true)) {
+                estadoAtual
+            } else {
+                postarKaelSleep("acordar")
+            }
             mainHandler.post {
                 motorBadgeView?.text = "API 8000: ONLINE  |  Motor 8080: $estadoMotor"
-                statusView?.text = "Pronto para conversar ou executar comandos."
+                statusView?.text = "Kael e motor prontos."
             }
+        }.start()
+    }
+
+    private fun encerrarTudoAoFechar() {
+        Thread {
+            try {
+                if (porta8000Ativa()) {
+                    val c = (URL("http://127.0.0.1:8000/kael-sleep").openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 1500
+                        readTimeout = 3000
+                        requestMethod = "POST"
+                        doOutput = true
+                        setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                    }
+                    OutputStreamWriter(c.outputStream, "UTF-8").use {
+                        it.write(JSONObject().put("acao", "dormir").toString())
+                        it.flush()
+                    }
+                    c.disconnect()
+                }
+            } catch (_: Exception) {}
+            dispararKaelShNoTermux("fechar")
         }.start()
     }
 
@@ -521,6 +548,9 @@ class KaelAssistActivity : Activity() {
     }
 
     override fun onDestroy() {
+        if (isFinishing) {
+            encerrarTudoAoFechar()
+        }
         recognizer?.destroy()
         tts?.shutdown()
         super.onDestroy()
