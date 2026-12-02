@@ -231,3 +231,15 @@ def status_llama() -> dict:
         "idle_timeout_segundos": _IDLE_TIMEOUT_S,
         "contexto": _LLAMA_CTX,
     }
+
+
+def status_turno() -> dict:
+    with _TURNO_LOCK:
+        decorrido = round(time.time() - TURNO_STATE["inicio"], 1) if TURNO_STATE["ativo"] else 0.0
+        return {
+            "ativo": TURNO_STATE["ativo"],
+            "cancelado": TURNO_STATE["cancelado"],
+            "etapa": TURNO_STATE["etapa"],
+            "decorrido_s": decorrido,
+            "aviso_travamento": ULTIMO_AVISO_TRAVA,
+        }

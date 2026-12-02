@@ -12,15 +12,8 @@ def register_chat_routes(app, ns: dict):
 
     @chat_bp.route('/chat/status', methods=['GET'])
     def kael_chat_status():
-        with _KAEL_TURNO_LOCK:
-            decorrido = round(time.time() - _KAEL_TURNO_STATE["inicio"], 1) if _KAEL_TURNO_STATE["ativo"] else 0.0
-            return jsonify({
-                "ativo": _KAEL_TURNO_STATE["ativo"],
-                "cancelado": _KAEL_TURNO_STATE["cancelado"],
-                "etapa": _KAEL_TURNO_STATE["etapa"],
-                "decorrido_s": decorrido,
-                "aviso_travamento": _KAEL_ULTIMO_AVISO_TRAVA,
-            })
+        from core.llama_lifecycle import status_turno
+        return jsonify(status_turno())
 
     @chat_bp.route('/chat/cancel', methods=['POST'])
     def kael_chat_cancel():
