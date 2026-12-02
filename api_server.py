@@ -250,42 +250,67 @@ def _kael_pensar_e_responder_com_ia(msg: str, think: bool = True, web_search: bo
             if erros:
                 contexto_extra.append("Erros de sintaxe:\n" + "\n".join(erros[:10]))
 
+    from ai.reasoning import analisar_tarefa, construir_prompt_cognitivo, verificar_e_refinar
+
+    perfil = analisar_tarefa(msg, motor, eh_codigo)
+    motor = perfil["motor"]
+    orcamento_tokens = perfil["max_tokens"]
+    temp_adaptativa = perfil["temperature"]
+    etapas.append(f"Nível cognitivo: {perfil['nivel']} (orçamento {orcamento_tokens} tokens)")
+
     sys_prompt = (
-        "Você é Kael, assistente local. Responda em português do Brasil, "
-        "de forma curta e direta. Não invente dados."
+        "Você é Kael, assistente técnico e autônomo local no Termux. "
+        "Responda em português do Brasil de forma precisa, objetiva e fundamentada nos fatos reais."
     )
-    
-    # MEMORIA SESSAO: salvar usuário e injetar histórico no contexto
+
     try:
         from core.memoria_sessao import adicionar_troca, obter_historico
         adicionar_troca("user", msg)
         hist = obter_historico()
         if hist:
-            # Pega as últimas 8 trocas para não estourar o contexto
             hist_text = "\n".join([f"{h.get('role', 'user')}: {h.get('content', '')}" for h in hist[-8:]])
             sys_prompt += f"\n\nHISTÓRICO RECENTE DA CONVERSA (lembre-se disto):\n{hist_text}"
     except Exception:
         pass
     if voice_mode:
-        sys_prompt += " Modo voz ativo."
+        sys_prompt += " Modo voz ativo (seja conciso para leitura em áudio)."
     if contexto_extra:
         sys_prompt += "\n\nContexto verificado:\n" + "\n".join(contexto_extra)
 
-    # Personalidade dinamica: modos amigo/professor/debugger/designer/arquiteto
     try:
         from core.personalidade_kael import construir_contexto as _kael_ctx_din_stream
         sys_prompt += _kael_ctx_din_stream(msg)
     except Exception:
         pass
 
+    sys_prompt, etapas_cog = construir_prompt_cognitivo(sys_prompt, msg, perfil["nivel"], think=think)
+    etapas.extend(etapas_cog)
+
+    def _chamar_llm_local(prompt_user: str, prompt_sys: str, max_tok: int) -> str:
+        _kael_acordar_llama_8080(30.0)
+        r = requests.post(
+            "http://127.0.0.1:8080/v1/chat/completions",
+            json={
+                "model": "modelo_local.gguf",
+                "messages": [
+                    {"role": "system", "content": prompt_sys},
+                    {"role": "user", "content": prompt_user},
+                ],
+                "temperature": temp_adaptativa,
+                "max_tokens": max_tok,
+            },
+            timeout=(10, 240),
+        )
+        r.raise_for_status()
+        return ((r.json().get("choices") or [{}])[0].get("message") or {}).get("content", "").strip()
+
+    resp = ""
     if motor == "local":
-        # --- PRÉ-FILTRO: salvar API (determinístico) ---
         _salvou = _kael_tentar_salvar_api(msg)
         if _salvou is not None:
             etapas.append("Pré-filtro determinístico: API processada.")
             return "\n".join(etapas), _salvou
 
-        # --- PRÉ-FILTRO: salvar senha (determinístico) ---
         try:
             from core.pre_filtro_sensivel import tentar_salvar
             _rapido = tentar_salvar(msg)
@@ -295,59 +320,40 @@ def _kael_pensar_e_responder_com_ia(msg: str, think: bool = True, web_search: bo
         except Exception:
             pass
 
-            etapas.append("Verificando motor local (8080)...")
-            _kael_acordar_llama_8080(30.0)
+        etapas.append("Verificando motor local (8080)...")
         try:
-            r = requests.post(
-                "http://127.0.0.1:8080/v1/chat/completions",
-                json={
-                    "model": "modelo_local.gguf",
-                    "messages": [
-                        {"role": "system", "content": sys_prompt},
-                        {"role": "user", "content": msg},
-                    ],
-                    "temperature": 0.3,
-                    "max_tokens": 200,
-                },
-                timeout=(10, 240),
-            )
-            r.raise_for_status()
-            resp = ((r.json().get("choices") or [{}])[0].get("message") or {}).get("content", "").strip()
-
+            resp = _chamar_llm_local(msg, sys_prompt, orcamento_tokens)
             resp = _kael_filtrar_eco_sensivel(msg, resp)
-            # DeepSeek-R1 gera "思考" ou "<think>" — separa do texto final
-            import re as _rr
-            m_think = _rr.search(r"(?:思考)?<think>(.*?)</think>(?:思考)?", resp, _rr.DOTALL)
+            m_think = _re.search(r"(?:思考)?<think>(.*?)</think>(?:思考)?", resp, _re.DOTALL)
             if m_think:
                 etapas.append("🧠 Raciocínio:\n" + m_think.group(1).strip())
                 resp = resp.replace(m_think.group(0), "").strip()
+            resp, etapas_ref = verificar_e_refinar(msg, resp, sys_prompt, _chamar_llm_local, orcamento_tokens)
+            etapas.extend(etapas_ref)
         except Exception as exc:
             resp = f"[local] erro: {exc}"
     else:
         try:
             etapas.append("Consultando cloud...")
             resp = _kael_chamar_cloud(redigir(msg), sys_prompt) or "[cloud] resposta vazia"
+            resp, etapas_ref = verificar_e_refinar(
+                msg,
+                resp,
+                sys_prompt,
+                lambda p_u, p_s, _: _kael_chamar_cloud(redigir(p_u), p_s) or "",
+                orcamento_tokens,
+            )
+            etapas.extend(etapas_ref)
         except Exception as exc:
             etapas.append(f"Cloud falhou ({exc}). Fallback local.")
             try:
-                _kael_acordar_llama_8080(30.0)
-                r = requests.post(
-                    "http://127.0.0.1:8080/v1/chat/completions",
-                    json={
-                        "model": "modelo_local.gguf",
-                        "messages": [
-                            {"role": "system", "content": sys_prompt},
-                            {"role": "user", "content": msg},
-                        ],
-                        "temperature": 0.3,
-                        "max_tokens": 200,
-                    },
-                    timeout=(10, 240),
-                )
-                r.raise_for_status()
-                resp = ((r.json().get("choices") or [{}])[0].get("message") or {}).get("content", "").strip()
-            except Exception as exc2:
+                resp = _chamar_llm_local(msg, sys_prompt, orcamento_tokens)
                 resp = _kael_filtrar_eco_sensivel(msg, resp)
+                m_think = _re.search(r"(?:思考)?<think>(.*?)</think>(?:思考)?", resp, _re.DOTALL)
+                if m_think:
+                    etapas.append("🧠 Raciocínio:\n" + m_think.group(1).strip())
+                    resp = resp.replace(m_think.group(0), "").strip()
+            except Exception as exc2:
                 resp = f"Nem cloud nem local responderam. cloud={exc} | local={exc2}"
 
     try:
