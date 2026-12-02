@@ -507,8 +507,8 @@ def diagnosticar_e_autocorrigir_app(nome_ou_pacote: str, erro_anterior: str = ""
         cmds = [
             ["am", "start", "--user", "0", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-p", cand],
             ["am", "start", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-p", cand],
-            ["am", "start", "--user", "0", "-p", cand],
-            ["am", "start", "-p", cand],
+            ["am", "start", "--user", "0", "-f", "0x10000000", "-p", cand],
+            ["am", "start", "-f", "0x10000000", "-p", cand],
             ["monkey", "--pct-syskeys", "0", "-p", cand, "1"],
         ]
         res = _tentar_comandos_android(cmds, pacote=cand)
@@ -521,12 +521,17 @@ def diagnosticar_e_autocorrigir_app(nome_ou_pacote: str, erro_anterior: str = ""
             )
             return res
 
-    extras = INTENTS_ESPECIAIS.get(chave_limpa, [])
+    extras = list(INTENTS_ESPECIAIS.get(chave_limpa, []))
+    if chave_limpa in ("calculadora", "calc", "calculator"):
+        extras.extend([
+            ["termux-open-url", "calculator://"],
+            ["am", "start", "--user", "0", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.APP_CALCULATOR", "-f", "0x10000000"],
+        ])
     if extras:
         res_int = _tentar_comandos_android(extras, pacote=chave_limpa)
         if res_int and res_int.get("ok"):
             res_int["autocorrigido"] = True
-            res_int["mensagem"] = f"Corrigido via intent do sistema para '{nome_ou_pacote}'."
+            res_int["mensagem"] = f"Corrigido via intent/alternativa do sistema para '{nome_ou_pacote}'."
             return res_int
 
     return {
