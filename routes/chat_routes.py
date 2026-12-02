@@ -774,6 +774,8 @@ def register_chat_routes(app, ns: dict):
                         )
                         try:
                             _pens_extra, resp_resumo = _kael_pensar_e_responder_com_ia(msg_llm)
+                            from ai.reasoning import pos_processar_resposta as _kael_pos_resp
+                            resp_resumo = _kael_pos_resp(msg, resp_resumo)
                         except Exception as exc:
                             resp_resumo = f"[falha ao resumir: {exc}]"
                         res = res + "\n\n📋 **Resumo do projeto:**\n" + resp_resumo
@@ -822,6 +824,8 @@ def register_chat_routes(app, ns: dict):
 
                 yield _kael_sse({"type": "thinking", "text": "Acionando IA e contexto do projeto para raciocinar...\n"})
                 _pens, res = _kael_pensar_e_responder_com_ia(msg)
+                from ai.reasoning import pos_processar_resposta as _kael_pos_resp
+                res = _kael_pos_resp(msg, res)
                 yield _kael_sse({"type": "thinking", "text": _pens + "\n"})
                 for linha in res.splitlines():
                     if _kael_foi_cancelado():

@@ -327,10 +327,29 @@ def sanitizar_teatro_execucao(resposta: str, executou_ferramenta: bool = False) 
     substituicoes = [
         (r"(?i)\bj[aá]\s+estou\s+rodando\s+o\s+`?executar_testes\.py`?[^.\n]*\.?", "Para validar no sandbox, execute `python3 sandbox_testes/executar_testes.py`."),
         (r"(?i)\bvou\s+salvar\s+este\s+arquivo\s+em\s+(`[^`]+`|[~/A-Za-z0-9_./-]+)\s*:?", r"Sugestão de caminho para salvar este arquivo: \1:"),
+        (r"(?i)\bvou\s+(criar|escrever|montar|fazer)\s+(um|este)\s+(script|c[oó]digo|arquivo)[^:\n]*:?", "Segue uma sugestão de diagnóstico para você rodar no terminal:"),
         (r"(?i)\b(salvei|gravei|criei)\s+o\s+arquivo\s+em\s+(`[^`]+`|[~/A-Za-z0-9_./-]+)", r"Código pronto para salvar em \2"),
         (r"(?i)\bj[aá]\s+(executei|rodei|apliquei)\s+(os\s+testes|o\s+script|as\s+altera[cç][oõ]es)[^.\n]*\.?", "As alterações acima estão prontas para revisão e execução."),
     ]
     out = resposta
     for pat, rep in substituicoes:
         out = re.sub(pat, rep, out)
+    return out
+
+
+def pos_processar_resposta(msg: str, resp: str) -> str:
+    """Aplica upgrade Luau, filtro de modo (discussao/clarificacao) e anti-teatro."""
+    if not isinstance(resp, str) or not resp.strip():
+        return resp
+
+    def _upgrade_luau_block(m):
+        lang, body = m.group(1), m.group(2)
+        body = re.sub(r"\btick\s*\(\s*\)", "os.clock()", body)
+        body = re.sub(r"(?<!task\.)\bwait\s*\(", "task.wait(", body)
+        return f"```{lang}\n{body}```"
+
+    out = re.sub(r"```(lua|luau)\s*\n(.*?)```", _upgrade_luau_block, resp, flags=re.DOTALL | re.IGNORECASE)
+    perfil = analisar_tarefa(msg, "cloud", False)
+    out = ajustar_resposta_por_modo(out, perfil["nivel"], msg)
+    out = sanitizar_teatro_execucao(out, executou_ferramenta=False)
     return out

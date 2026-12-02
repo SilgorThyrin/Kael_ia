@@ -267,7 +267,7 @@ def _kael_pensar_e_responder_com_ia(msg: str, think: bool = True, web_search: bo
     try:
         from core.memoria_sessao import adicionar_troca, obter_historico
         adicionar_troca("user", msg)
-        hist = obter_historico()
+        hist = obter_historico() if perfil["nivel"] != "clarificacao" else []
         if hist:
             hist_text = "\n".join([f"{h.get('role', 'user')}: {h.get('content', '')}" for h in hist[-8:]])
             sys_prompt += f"\n\nHISTÓRICO RECENTE DA CONVERSA (lembre-se disto):\n{hist_text}"
