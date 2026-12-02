@@ -1981,14 +1981,7 @@ def rota_kael_sleep():
         if acao == "acordar":
             ok = _kael_acordar_llama_8080(15.0)
             return jsonify({"estado": "ACORDADO" if ok else "DORMINDO", "ok": ok})
-    ativo = _llama_8080_esta_ativo()
-    ocioso_s = int(max(0, _time_sleep.time() - _LLAMA_ULTIMA_ATIVIDADE))
-    return jsonify({
-        "estado": "ACORDADO" if ativo else "DORMINDO",
-        "ocioso_segundos": ocioso_s,
-        "idle_timeout_segundos": _LLAMA_IDLE_TIMEOUT_S,
-    })
-
+    return jsonify(_kael_status_llama())
 
 
 def _resposta_rapida_local_kael(user_msg: str) -> str:
