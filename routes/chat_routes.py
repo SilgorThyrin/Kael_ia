@@ -449,6 +449,28 @@ def register_chat_routes(app, ns: dict):
         if tool_results:
             assistant_reply += "\n\n" + "\n".join(tool_results)
 
+        _exec_android_matches = re.findall(r"\[\[EXEC_ANDROID:\s*(.+?)\s*\]\]", assistant_reply or "", flags=re.S)
+        if _exec_android_matches:
+            _android_saidas = []
+            try:
+                from scripts import controle_apps as _ca_exec
+                for _cmd_and in _exec_android_matches:
+                    _cmd_limpo = " ".join(_cmd_and.strip().splitlines()).strip()
+                    if not _cmd_limpo:
+                        continue
+                    _res_and = _ca_exec.executar_comando_shell(_cmd_limpo)
+                    if _res_and.get("ok"):
+                        _out_and = (_res_and.get("saida") or "").strip()
+                        _android_saidas.append(f"[Android OK] `{_cmd_limpo}`" + (f" -> {_out_and}" if _out_and else ""))
+                    else:
+                        _err_and = _res_and.get("erro") or _res_and.get("saida") or "falha na execução"
+                        _android_saidas.append(f"[Android Falha] `{_cmd_limpo}` -> {_err_and}")
+            except Exception as _exc_and:
+                _android_saidas.append(f"[Android Erro] {_exc_and}")
+            assistant_reply = re.sub(r"\s*\[\[EXEC_ANDROID:\s*.+?\s*\]\]\s*", "\n", assistant_reply, flags=re.S).strip()
+            if _android_saidas:
+                assistant_reply = (assistant_reply + "\n\n" + "\n".join(_android_saidas)).strip()
+
         if ctx.unified_memory and user_message:
             try:
                 ctx.unified_memory.store_memory(
