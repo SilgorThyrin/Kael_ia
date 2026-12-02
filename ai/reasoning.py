@@ -130,7 +130,7 @@ def _validar_blocos_codigo(resposta: str) -> list[str]:
                 avisos_luau = validar_codigo_luau(codigo)
                 # Filtra apenas alertas críticos de sintaxe ou APIs legadas (tick/wait/spawn)
                 for av in avisos_luau:
-                    if any(k in av for k in ("desbalanceamento", "tick()", "wait()", "spawn()", "delay()")):
+                    if any(k in av for k in ("desbalanceamento", "tick()", "wait()", "spawn()", "delay()", "sem ser declarada")):
                         erros.append(f"Luau ({av})")
             except Exception:
                 aberturas = len(re.findall(r"\b(function|if|for|while)\b", codigo))
@@ -152,6 +152,14 @@ def verificar_e_refinar(
     realiza 1 ciclo de auto-correção e registra a lição no FTS5.
     """
     etapas = []
+    # Upgrade determinístico rápido de APIs legadas dentro de blocos Lua/Luau
+    def _upgrade_luau_block(m):
+        lang, body = m.group(1), m.group(2)
+        body = re.sub(r"\btick\s*\(\s*\)", "os.clock()", body)
+        body = re.sub(r"(?<!task\.)\bwait\s*\(", "task.wait(", body)
+        return f"```{lang}\n{body}```"
+
+    resposta = re.sub(r"```(lua|luau)\s*\n(.*?)```", _upgrade_luau_block, resposta or "", flags=re.DOTALL | re.IGNORECASE)
     erros = _validar_blocos_codigo(resposta)
     if not erros:
         return resposta, etapas

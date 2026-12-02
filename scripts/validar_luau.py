@@ -41,6 +41,16 @@ def validar_codigo_luau(codigo: str) -> list[str]:
         if re.search(r"Instance\.new\s*\(", limpa) and ".Parent" not in limpa:
             avisos.append(f"Linha {idx}: Instance.new() sem .Parent na mesma linha — confirme atribuição explícita.")
 
+    # Verifica métodos definidos em tabelas nunca declaradas (ex: function Modulo:metodo)
+    tabelas_declaradas = set(re.findall(r"\b(?:local\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*\{", codigo))
+    for idx, linha in enumerate(linhas, start=1):
+        limpa = re.sub(r"--.*$", "", linha).strip()
+        m_metodo = re.match(r"^function\s+([A-Za-z_][A-Za-z0-9_]*)\s*[:.]", limpa)
+        if m_metodo:
+            nome_tab = m_metodo.group(1)
+            if nome_tab not in tabelas_declaradas:
+                avisos.append(f"Linha {idx}: tabela '{nome_tab}' usada em função sem ser declarada ('local {nome_tab} = {{}}').")
+
     if openers != ends:
         avisos.append(f"Possível desbalanceamento de blocos: aberturas={openers}, 'end'={ends}.")
 
