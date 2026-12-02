@@ -203,12 +203,25 @@ def _processar_unico_comando(raw: str, permitir_estado: bool = True) -> str:
         perm = solicitar_permissao("comando_pc", chave, f"Enfileirar comando {chave} para PC")
         return f"Permissão necessária para PC Windows (id: {perm.get('id')}). Confirme no pop-up para '{chave}'."
 
+    m_cmd = re.match(
+        r"^(?:kael[,\s]+)?(?:executa(?:r)?|roda(?:r)?|comando)\s+(?:o\s+comando\s+)?(.+)$",
+        raw.strip(),
+        flags=re.IGNORECASE,
+    )
+    if m_cmd:
+        cmd_solicitado = m_cmd.group(1).strip()
+        # Evita capturar frases de conversa normal que começam com 'roda' ou 'executa'
+        if len(cmd_solicitado) <= 220 and not any(w in cmd_solicitado.lower() for w in ("o jogo", "o app", "a aplicacao", "a aplicação")):
+            res_cmd = ca.executar_comando_shell(cmd_solicitado)
+            if res_cmd.get("ok"):
+                return f"Comando executado:\n```text\n{res_cmd.get('saida', '')}\n```"
+            return f"Falha ao executar comando: {res_cmd.get('erro') or 'erro desconhecido'}."
+
     if intencao == "abrir_app" and conteudo:
-        pacote = ca.resolver_pacote_android(conteudo)
-        if not pacote:
-            return f"App Android '{conteudo}' não encontrado."
-        res = ca.abrir_app_android(pacote)
-        return f"Abrindo **{pacote}**." if res.get("ok") else f"Falha ao abrir {pacote}: {res.get('error')}"
+        res = ca.abrir_app_android(conteudo)
+        pacote_exibido = res.get("pacote") or conteudo
+        motivo_erro = res.get("erro") or res.get("error") or "não foi possível iniciar o aplicativo"
+        return f"Abrindo **{pacote_exibido}**." if res.get("ok") else f"Falha ao abrir {pacote_exibido}: {motivo_erro}"
 
     return ""
 

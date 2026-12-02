@@ -112,25 +112,124 @@ def resolver_pacote_android(nome_ou_pacote: str) -> Optional[str]:
             return pkg
     return None
 
-def abrir_app_android(nome_ou_pacote: str) -> Dict:
-    pacote = resolver_pacote_android(nome_ou_pacote)
-    if not pacote:
-        return {"ok": False, "erro": f"Aplicativo {nome_ou_pacote} nao encontrado no mapeamento."}
-    comandos = [
-        ["am", "start", "--user", "0", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-p", pacote],
-        ["monkey", "-p", pacote, "-c", "android.intent.category.LAUNCHER", "1"],
-    ]
-    ultimo_erro = ""
+
+INTENTS_ESPECIAIS = {
+    "calculadora": [
+        ["am", "start", "--user", "0", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.APP_CALCULATOR"],
+        ["am", "start", "--user", "0", "-a", "android.intent.action.VIEW", "-d", "calculator://"],
+    ],
+    "camera": [
+        ["am", "start", "--user", "0", "-a", "android.media.action.IMAGE_CAPTURE"],
+    ],
+    "configuracoes": [
+        ["am", "start", "--user", "0", "-a", "android.settings.SETTINGS"],
+    ],
+    "ajustes": [
+        ["am", "start", "--user", "0", "-a", "android.settings.SETTINGS"],
+    ],
+}
+
+PALAVRAS_CHAVE_APP = {
+    "calculadora": ["calc", "calculator", "popupcalculator"],
+    "camera": ["camera"],
+    "galeria": ["gallery", "photos", "fotos"],
+    "arquivos": ["myfiles", "files", "arquivo"],
+    "relogio": ["clock", "alarm", "relogio"],
+    "navegador": ["chrome", "browser", "sbrowser", "brave", "firefox", "opera"],
+}
+
+
+def _resolver_por_palavra_chave(termo_limpo: str) -> Optional[str]:
+    candidatos = PALAVRAS_CHAVE_APP.get(termo_limpo, [termo_limpo])
+    dados = listar_apps_android(forcar_atualizacao=False)
+    for pkg in dados.get("pacotes", []):
+        p_low = pkg.lower()
+        if any(c and c in p_low for c in candidatos):
+            return pkg
+    return None
+
+
+def _tentar_comandos_android(comandos: List[List[str]], pacote: str = "") -> Optional[Dict]:
     for cmd in comandos:
         try:
             exec_res = subprocess.run(cmd, capture_output=True, text=True, timeout=8, check=False)
             saida = (exec_res.stdout + "\n" + exec_res.stderr).strip()
             if exec_res.returncode == 0 and "Error:" not in saida and "Exception" not in saida:
-                return {"ok": True, "plataforma": "android", "pacote": pacote, "metodo": cmd[0], "mensagem": f"Aplicativo {pacote} iniciado no Android."}
-            ultimo_erro = saida or f"Codigo de saida {exec_res.returncode}"
-        except Exception as e:
-            ultimo_erro = str(e)
-    return {"ok": False, "pacote": pacote, "erro": ultimo_erro or "Nao foi possivel iniciar o aplicativo no Android."}
+                return {
+                    "ok": True,
+                    "plataforma": "android",
+                    "pacote": pacote or "intent",
+                    "metodo": cmd[0],
+                    "mensagem": f"Aplicativo {pacote or cmd[1]} iniciado no Android.",
+                }
+        except Exception:
+            continue
+    return None
+
+
+def abrir_app_android(nome_ou_pacote: str) -> Dict:
+    chave_limpa = re.sub(r"[^a-z0-9_]", "", (nome_ou_pacote or "").strip().lower().replace(" ", "_"))
+    pacote = resolver_pacote_android(nome_ou_pacote) or _resolver_por_palavra_chave(chave_limpa)
+
+    if pacote:
+        comandos = [
+            ["am", "start", "--user", "0", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-p", pacote],
+            ["monkey", "-p", pacote, "-c", "android.intent.category.LAUNCHER", "1"],
+        ]
+        res_pkg = _tentar_comandos_android(comandos, pacote=pacote)
+        if res_pkg:
+            return res_pkg
+
+    extras = INTENTS_ESPECIAIS.get(chave_limpa, [])
+    if extras:
+        res_int = _tentar_comandos_android(extras, pacote=pacote or chave_limpa)
+        if res_int:
+            return res_int
+
+    if not pacote and not extras:
+        return {"ok": False, "erro": f"Aplicativo '{nome_ou_pacote}' nao encontrado no dispositivo."}
+
+    return {
+        "ok": False,
+        "pacote": pacote or chave_limpa,
+        "erro": f"Dispositivo bloqueou ou nao encontrou atividade inicial para '{pacote or chave_limpa}'.",
+    }
+
+
+COMANDOS_BLOQUEADOS_RE = re.compile(
+    r"(\brm\s+-rf\s+/\b|\bmkfs\b|\bdd\s+if=|\bshutdown\b|\breboot\b|\b:(){ :|:& };:)",
+    re.IGNORECASE,
+)
+
+
+def executar_comando_shell(comando: str, timeout_s: int = 20) -> Dict:
+    cmd_str = (comando or "").strip()
+    if not cmd_str:
+        return {"ok": False, "erro": "Comando vazio."}
+    if COMANDOS_BLOQUEADOS_RE.search(cmd_str):
+        return {"ok": False, "erro": "Comando bloqueado por seguranca destrutiva."}
+    try:
+        proc = subprocess.run(
+            ["bash", "-lc", cmd_str],
+            cwd=BASE_DIR,
+            capture_output=True,
+            text=True,
+            timeout=timeout_s,
+            check=False,
+        )
+        saida = ((proc.stdout or "") + "\n" + (proc.stderr or "")).strip()
+        if not saida:
+            saida = "Comando concluido sem saida."
+        return {
+            "ok": proc.returncode == 0,
+            "returncode": proc.returncode,
+            "saida": saida[:1800],
+            "erro": saida[:600] if proc.returncode != 0 else "",
+        }
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "erro": f"Tempo limite ({timeout_s}s) excedido ao executar o comando."}
+    except Exception as exc:
+        return {"ok": False, "erro": str(exc) or "Erro ao executar comando."}
 
 def enfileirar_comando_pc(chave_comando: str, payload_extra: Optional[Dict] = None) -> Dict:
     _garantir_diretorios()
