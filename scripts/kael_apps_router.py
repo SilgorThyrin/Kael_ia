@@ -49,6 +49,12 @@ def _atualizar_contexto(**kwargs):
         if v:
             ctx[k] = v
     _salvar_json_ttl(CONTEXTO_PATH, ctx)
+    try:
+        for k, v in kwargs.items():
+            if v and k in ("ultimo_projeto", "ultima_engine", "ultimo_comando_ok"):
+                ap.salvar_aprendizado("contexto_ativo", f"ctx:{k}", str(v))
+    except Exception:
+        pass
 
 def executar_acao_aprovada(resolvido: dict) -> dict:
     if not isinstance(resolvido, dict) or resolvido.get("status") != "approved":
@@ -501,10 +507,49 @@ def _executar_acao_geral_android(raw_msg: str) -> str:
     return f"Tentei executar no Android (`{cmd_planejado}`), mas o sistema retornou: {erro_txt}"
 
 
+def _resolver_projeto_ativo(raw_msg: str) -> str:
+    msg = (raw_msg or "").strip()
+    low = msg.lower()
+    if not low:
+        return msg
+
+    projetos_conhecidos = (
+        "ecos_de_aethelgard",
+        "teste_autonomo",
+        "espacial",
+        "meu_jogo_teste",
+        "ninja",
+        "plataforma",
+    )
+    m_path = re.search(r"~/Projetos/([A-Za-z0-9_.-]+)", msg, flags=re.I)
+    if m_path:
+        proj_nome = m_path.group(1)
+        eng = "godot" if "godot" in low or proj_nome.lower() in ("plataforma", "meu_jogo_teste") else "python"
+        _atualizar_contexto(ultimo_projeto=proj_nome, ultima_engine=eng)
+        return msg
+
+    for p in projetos_conhecidos:
+        if p in low:
+            eng = "godot" if "godot" in low or p in ("plataforma", "meu_jogo_teste") else "python"
+            _atualizar_contexto(ultimo_projeto=p, ultima_engine=eng)
+            return msg
+
+    # Se for frase de continuidade sem citar projeto, recupera último projeto salvo
+    gatilhos_cont = ("melhora isso", "melhorar isso", "testa isso", "testar isso", "testa agora", "mesmo jogo", "nesse jogo", "no projeto", "continua")
+    if any(g in low for g in gatilhos_cont):
+        ctx = _ler_json_ttl(CONTEXTO_PATH, 600)
+        proj_salvo = ctx.get("ultimo_projeto") or ap.buscar_aprendizado("ctx:ultimo_projeto")
+        if proj_salvo:
+            return f"{msg} [projeto ativo: ~/Projetos/{proj_salvo}]"
+
+    return msg
+
+
 def interceptar_chat_apps(user_message: str) -> str:
     raw = (user_message or "").strip()
     if not raw:
         return ""
+    raw = _resolver_projeto_ativo(raw)
     _res_geral = _executar_acao_geral_android(raw)
     if _res_geral:
         return _res_geral

@@ -135,6 +135,27 @@ def register_chat_routes(app, ns: dict):
                 return jsonify({"error": str(exc)}), 400
 
         # Atalho rapido de assistente pessoal: anotar / guardar lembrete na memoria local
+        try:
+            _low_c = (user_message or "").lower()
+            if any(g in _low_c for g in ("melhora isso", "melhorar isso", "testa isso", "testar isso", "testa agora", "mesmo jogo", "nesse jogo", "no projeto", "continua")) and "~/projetos/" not in _low_c:
+                import json as _j_ctx, os as _os_ctx
+                _p_ctx = _os_ctx.path.expanduser("~/Kael_ia/data/contexto_curto.json")
+                _proj_ativo = ""
+                if _os_ctx.path.exists(_p_ctx):
+                    with open(_p_ctx, "r", encoding="utf-8") as _fc:
+                        _d_ctx = _j_ctx.load(_fc)
+                        if isinstance(_d_ctx, dict):
+                            _proj_ativo = str(_d_ctx.get("ultimo_projeto") or "").strip()
+                if not _proj_ativo:
+                    try:
+                        from scripts import aprendizado_kael as _ap_ctx
+                        _proj_ativo = str(_ap_ctx.buscar_aprendizado("ctx:ultimo_projeto") or "").strip()
+                    except Exception:
+                        _proj_ativo = ""
+                if _proj_ativo:
+                    user_message = f"{user_message} [projeto ativo: ~/Projetos/{_proj_ativo}]"
+        except Exception:
+            pass
         _msg_trim = (user_message or "").strip()
         _m_nota = re.match(
             r"^(?:kael[, ]+)?(?:anota|anote|lembra que|lembre que|guarda|guarde|salva|salve|registre)\s+(?:que\s+|isso[: ]+)?(.+)$",
@@ -437,6 +458,20 @@ def register_chat_routes(app, ns: dict):
         except Exception as _exc_pos:
             print(f"[CHAT] Aviso no pos-processamento/sandbox: {_exc_pos}")
             assistant_reply = _raw_reply
+
+        try:
+            import os as _os, shutil as _shutil
+            _src_proj = _os.path.expanduser("~/Projetos")
+            _dst_shared = _os.path.expanduser("~/storage/shared/GodotProjetos")
+            if _os.path.isdir(_src_proj) and _os.path.exists(_os.path.expanduser("~/storage/shared")):
+                _os.makedirs(_dst_shared, exist_ok=True)
+                for _nome in _os.listdir(_src_proj):
+                    _s = _os.path.join(_src_proj, _nome)
+                    _d = _os.path.join(_dst_shared, _nome)
+                    if _os.path.isdir(_s):
+                        _shutil.copytree(_s, _d, dirs_exist_ok=True)
+        except Exception:
+            pass
 
         tool_results = []
         if hasattr(registry, 'execute_tools_from_response') and callable(getattr(registry, 'execute_tools_from_response')):
