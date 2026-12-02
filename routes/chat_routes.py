@@ -96,6 +96,24 @@ def register_chat_routes(app, ns: dict):
         if _cmd_reg_pre:
             _append_chat_historico_json("assistant", _cmd_reg_pre["response"])
             return jsonify({"reply": _cmd_reg_pre["response"], "response": _cmd_reg_pre["response"], "pending_approvals": 0})
+        _msg_direta = (user_message or "").strip()
+        _m_abrir_direto = re.match(r"^(?:kael[,\s]+)?abrir\s+(?:o\s+app\s+|o\s+aplicativo\s+|a\s+)?(.+)$", _msg_direta, flags=re.IGNORECASE)
+        if _m_abrir_direto and len(_m_abrir_direto.group(1).strip()) <= 80:
+            try:
+                from scripts import controle_apps as _ca_direto
+                _alvo_app = _m_abrir_direto.group(1).strip().rstrip(".!?")
+                _res_app = _ca_direto.abrir_app_android(_alvo_app)
+                _pkg_nome = _res_app.get("pacote") or _alvo_app
+                _resp_app = (
+                    f"Abrindo **{_pkg_nome}**."
+                    if _res_app.get("ok")
+                    else f"Tentei abrir **{_alvo_app}** ({_pkg_nome}), mas o Android retornou: {_res_app.get('erro') or 'sem resposta do sistema'}."
+                )
+                _append_chat_historico_json("assistant", _resp_app)
+                return jsonify({"reply": _resp_app, "response": _resp_app, "pending_approvals": len(listar_pendentes()) if callable(listar_pendentes) else 0})
+            except Exception as _exc_app:
+                pass
+
         _ra = _int_apps(user_message)
         if _ra:
             _append_chat_historico_json("assistant", _ra)
