@@ -88,7 +88,11 @@ def resolver_contexto_turno(msg: str, eh_codigo_atual: bool) -> dict:
 
     projeto_efetivo = projeto_msg or (estado.get("projeto_ativo") if continuacao else "")
     eh_codigo_efetivo = eh_codigo_atual or (bool(estado.get("ultimo_eh_codigo")) and continuacao)
-    nivel_herdado = estado.get("ultimo_nivel", "simples") if continuacao else "simples"
+    nivel_anterior = estado.get("ultimo_nivel", "simples")
+    if nivel_anterior == "clarificacao" and continuacao:
+        nivel_herdado = "analitica"
+    else:
+        nivel_herdado = nivel_anterior if continuacao else "simples"
 
     linhas_foco = []
     if projeto_efetivo:

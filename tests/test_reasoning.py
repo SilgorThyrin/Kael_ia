@@ -4,6 +4,11 @@ from ai.reasoning import (
     construir_prompt_cognitivo,
     verificar_e_refinar,
     sanitizar_teatro_execucao,
+    ajustar_resposta_por_modo,
+)
+from ai.conversation_memory import (
+    registrar_turno_completo,
+    resolver_contexto_turno,
 )
 
 
@@ -20,6 +25,40 @@ class ReasoningTests(unittest.TestCase):
         arq = analisar_tarefa("planeje a arquitetura do sistema de montaria", "cloud", False)
         self.assertEqual(arq["nivel"], "arquitetura")
         self.assertEqual(arq["max_tokens"], 1100)
+
+    def test_modo_discussao_evita_codigo_desnecessario(self):
+        disc = analisar_tarefa("O que você acha de usar DataStore direto no teleporte?", "cloud", True)
+        self.assertEqual(disc["nivel"], "discussao")
+        self.assertEqual(disc["max_tokens"], 480)
+
+        prompt, _ = construir_prompt_cognitivo("Base", "O que você acha?", "discussao", think=True)
+        self.assertIn("MODO DISCUSSÃO ATIVO", prompt)
+
+        bruta = "Não vale a pena salvar cada teleporte no DataStore por causa do limite de requisições.\n```lua\nlocal ds = game:GetService('DataStoreService')\n```"
+        limpa = ajustar_resposta_por_modo(bruta, "discussao", "O que você acha de usar DataStore direto no teleporte?")
+        self.assertNotIn("```lua", limpa)
+        self.assertIn("Não vale a pena", limpa)
+
+    def test_pedido_ambiguo_aciona_clarificacao_e_promove_turno_seguinte(self):
+        amb = analisar_tarefa("tá dando erro", "local", True, tem_contexto_ativo=False)
+        self.assertEqual(amb["nivel"], "clarificacao")
+        self.assertEqual(amb["max_tokens"], 160)
+
+        amb_sys = analisar_tarefa("cria um sistema de inventário", "cloud", True, tem_contexto_ativo=False)
+        self.assertEqual(amb_sys["nivel"], "clarificacao")
+
+        bruta = "Qual arquivo está falhando?\n```python\nprint('chute')\n```"
+        limpa = ajustar_resposta_por_modo(bruta, "clarificacao", "tá dando erro")
+        self.assertEqual(limpa, "Qual arquivo está falhando?")
+
+        # Simula resposta do usuário na sequência e verifica promoção para analitica
+        registrar_turno_completo(
+            user_msg="cria um sistema de inventário",
+            assistant_reply="Você prefere usar o Backpack nativo ou um inventário customizado com DataStore?",
+            nivel="clarificacao",
+        )
+        ctx = resolver_contexto_turno("customizado com DataStore", eh_codigo_atual=False)
+        self.assertEqual(ctx["nivel_herdado"], "analitica")
 
     def test_construir_prompt_cognitivo_injeta_regras_e_protocolo(self):
         prompt, _ = construir_prompt_cognitivo("Base", "revise o código", "analitica", think=True)

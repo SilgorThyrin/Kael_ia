@@ -39,6 +39,8 @@ def detectar_modo(user_message):
         return "professor"
     if any(k in low for k in ("bug", "erro", "nao funciona", "não funciona", "quebrou", "corrige", "debug", "travou")):
         return "debugger"
+    if any(k in low for k in ("o que você acha", "o que voce acha", "vale a pena", "pensa comigo", "vamos discutir", "prós e contras", "pros e contras")):
+        return "arquiteto"
     if any(k in low for k in ("design", "visual", "mecanica", "mecânica", "gameplay", "ideia", "criativ", "diferente", "estilo")):
         return "designer"
     if any(k in low for k in ("arquitetura", "refator", "padrao", "padrão", "clean code", "estrutura")):
