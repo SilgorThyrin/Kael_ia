@@ -469,7 +469,12 @@ class KaelAssistActivity : Activity() {
     private fun enviarParaKael(msg: String) {
         statusView?.text = "Consultando Kael..."
         Thread {
-            garantirTermuxEPorta8000()
+            if (!garantirTermuxEPorta8000()) {
+                for (i in 1..10) {
+                    Thread.sleep(400)
+                    if (porta8000Ativa()) break
+                }
+            }
             val resp = try {
                 val c = (URL("http://127.0.0.1:8000/chat").openConnection() as HttpURLConnection).apply {
                     connectTimeout = 5000
