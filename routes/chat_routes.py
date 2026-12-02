@@ -273,6 +273,15 @@ def register_chat_routes(app, ns: dict):
                     messages = _hist_sessao + messages
             except Exception as _e:
                 print(f"[SESSAO] obter falhou (nao-fatal): {_e}")
+        _kael_android_env_rule = (
+            "\n[AMBIENTE REAL: ANDROID + TERMUX]\n"
+            "Você está rodando no smartphone Android do usuário via Termux em ~/Kael_ia. "
+            "Você possui acesso real ao ambiente Android/Termux (comandos shell, am start, intents do Android e scripts locais). "
+            "Nunca diga que não tem acesso ao sistema, ao relógio ou ao aparelho, e nunca forneça instruções para Ubuntu, macOS ou Windows a menos que o usuário peça explicitamente para outro sistema.\n"
+        )
+        if _kael_android_env_rule.strip() not in (system_prompt or ""):
+            system_prompt = (system_prompt or "") + _kael_android_env_rule
+
         payload_messages = [{"role": "system", "content": system_prompt}] + messages
 
         temperature = ctx.generation_settings["temperature"]
