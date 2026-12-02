@@ -580,6 +580,9 @@
               rawContent += chunk;
               botBody.innerHTML = renderMarkdown(rawContent);
               falarStreamChunk(chunk);
+            } else if (ev.type === "done" && ev.text) {
+              rawContent = ev.text;
+              botBody.innerHTML = renderMarkdown(rawContent);
             }
             messagesEl.scrollTop = messagesEl.scrollHeight;
           }

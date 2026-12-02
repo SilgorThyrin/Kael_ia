@@ -126,59 +126,9 @@ def resumir_e_salvar_se_novo(assunto: str, resolucao: str):
 _inicializar_tabela()
 
 
-def registrar_resumo_topico(resumo: str, categoria: str = "resumo_topico") -> bool:
-    """Grava resumo de 1 linha de tópico encerrado no SQLite FTS5 sem duplicar registros recentes."""
+def registrar_resumo_topico(resumo: str, contexto: str = "Tópico encerrado") -> bool:
+    """Grava resumo de 1 linha de tópico encerrado no FTS5 memorias(conteudo, contexto, data_criacao)."""
     texto = re.sub(r"\s+", " ", (resumo or "")).strip()
     if len(texto) < 15:
         return False
-
-    try:
-        db_file = globals().get("DB_PATH") or globals().get("MEMORIA_DB_PATH") or (Path.home() / ".kael_memoria_longo_prazo.db")
-        conn = sqlite3.connect(str(db_file))
-        cur = conn.cursor()
-
-        tabelas = {r[0] for r in cur.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
-        if "memorias" not in tabelas:
-            conn.close()
-            return False
-
-        cols = [r[1] for r in cur.execute("PRAGMA table_info(memorias)").fetchall()]
-        col_texto = "conteudo" if "conteudo" in cols else ("texto" if "texto" in cols else cols[1])
-
-        existe = cur.execute(
-            f"SELECT 1 FROM memorias WHERE {col_texto} = ? LIMIT 1",
-            (texto,),
-        ).fetchone()
-        if existe:
-            conn.close()
-            return False
-
-        if "categoria" in cols and "timestamp" in cols:
-            from datetime import datetime
-            cur.execute(
-                f"INSERT INTO memorias ({col_texto}, categoria, timestamp) VALUES (?, ?, ?)",
-                (texto, categoria, datetime.now().isoformat()),
-            )
-        elif "categoria" in cols:
-            cur.execute(
-                f"INSERT INTO memorias ({col_texto}, categoria) VALUES (?, ?)",
-                (texto, categoria),
-            )
-        else:
-            cur.execute(f"INSERT INTO memorias ({col_texto}) VALUES (?)", (texto,))
-
-        row_id = cur.lastrowid
-        if "memorias_fts" in tabelas and row_id:
-            try:
-                cur.execute(
-                    "INSERT INTO memorias_fts (rowid, conteudo) VALUES (?, ?)",
-                    (row_id, texto),
-                )
-            except Exception:
-                pass
-
-        conn.commit()
-        conn.close()
-        return True
-    except Exception:
-        return False
+    return bool(resumir_e_salvar_se_novo(contexto, texto))

@@ -823,6 +823,7 @@ def register_chat_routes(app, ns: dict):
 
                 yield _kael_sse({"type": "thinking", "text": "Acionando IA e contexto do projeto para raciocinar...\n"})
                 _pens, res = _kael_pensar_e_responder_com_ia(msg)
+                res = pos_processar_resposta(msg, res)
                 yield _kael_sse({"type": "thinking", "text": _pens + "\n"})
                 for linha in res.splitlines():
                     if _kael_foi_cancelado():
