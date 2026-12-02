@@ -144,11 +144,36 @@ def _processar_unico_comando(raw: str, permitir_estado: bool = True) -> str:
     if any(k in low for k in ("suas funções", "suas funcoes", "o que você faz", "o que voce faz", "suas capacidades", "quem é você", "quem e voce")):
         return RESUMO_FUNCOES_KAEL
 
+    m_busca_app = re.match(
+        r"^(?:kael[,\s]+)?(?:achar|buscar|procurar|encontrar|listar)\s+(?:o\s+app\s+|o\s+aplicativo\s+|apps?\s+)?(?:de\s+|com\s+)?([a-z0-9_.-]+)(?:\s+(?:no\s+celular|no\s+android|no\s+pc|no\s+windows))?$",
+        low,
+    )
+    if m_busca_app:
+        termo_busca = m_busca_app.group(1).strip()
+        buscar_pc = "pc" in low or "windows" in low
+        buscar_cel = ("celular" in low or "android" in low) or not buscar_pc
+        partes_resp = []
+        if buscar_cel:
+            r_cel = ca.descobrir_apps_celular(termo_busca)
+            pkgs = r_cel.get("pacotes", [])
+            if pkgs:
+                partes_resp.append(f"**Celular ({len(pkgs)}):** " + ", ".join(pkgs[:15]))
+            else:
+                partes_resp.append(f"**Celular:** nenhum pacote encontrado com '{termo_busca}'.")
+        if buscar_pc:
+            r_pc = ca.descobrir_apps_pc(termo_busca)
+            itens_pc = r_pc.get("itens", [])
+            if itens_pc:
+                partes_resp.append(f"**PC ({len(itens_pc)}):** " + ", ".join(itens_pc[:10]))
+            else:
+                partes_resp.append(f"**PC:** nenhum item encontrado com '{termo_busca}'.")
+        return "\n".join(partes_resp)
+
     if any(k in low for k in ("listar apps", "quais apps", "apps instalados")):
-        res = ca.listar_apps_android(False)
+        res = ca.descobrir_apps_celular("")
         amostra = ", ".join(res.get("pacotes", [])[:12])
         cmds_pc = ", ".join(ca.COMANDOS_PC_PERMITIDOS.keys())
-        return f"Apps Android: {res.get('total', 0)} (amostra: {amostra}...). Comandos PC: {cmds_pc}."
+        return f"Apps Android: {res.get('total_encontrados', 0)} (amostra: {amostra}...). Comandos PC: {cmds_pc}."
 
     # Disseca a frase livre
     analise = interpretar_frase(raw, contexto=ctx)

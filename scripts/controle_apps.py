@@ -47,21 +47,106 @@ def _garantir_diretorios() -> None:
         with open(FILA_PC_PATH, "w", encoding="utf-8") as f:
             json.dump({"comandos": []}, f, ensure_ascii=False, indent=2)
 
-def _coletar_pacotes_pm() -> List[str]:
+def _coletar_pacotes_pm(incluir_sistema: bool = True) -> List[str]:
     pacotes: List[str] = []
-    for cmd in (["pm", "list", "packages", "-3"], ["cmd", "package", "list", "packages", "-3"]):
+    flags = [] if incluir_sistema else ["-3"]
+    comandos_pkg = [
+        ["cmd", "package", "list", "packages", *flags],
+        ["pm", "list", "packages", *flags],
+    ]
+    for cmd in comandos_pkg:
         try:
-            res = subprocess.run(cmd, capture_output=True, text=True, timeout=6, check=False)
-            if res.returncode == 0 and res.stdout:
+            res = subprocess.run(cmd, capture_output=True, text=True, timeout=8, check=False)
+            if res.stdout:
                 for linha in res.stdout.splitlines():
                     linha = linha.strip()
                     if linha.startswith("package:"):
-                        pacotes.append(linha.replace("package:", "", 1))
-            if pacotes:
-                return pacotes
+                        pkg = linha.replace("package:", "", 1).strip()
+                        if pkg and pkg not in pacotes:
+                            pacotes.append(pkg)
+                if pacotes:
+                    return sorted(pacotes)
         except Exception:
             continue
-    return pacotes
+    return sorted(pacotes)
+
+
+def descobrir_apps_celular(filtro: str = "") -> Dict:
+    """Busca pacotes no celular usando cmd package / pm e filtra por termo opcional."""
+    _garantir_diretorios()
+    termo = (filtro or "").strip().lower()
+    pacotes = _coletar_pacotes_pm(incluir_sistema=True)
+    if not pacotes:
+        pacotes = _coletar_pacotes_storage()
+
+    if pacotes:
+        payload = {
+            "ok": True,
+            "origem": "cmd_package_list",
+            "atualizado_em": int(time.time()),
+            "total": len(pacotes),
+            "pacotes": pacotes,
+        }
+        try:
+            with open(CACHE_APPS_ANDROID, "w", encoding="utf-8") as f:
+                json.dump(payload, f, ensure_ascii=False, indent=2)
+        except Exception:
+            pass
+    else:
+        dados_cache = listar_apps_android(forcar_atualizacao=False)
+        pacotes = dados_cache.get("pacotes", [])
+
+    filtrados = [p for p in pacotes if (not termo or termo in p.lower())]
+    return {
+        "ok": True,
+        "filtro": filtro,
+        "total_encontrados": len(filtrados),
+        "pacotes": filtrados[:60],
+    }
+
+
+def descobrir_apps_pc(filtro: str = "") -> Dict:
+    """Localiza executáveis/atalhos conhecidos ou acessíveis do PC."""
+    termo = (filtro or "").strip().lower()
+    achados: List[str] = []
+
+    for chave, spec in COMANDOS_PC_PERMITIDOS.items():
+        alvo = str(spec.get("alvo") or "")
+        desc = f"{chave} -> {alvo} ({spec.get('descricao', '')})"
+        if not termo or termo in desc.lower():
+            achados.append(desc)
+
+    pastas_pc = [
+        Path("/mnt/c/Program Files"),
+        Path("/mnt/c/Program Files (x86)"),
+        Path.home() / "Desktop",
+        Path.home() / "Downloads",
+    ]
+    for pasta in pastas_pc:
+        if not pasta.exists() or not pasta.is_dir():
+            continue
+        try:
+            for raiz, _, arquivos in os.walk(pasta):
+                if Path(raiz).relative_to(pasta).parts and len(Path(raiz).relative_to(pasta).parts) > 2:
+                    continue
+                for arq in arquivos:
+                    if arq.lower().endswith((".exe", ".lnk", ".bat", ".cmd")):
+                        if not termo or termo in arq.lower():
+                            achados.append(str(Path(raiz) / arq))
+                            if len(achados) >= 40:
+                                break
+                if len(achados) >= 40:
+                    break
+        except Exception:
+            continue
+
+    return {
+        "ok": True,
+        "filtro": filtro,
+        "total_encontrados": len(achados),
+        "itens": achados[:40],
+    }
+
 
 def _coletar_pacotes_storage() -> List[str]:
     encontrados = set(ALIASES_ANDROID.values())
