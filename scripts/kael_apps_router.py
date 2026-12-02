@@ -344,8 +344,13 @@ def _processar_unico_comando(raw: str, permitir_estado: bool = True) -> str:
     if intencao == "musica":
         player = app_alvo or ap.buscar_aprendizado("player_musica_padrao") or "brave"
         low_m = raw.lower()
+        alvo_m = f"{low_m} {(conteudo or '').lower()}".strip()
         abrir_player = any(k in low_m for k in ("abre ", "abrir ", "mostra a tela", "tela de música", "tela de musica", "abre o player", "abrir o player"))
-        if not abrir_player and any(k in low_m for k in ("pausa", "pausar", "retoma", "retomar", "continuar", "próxima", "proxima", "pular", "parar")):
+        eh_controle_midia = any(
+            alvo_m.startswith(v) or f" {v}" in f" {alvo_m}"
+            for v in ("pausa", "pausar", "retoma", "retomar", "continuar", "próxima", "proxima", "pular", "parar")
+        ) and "tocar " not in low_m and "toca " not in low_m
+        if not abrir_player and eh_controle_midia:
             keycode = 87 if any(k in low_m for k in ("próxima", "proxima", "pular")) else (86 if "parar" in low_m else 85)
             res_cmd = ca.executar_comando_shell(f"input keyevent {keycode}")
             if res_cmd.get("ok"):
