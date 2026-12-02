@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -13,6 +14,7 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
+import android.view.Gravity
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -30,70 +32,127 @@ class KaelAssistActivity : Activity() {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var statusView: TextView? = null
     private var motorBadgeView: TextView? = null
-    private var chatHistoryView: TextView? = null
+    private var chatContainer: LinearLayout? = null
     private var chatScrollView: ScrollView? = null
     private var inputPrompt: EditText? = null
     private var recognizer: SpeechRecognizer? = null
     private var tts: TextToSpeech? = null
     private var ttsPronto = false
 
+    private fun criarFundoArredondado(corFundo: String, corBorda: String? = null, raioDp: Float = 24f, bordaPx: Int = 2): GradientDrawable {
+        val densidade = resources.displayMetrics.density
+        return GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = raioDp * densidade
+            setColor(Color.parseColor(corFundo))
+            if (corBorda != null) {
+                setStroke(bordaPx, Color.parseColor(corBorda))
+            }
+        }
+    }
+
+    private fun criarBotaoEstilizado(texto: String, corFundo: String, corTexto: String = "#F8FAFC", peso: Float = 0f): Button {
+        val densidade = resources.displayMetrics.density
+        val padH = (12 * densidade).toInt()
+        val padV = (10 * densidade).toInt()
+        return Button(this).apply {
+            text = texto
+            isAllCaps = false
+            textSize = 13f
+            setTextColor(Color.parseColor(corTexto))
+            background = criarFundoArredondado(corFundo, "#334155", 18f, 1)
+            setPadding(padH, padV, padH, padV)
+            if (peso > 0f) {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, peso).apply {
+                    marginEnd = (6 * densidade).toInt()
+                }
+            } else {
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                    marginEnd = (6 * densidade).toInt()
+                }
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val d = resources.displayMetrics.density
+        val padTela = (16 * d).toInt()
+
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(40, 52, 40, 40)
-            setBackgroundColor(Color.parseColor("#111827"))
+            setPadding(padTela, (20 * d).toInt(), padTela, padTela)
+            setBackgroundColor(Color.parseColor("#090D16"))
+        }
+
+        // Cartão de cabeçalho e status do sistema
+        val headerCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = criarFundoArredondado("#111827", "#1E293B", 20f, 2)
+            setPadding((16 * d).toInt(), (14 * d).toInt(), (16 * d).toInt(), (14 * d).toInt())
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = (12 * d).toInt() }
         }
 
         val titulo = TextView(this).apply {
             text = "Kael Assist"
-            setTextColor(Color.WHITE)
-            textSize = 22f
+            setTextColor(Color.parseColor("#F8FAFC"))
+            textSize = 21f
         }
         motorBadgeView = TextView(this).apply {
-            text = "Motor: verificando..."
-            setTextColor(Color.parseColor("#A7F3D0"))
-            textSize = 13f
-            setPadding(0, 4, 0, 4)
+            text = "API 8000: verificando | Motor 8080: standby"
+            setTextColor(Color.parseColor("#34D399"))
+            textSize = 12f
+            setPadding(0, (4 * d).toInt(), 0, (4 * d).toInt())
         }
         statusView = TextView(this).apply {
-            text = "Preparando..."
+            text = "Preparando ambiente..."
             setTextColor(Color.parseColor("#93C5FD"))
-            textSize = 14f
-            setPadding(0, 4, 0, 10)
+            textSize = 13f
         }
 
-        chatHistoryView = TextView(this).apply {
-            text = ""
-            setTextColor(Color.parseColor("#E5E7EB"))
-            textSize = 15f
-            setPadding(16, 12, 16, 12)
+        headerCard.addView(titulo)
+        headerCard.addView(motorBadgeView)
+        headerCard.addView(statusView)
+
+        // Área de histórico em cartões
+        chatContainer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding((10 * d).toInt(), (10 * d).toInt(), (10 * d).toInt(), (10 * d).toInt())
         }
         chatScrollView = ScrollView(this).apply {
-            setBackgroundColor(Color.parseColor("#1F2937"))
-            addView(chatHistoryView)
+            background = criarFundoArredondado("#0F172A", "#1E293B", 20f, 2)
+            addView(chatContainer)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                0,
+                1f
+            ).apply { bottomMargin = (10 * d).toInt() }
         }
-        val chatParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            0,
-            1f
-        )
 
+        // Linha de entrada de texto + botão Enviar
         val inputRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(0, 12, 0, 8)
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = (10 * d).toInt() }
         }
         inputPrompt = EditText(this).apply {
-            hint = "Escreve uma mensagem ou comando..."
-            setHintTextColor(Color.parseColor("#9CA3AF"))
-            setTextColor(Color.WHITE)
-            setBackgroundColor(Color.parseColor("#1F2937"))
-            setPadding(20, 14, 20, 14)
+            hint = "Digite uma mensagem ou comando..."
+            setHintTextColor(Color.parseColor("#64748B"))
+            setTextColor(Color.parseColor("#F8FAFC"))
             textSize = 14f
+            background = criarFundoArredondado("#111827", "#334155", 18f, 2)
+            setPadding((14 * d).toInt(), (11 * d).toInt(), (14 * d).toInt(), (11 * d).toInt())
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginEnd = (8 * d).toInt()
+            }
         }
-        val inputParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        val btnEnviar = Button(this).apply {
-            text = "Enviar"
+        val btnEnviar = criarBotaoEstilizado("Enviar", "#2563EB", "#FFFFFF").apply {
             setOnClickListener {
                 val texto = inputPrompt?.text?.toString()?.trim().orEmpty()
                 if (texto.isNotEmpty()) {
@@ -102,30 +161,54 @@ class KaelAssistActivity : Activity() {
                 }
             }
         }
-        inputRow.addView(inputPrompt, inputParams)
+        inputRow.addView(inputPrompt)
         inputRow.addView(btnEnviar)
 
-        val btns1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val btnFalar = Button(this).apply { text = "Falar"; setOnClickListener { verificarPermissaoEEscutar() } }
-        val btnChat = Button(this).apply {
-            text = "Abrir Chat"
+        // Linha 1 de ações rápidas
+        val btns1 = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = (8 * d).toInt() }
+        }
+        val btnFalar = criarBotaoEstilizado("Falar", "#1E293B", "#E2E8F0", 1f).apply {
+            setOnClickListener { verificarPermissaoEEscutar() }
+        }
+        val btnChat = criarBotaoEstilizado("Abrir Web", "#1E293B", "#E2E8F0", 1f).apply {
             setOnClickListener {
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("http://127.0.0.1:8000")))
                 finish()
             }
         }
-        val btnFechar = Button(this).apply { text = "Fechar"; setOnClickListener { finish() } }
-        btns1.addView(btnFalar); btns1.addView(btnChat); btns1.addView(btnFechar)
+        val btnFechar = criarBotaoEstilizado("Fechar", "#1E293B", "#FCA5A5", 1f).apply {
+            layoutParams = (layoutParams as LinearLayout.LayoutParams).apply { marginEnd = 0 }
+            setOnClickListener { finish() }
+        }
+        btns1.addView(btnFalar)
+        btns1.addView(btnChat)
+        btns1.addView(btnFechar)
 
-        val btns2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, 8, 0, 0) }
-        val btnAcordarMotor = Button(this).apply { text = "Acordar IA (8080)"; setOnClickListener { controlarSono("acordar") } }
-        val btnDormirMotor = Button(this).apply { text = "Dormir (0 RAM)"; setOnClickListener { controlarSono("dormir") } }
-        btns2.addView(btnAcordarMotor); btns2.addView(btnDormirMotor)
+        // Linha 2 de controle de RAM / Motor 8080
+        val btns2 = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+        val btnAcordarMotor = criarBotaoEstilizado("Acordar IA (8080)", "#065F46", "#ECFDF5", 1f).apply {
+            setOnClickListener { controlarSono("acordar") }
+        }
+        val btnDormirMotor = criarBotaoEstilizado("Dormir (0 RAM)", "#1F2937", "#CBD5E1", 1f).apply {
+            layoutParams = (layoutParams as LinearLayout.LayoutParams).apply { marginEnd = 0 }
+            setOnClickListener { controlarSono("dormir") }
+        }
+        btns2.addView(btnAcordarMotor)
+        btns2.addView(btnDormirMotor)
 
-        root.addView(titulo)
-        root.addView(motorBadgeView)
-        root.addView(statusView)
-        root.addView(chatScrollView, chatParams)
+        root.addView(headerCard)
+        root.addView(chatScrollView)
         root.addView(inputRow)
         root.addView(btns1)
         root.addView(btns2)
@@ -141,10 +224,28 @@ class KaelAssistActivity : Activity() {
     }
 
     private fun anexarMensagemChat(autor: String, texto: String) {
-        val atual = chatHistoryView?.text?.toString().orEmpty()
+        val d = resources.displayMetrics.density
+        val ehUsuario = autor == "Tu"
         val limpo = texto.replace(Regex("[*`]+"), "").trim()
-        val bloco = if (atual.isEmpty()) "$autor: $limpo" else "$atual\n\n$autor: $limpo"
-        chatHistoryView?.text = bloco
+        val bolha = TextView(this).apply {
+            text = if (ehUsuario) "Você\n$limpo" else "Kael\n$limpo"
+            textSize = 14f
+            setTextColor(Color.parseColor(if (ehUsuario) "#EFF6FF" else "#E2E8F0"))
+            background = criarFundoArredondado(
+                if (ehUsuario) "#1D4ED8" else "#1E293B",
+                if (ehUsuario) "#3B82F6" else "#334155",
+                16f,
+                1
+            )
+            setPadding((14 * d).toInt(), (10 * d).toInt(), (14 * d).toInt(), (10 * d).toInt())
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                bottomMargin = (8 * d).toInt()
+            }
+        }
+        chatContainer?.addView(bolha)
         chatScrollView?.post { chatScrollView?.fullScroll(ScrollView.FOCUS_DOWN) }
     }
 
@@ -161,7 +262,7 @@ class KaelAssistActivity : Activity() {
     }
 
     private fun acordarEIniciar() {
-        statusView?.text = "A acordar Kael..."
+        statusView?.text = "Acordando Kael..."
         Thread {
             if (!porta8000Ativa()) {
                 dispararKaelShNoTermux("acordar")
@@ -169,14 +270,14 @@ class KaelAssistActivity : Activity() {
             }
             val estadoMotor = consultarEstadoMotor()
             mainHandler.post {
-                motorBadgeView?.text = "API 8000: ONLINE | Motor 8080: $estadoMotor"
-                statusView?.text = "Pronto. Escreve ou toca em Falar."
+                motorBadgeView?.text = "API 8000: ONLINE  |  Motor 8080: $estadoMotor"
+                statusView?.text = "Pronto para conversar ou executar comandos."
             }
         }.start()
     }
 
     private fun controlarSono(acao: String) {
-        statusView?.text = if (acao == "dormir") "A colocar motor a dormir..." else "A acordar motor local..."
+        statusView?.text = if (acao == "dormir") "Colocando motor em repouso..." else "Acordando motor local..."
         Thread {
             if (!porta8000Ativa()) {
                 dispararKaelShNoTermux("acordar")
@@ -184,8 +285,8 @@ class KaelAssistActivity : Activity() {
             }
             val novoEstado = postarKaelSleep(acao)
             mainHandler.post {
-                motorBadgeView?.text = "API 8000: ONLINE | Motor 8080: $novoEstado"
-                val msgVoz = if (acao == "dormir") "Motor em repouso. Memória RAM libertada." else "Motor local acordado e pronto."
+                motorBadgeView?.text = "API 8000: ONLINE  |  Motor 8080: $novoEstado"
+                val msgVoz = if (acao == "dormir") "Motor em repouso. Memória RAM liberada." else "Motor local acordado e pronto."
                 statusView?.text = msgVoz
                 anexarMensagemChat("Kael", msgVoz)
                 if (ttsPronto) tts?.speak(msgVoz, TextToSpeech.QUEUE_FLUSH, null, "kael_sleep")
@@ -245,17 +346,17 @@ class KaelAssistActivity : Activity() {
     } catch (_: Exception) {}
 
     private fun iniciarEscuta() {
-        if (!SpeechRecognizer.isRecognitionAvailable(this)) { statusView?.text = "Voz indisponível. Escreve na caixa."; return }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) { statusView?.text = "Voz indisponível. Digite na caixa."; return }
         recognizer?.destroy()
         recognizer = SpeechRecognizer.createSpeechRecognizer(this).apply {
             setRecognitionListener(object : RecognitionListener {
-                override fun onReadyForSpeech(p: Bundle?) { statusView?.text = "A ouvir... fala agora" }
+                override fun onReadyForSpeech(p: Bundle?) { statusView?.text = "Ouvindo... fale agora" }
                 override fun onBeginningOfSpeech() {} ; override fun onRmsChanged(v: Float) {} ; override fun onBufferReceived(b: ByteArray?) {}
-                override fun onEndOfSpeech() { statusView?.text = "A processar..." }
-                override fun onError(err: Int) { statusView?.text = "Não captei ($err). Toca em Falar ou escreve." }
+                override fun onEndOfSpeech() { statusView?.text = "Processando..." }
+                override fun onError(err: Int) { statusView?.text = "Não captei ($err). Toque em Falar ou digite." }
                 override fun onResults(res: Bundle?) {
                     val txt = res?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.trim().orEmpty()
-                    if (txt.isEmpty()) { statusView?.text = "Sem fala. Toca em Falar."; return }
+                    if (txt.isEmpty()) { statusView?.text = "Sem fala. Toque em Falar."; return }
                     despacharTextoOuComando(txt)
                 }
                 override fun onPartialResults(p: Bundle?) {} ; override fun onEvent(t: Int, p: Bundle?) {}
@@ -263,13 +364,13 @@ class KaelAssistActivity : Activity() {
         }
         recognizer?.startListening(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-PT")
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-BR")
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
         })
     }
 
     private fun enviarParaKael(msg: String) {
-        statusView?.text = "A consultar Kael..."
+        statusView?.text = "Consultando Kael..."
         Thread {
             val resp = try {
                 val c = (URL("http://127.0.0.1:8000/chat").openConnection() as HttpURLConnection).apply {
@@ -282,7 +383,7 @@ class KaelAssistActivity : Activity() {
             } catch (e: Exception) { "Falha no Kael (127.0.0.1:8000): ${e.message}" }
             val est = consultarEstadoMotor()
             mainHandler.post {
-                motorBadgeView?.text = "API 8000: ONLINE | Motor 8080: $est"
+                motorBadgeView?.text = "API 8000: ONLINE  |  Motor 8080: $est"
                 statusView?.text = "Kael respondeu."
                 anexarMensagemChat("Kael", resp)
                 if (ttsPronto) tts?.speak(resp.replace(Regex("[*#`]+"), "").take(500), TextToSpeech.QUEUE_FLUSH, null, "kael_reply")
