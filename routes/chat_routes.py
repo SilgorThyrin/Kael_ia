@@ -1,3 +1,4 @@
+from ai.reasoning import eh_pedido_ambiguo, pos_processar_resposta
 # -*- coding: utf-8 -*-
 """
 Rotas de Chat, Streaming SSE, Histórico e Controle de Sleep do Kael.
@@ -630,7 +631,7 @@ def register_chat_routes(app, ns: dict):
             if intencao == "listar_apis":
                 from core.api_manager import listar_apis
                 return listar_apis()
-            elif intencao == "testar_modelos":
+            elif (not eh_pedido_ambiguo(msg, False)) and (intencao == "testar_modelos"):
                 from core.api_manager import testar_todos_modelos
                 return testar_todos_modelos()
         except Exception as exc:
@@ -668,7 +669,7 @@ def register_chat_routes(app, ns: dict):
                     yield _kael_sse({"type": "done", "text": res})
                     _kael_finalizar_turno()
                     return
-                if msg.startswith(("/testar_modelos", "/test_models", "/modelos")):
+                if (not eh_pedido_ambiguo(msg, False)) and (msg.startswith(("/testar_modelos", "/test_models", "/modelos"))):
                     try:
                         from core.api_manager import testar_todos_modelos
                         res = testar_todos_modelos()
@@ -774,8 +775,6 @@ def register_chat_routes(app, ns: dict):
                         )
                         try:
                             _pens_extra, resp_resumo = _kael_pensar_e_responder_com_ia(msg_llm)
-                            from ai.reasoning import pos_processar_resposta as _kael_pos_resp
-                            resp_resumo = _kael_pos_resp(msg, resp_resumo)
                         except Exception as exc:
                             resp_resumo = f"[falha ao resumir: {exc}]"
                         res = res + "\n\n📋 **Resumo do projeto:**\n" + resp_resumo
@@ -824,8 +823,6 @@ def register_chat_routes(app, ns: dict):
 
                 yield _kael_sse({"type": "thinking", "text": "Acionando IA e contexto do projeto para raciocinar...\n"})
                 _pens, res = _kael_pensar_e_responder_com_ia(msg)
-                from ai.reasoning import pos_processar_resposta as _kael_pos_resp
-                res = _kael_pos_resp(msg, res)
                 yield _kael_sse({"type": "thinking", "text": _pens + "\n"})
                 for linha in res.splitlines():
                     if _kael_foi_cancelado():
