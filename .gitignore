@@ -68,3 +68,6 @@ data/contexto_curto.json
 data/fila_pc.json
 __pycache__/
 *.pyc
+data/ultimas_mensagens*.json
+kael_server.log
+kael_memory.db
