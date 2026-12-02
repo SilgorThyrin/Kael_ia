@@ -384,12 +384,130 @@ def _processar_unico_comando(raw: str, permitir_estado: bool = True) -> str:
     if res_ia_android:
         return res_ia_android
 
+    if any(w in low for w in ("despertador", "alarme")):
+        m_dias = re.search(r"daqui a\s+(\d+)\s+dias?", low)
+        m_hora = re.search(r"(\d{1,2})(?::(\d{2}))?\s*(?:h|horas?)?", low)
+        dias = int(m_dias.group(1)) if m_dias else 0
+        hora = int(m_hora.group(1)) if m_hora else 7
+        minuto = int(m_hora.group(2)) if (m_hora and m_hora.group(2)) else 0
+        cmd_alarme = (
+            "am start --user 0 -a android.intent.action.SET_ALARM "
+            f"--ei android.intent.extra.alarm.HOUR {hora} "
+            f"--ei android.intent.extra.alarm.MINUTES {minuto} "
+            "--ez android.intent.extra.alarm.SKIP_UI false"
+        )
+        res_al = ca.executar_comando_shell(cmd_alarme)
+        if res_al.get("ok"):
+            extra_dias = f" (daqui a {dias} dia(s) — confira a data no app Relógio do Android)" if dias > 0 else ""
+            return f"Abri o alarme no Android para **{hora:02d}:{minuto:02d}**{extra_dias}."
+        cmd_noti = f'termux-notification --title "Despertador Kael" --content "Alarme/lembrete ({dias}d, {hora:02d}:{minuto:02d})"'
+        res_noti = ca.executar_comando_shell(cmd_noti)
+        if res_noti.get("ok"):
+            return f"Não consegui abrir o app de relógio diretamente, mas registrei uma notificação no Termux para **{hora:02d}:{minuto:02d}**."
+        return f"Tentei acionar o despertador no Android, mas o sistema retornou: {res_al.get('erro') or 'sem permissão/atividade para SET_ALARM'}."
+
     return ""
+
+def _executar_acao_geral_android(raw_msg: str) -> str:
+    """Resolve ações gerais no Android/Termux via LLM (quando disponível) ou execução direta de intent/comando."""
+    msg = (raw_msg or "").strip()
+    low = msg.lower()
+    if not low:
+        return ""
+
+    # Só atua em pedidos de ação/sistema/agendamento/dispositivo (evita capturar perguntas puras de chat)
+    verbos_ou_alvos = (
+        "despertador", "alarme", "lembrete", "calendário", "calendario", "agenda",
+        "configuração", "configuracao", "configurações", "configuracoes", "ajustes",
+        "notificação", "notificacao", "lanterna", "wi-fi", "wifi", "bluetooth",
+        "volume", "brilho", "hora do sistema", "agendar", "marcar compromisso",
+    )
+    if not any(k in low for k in verbos_ou_alvos):
+        return ""
+
+    # 1. Tenta planejar o comando exato do Android via LLM local (8080)
+    import json as _json
+    import urllib.request as _urlreq
+
+    cmd_planejado = ""
+    explicacao_planejada = ""
+    sys_msg = (
+        "Você é o Kael em um smartphone Android via Termux. "
+        "Para o pedido do usuário, responda APENAS com JSON válido (sem markdown): "
+        '{"comando":"<comando shell Android/Termux, ex: am start ... ou termux-...>","explicacao":"<frase curta em pt-BR>"}. '
+        "Use apenas comandos reais do Android/Termux (am start, termux-notification, termux-toast). Nunca use apt, systemctl ou PowerShell."
+    )
+    try:
+        req = _urlreq.Request(
+            "http://127.0.0.1:8080/v1/chat/completions",
+            data=_json.dumps({
+                "messages": [
+                    {"role": "system", "content": sys_msg},
+                    {"role": "user", "content": msg},
+                ],
+                "temperature": 0.1,
+                "max_tokens": 220,
+            }).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with _urlreq.urlopen(req, timeout=6) as r:
+            dados = _json.loads(r.read().decode("utf-8", errors="ignore"))
+            bruto = (((dados.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
+            sem_fence = re.sub(r"^```(?:json)?\s*|\s*```$", "", bruto, flags=re.I | re.M).strip()
+            m = re.search(r"\{.*\}", sem_fence, flags=re.S)
+            if m:
+                obj = _json.loads(m.group(0))
+                if isinstance(obj, dict):
+                    cmd_planejado = str(obj.get("comando") or "").strip()
+                    explicacao_planejada = str(obj.get("explicacao") or "").strip()
+    except Exception:
+        cmd_planejado = ""
+
+    # 2. Fallback direto para alarme/despertador quando o 8080 estiver offline ou não retornar comando
+    if not cmd_planejado and any(w in low for w in ("despertador", "alarme")):
+        m_hora = re.search(r"(\d{1,2})(?::(\d{2}))?\s*(?:h|horas?)?", low)
+        hora = int(m_hora.group(1)) if m_hora else 7
+        minuto = int(m_hora.group(2)) if (m_hora and m_hora.group(2)) else 0
+        cmd_planejado = (
+            "am start --user 0 -a android.intent.action.SET_ALARM "
+            f"--ei android.intent.extra.alarm.HOUR {hora} "
+            f"--ei android.intent.extra.alarm.MINUTES {minuto} "
+            "--ez android.intent.extra.alarm.SKIP_UI false"
+        )
+        m_dias = re.search(r"daqui a\s+(\d+)\s+dias?", low)
+        dias = int(m_dias.group(1)) if m_dias else 0
+        explicacao_planejada = (
+            f"Abri a tela de alarme no Android para **{hora:02d}:{minuto:02d}**"
+            + (f" (daqui a {dias} dia(s) — ajuste/confira a data no app Relógio)." if dias > 0 else ".")
+        )
+
+    if not cmd_planejado:
+        return ""
+
+    res = ca.executar_comando_shell(cmd_planejado)
+    if res.get("ok"):
+        out = (res.get("saida") or "").strip()
+        base = explicacao_planejada or f"Comando Android executado: `{cmd_planejado}`."
+        return f"{base}\n```text\n{out}\n```" if out else base
+
+    # Se o intent direto falhar (ex.: sem atividade para SET_ALARM), tenta notificação local via Termux
+    if any(w in low for w in ("despertador", "alarme", "lembrete")):
+        res_n = ca.executar_comando_shell(f'termux-notification --title "Kael" --content "{msg[:120]}"')
+        if res_n.get("ok"):
+            return f"O app de relógio não aceitou o intent direto, mas criei uma notificação no Termux para: **{msg}**."
+
+    erro_txt = res.get("erro") or res.get("saida") or "falha ao executar no Android"
+    return f"Tentei executar no Android (`{cmd_planejado}`), mas o sistema retornou: {erro_txt}"
+
 
 def interceptar_chat_apps(user_message: str) -> str:
     raw = (user_message or "").strip()
     if not raw:
         return ""
+    _res_geral = _executar_acao_geral_android(raw)
+    if _res_geral:
+        return _res_geral
     partes = quebrar_comandos_compostos(raw)
     if len(partes) <= 1:
         return _processar_unico_comando(raw, permitir_estado=True)
