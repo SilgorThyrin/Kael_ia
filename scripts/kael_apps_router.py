@@ -343,12 +343,22 @@ def _processar_unico_comando(raw: str, permitir_estado: bool = True) -> str:
 
     if intencao == "musica":
         player = app_alvo or ap.buscar_aprendizado("player_musica_padrao") or "brave"
+        low_m = raw.lower()
+        abrir_player = any(k in low_m for k in ("abre ", "abrir ", "mostra a tela", "tela de música", "tela de musica", "abre o player", "abrir o player"))
+        if not abrir_player and any(k in low_m for k in ("pausa", "pausar", "retoma", "retomar", "continuar", "próxima", "proxima", "pular", "parar")):
+            keycode = 87 if any(k in low_m for k in ("próxima", "proxima", "pular")) else (86 if "parar" in low_m else 85)
+            res_cmd = ca.executar_comando_shell(f"input keyevent {keycode}")
+            if res_cmd.get("ok"):
+                return "Enviei o comando de mídia em segundo plano sem abrir a tela."
         if falta == "conteudo" or not conteudo:
             _salvar_json_ttl(ESTADO_PATH, {"etapa": "musica_aguardando_query", "app_hint": player})
             return f"Qual música você quer ouvir no **{player}**?"
         _atualizar_contexto(ultima_musica=conteudo)
         res = ca.executar_intent_android(f"musica|{player}|{conteudo}")
-        return f"Tocando **{conteudo}** no **{player}**." if res.get("ok") else f"Não consegui tocar '{conteudo}': {res.get('error')}"
+        if res.get("ok"):
+            modo_txt = "abrindo o player" if abrir_player else "em segundo plano"
+            return f"Tocando **{conteudo}** no **{player}** ({modo_txt})."
+        return f"Não consegui tocar '{conteudo}': {res.get('error')}"
 
     if intencao == "pesquisa":
         motor = app_alvo or "youtube"
