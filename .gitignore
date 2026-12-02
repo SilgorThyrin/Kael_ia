@@ -71,3 +71,6 @@ __pycache__/
 data/ultimas_mensagens*.json
 kael_server.log
 kael_memory.db
+data/ultimas_mensagens*.json
+kael_server.log
+kael_memory.db

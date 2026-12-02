@@ -1,6 +1,6 @@
 {
-  "executado_em": "2026-12-01T23:17:59",
-  "aprovado": true,
+  "executado_em": "2026-12-02T09:45:49",
+  "aprovado": false,
   "arquivos": [
     {
       "arquivo": "/data/data/com.termux/files/home/Kael_ia/api_server.py",
@@ -48,18 +48,21 @@
   "api": [
     {
       "rota": "/health",
-      "status": 200,
-      "ok": true
+      "status": null,
+      "ok": false,
+      "erro": "<urlopen error [Errno 111] Connection refused>"
     },
     {
       "rota": "/kael-perm/pending",
-      "status": 200,
-      "ok": true
+      "status": null,
+      "ok": false,
+      "erro": "<urlopen error [Errno 111] Connection refused>"
     },
     {
       "rota": "/chat/historico?limit=5",
-      "status": 200,
-      "ok": true
+      "status": null,
+      "ok": false,
+      "erro": "<urlopen error [Errno 111] Connection refused>"
     }
   ]
 }
