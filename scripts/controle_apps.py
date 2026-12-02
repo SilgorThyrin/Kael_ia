@@ -431,7 +431,14 @@ def executar_intent_android(especificacao: str) -> dict:
                 if res.returncode == 0 and "Error" not in (res.stderr or ""):
                     return {"ok": True, "modo": "MEDIA_PLAY_FROM_SEARCH", "pacote": pacote, "query": termo}
                 subprocess.run(["termux-clipboard-set", termo], capture_output=True, text=True)
-                abriu = abrir_app_android(pacote)
+                abriu = _tentar_comandos_android(
+                    [
+                        ["am", "start", "--user", "0", "-a", "android.intent.action.MAIN", "-c", "android.intent.category.LAUNCHER", "-p", pacote],
+                        ["am", "start", "--user", "0", "-f", "0x10000000", "-p", pacote],
+                        ["monkey", "--pct-syskeys", "0", "-p", pacote, "1"],
+                    ],
+                    pacote=pacote,
+                ) or {"ok": False, "erro": f"Não foi possível iniciar {pacote}"}
                 ok_abriu = bool(abriu.get("ok"))
                 return {
                     "ok": ok_abriu,
