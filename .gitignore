@@ -41,3 +41,30 @@ config_apis.json
 config_apis.template.json
 config_apis.json
 config_apis.template.json
+
+# Backups e temporários
+*.bak*
+*.pid
+*.tmp
+*.wav
+*.m4a
+*.log
+
+# Build Android / Termux
+android_assist/build_termux/
+*.apk
+*.idsig
+*.dex
+*.class
+
+# Dados locais, históricos e configurações sensíveis
+config/*.local.json
+data/chat_historico.json
+data/ultimas_mensagens.json
+data/pending_actions.json
+data/permissoes_kael.json
+data/turn_state.json
+data/contexto_curto.json
+data/fila_pc.json
+__pycache__/
+*.pyc
