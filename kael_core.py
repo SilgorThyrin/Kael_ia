@@ -82,7 +82,7 @@ except ImportError:
     kael_library = MODULOS_CARREGADOS.get("library")
 
 try:
-    import kael_context
+    from core import kael_context
 except ImportError:
     kael_context = MODULOS_CARREGADOS.get("context")
 

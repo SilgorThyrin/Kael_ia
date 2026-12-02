@@ -28,141 +28,23 @@ def _kael_explorar_pastas_local(msg: str) -> tuple[str, str]:
     return pens, resp
 
 
-_global_llama_proc = None  # segura o Popen para não fechar o stdin
-
-_KAEL_LLAMA_IDLE_S = int(__import__("os").environ.get("KAEL_LLAMA_IDLE_SECONDS") or "90")
-_KAEL_LLAMA_CTX = int(__import__("os").environ.get("KAEL_LLAMA_CTX") or "4096")
-_KAEL_LLAMA_LAST_USE = 0.0
-_KAEL_LLAMA_TIMER_LOCK = None
-_KAEL_LLAMA_LAUNCH_LOCK = None
-_KAEL_LLAMA_TIMER_EVT = None
-_global_llama_proc = None
-
-
-def _kael_matar_llama(motivo: str = "idle"):
-    global _global_llama_proc
-    try:
-        if _global_llama_proc and _global_llama_proc.poll() is None:
-            _global_llama_proc.terminate()
-            try:
-                _global_llama_proc.wait(timeout=4)
-            except Exception:
-                _global_llama_proc.kill()
-    except Exception:
-        pass
-    try:
-        _kael_sp.run(["pkill", "-f", "llama-server"], timeout=2,
-                     stdout=_kael_sp.DEVNULL, stderr=_kael_sp.DEVNULL)
-    except Exception:
-        pass
-    _global_llama_proc = None
-    try:
-        _kael_set_etapa(f"llama-server dormiu ({motivo})")
-    except Exception:
-        pass
-
-
-def _kael_agendar_dormir_llama():
-    global _KAEL_LLAMA_LAST_USE, _KAEL_LLAMA_TIMER_EVT, _KAEL_LLAMA_TIMER_LOCK
-    import threading as _th
-    if _KAEL_LLAMA_TIMER_LOCK is None:
-        _KAEL_LLAMA_TIMER_LOCK = _th.Lock()
-    with _KAEL_LLAMA_TIMER_LOCK:
-        _KAEL_LLAMA_LAST_USE = time.time()
-        if _KAEL_LLAMA_TIMER_EVT is not None:
-            _KAEL_LLAMA_TIMER_EVT.set()
-        evt = _th.Event()
-        _KAEL_LLAMA_TIMER_EVT = evt
-
-    def _vigia():
-        while True:
-            with _KAEL_LLAMA_TIMER_LOCK:
-                restante = _KAEL_LLAMA_IDLE_S - (time.time() - _KAEL_LLAMA_LAST_USE)
-            if restante <= 0:
-                break
-            if evt.wait(timeout=min(restante, 5.0)):
-                return
-        try:
-            _kael_matar_llama("idle")
-        except Exception:
-            pass
-
-    _th.Thread(target=_vigia, daemon=True).start()
-
-
-def _kael_acordar_llama_8080(espera_max_s: float = 30.0) -> bool:
-    """Acorda o llama-server SOB DEMANDA. Depois do uso, dorme via idle timer."""
-    global _global_llama_proc, _KAEL_LLAMA_LAUNCH_LOCK
-    import threading as _th
-    if _KAEL_LLAMA_LAUNCH_LOCK is None:
-        _KAEL_LLAMA_LAUNCH_LOCK = _th.Lock()
-
-    def _pronto():
-        try:
-            r = requests.get("http://127.0.0.1:8080/health", timeout=1.5)
-            return r.status_code == 200
-        except Exception:
-            return False
-
-    if _pronto():
-        return True
-
-    with _KAEL_LLAMA_LAUNCH_LOCK:
-        if _pronto():
-            return True
-
-        _kael_set_etapa("acordando llama-server sob demanda")
-        modelo = Path.home() / "modelos" / "modelo_local.gguf"
-        if not modelo.exists():
-            return False
-
-        import shutil as _sh
-        cand = [
-            (_sh.which("llama-server"), []),
-            (str(Path.home() / "llama.cpp" / "build" / "bin" / "llama-server"), []),
-            ("/data/data/com.termux/files/usr/bin/llama-server", []),
-        ]
-        _bin, _extra = next(((c, e) for c, e in cand if c and Path(c).exists()), (None, []))
-        if not _bin:
-            return False
-
-        try:
-            _kael_sp.run(["pkill", "-f", "llama-server"], timeout=2,
-                         stdout=_kael_sp.DEVNULL, stderr=_kael_sp.DEVNULL)
-        except Exception:
-            pass
-        time.sleep(0.5)
-
-        log_path = Path.home() / "llama_server.log"
-        try:
-            _log_fp = open(str(log_path), "a", encoding="utf-8")
-        except Exception:
-            _log_fp = _kael_sp.DEVNULL
-
-        try:
-            _global_llama_proc = _kael_sp.Popen(
-                [_bin, "-m", str(modelo), "--host", "127.0.0.1",
-                 "--port", "8080", "-c", str(_KAEL_LLAMA_CTX),
-                 "-np", "1", "-t", "4", "--no-warmup"] + _extra,
-                stdin=_kael_sp.PIPE,
-                stdout=_kael_sp.DEVNULL,
-                stderr=_log_fp,
-            )
-        except Exception as exc:
-            _kael_set_etapa(f"falha ao subir llama: {exc}")
-            return False
-
-        t0 = time.time()
-        while time.time() - t0 < espera_max_s:
-            if _pronto():
-                _kael_agendar_dormir_llama()
-                return True
-            if _global_llama_proc.poll() is not None:
-                return False
-            time.sleep(0.3)
-        return False
-
-
+from core.llama_lifecycle import (
+    TURNO_STATE as _KAEL_TURNO_STATE,
+    ULTIMO_AVISO_TRAVA as _KAEL_ULTIMO_AVISO_TRAVA,
+    acordar_llama as _kael_acordar_llama_8080,
+    agendar_dormir_llama as _kael_agendar_dormir_llama,
+    cancelar_turno as _kael_cancelar_turno,
+    dormir_llama_se_ocioso as _kael_dormir_llama_8080,
+    finalizar_turno as _kael_finalizar_turno,
+    foi_cancelado as _kael_foi_cancelado,
+    iniciar_turno as _kael_iniciar_turno,
+    llama_esta_ativo as _llama_8080_esta_ativo,
+    marcar_atividade as _kael_marcar_atividade,
+    matar_llama as _kael_matar_llama,
+    set_etapa as _kael_set_etapa,
+    status_llama as _kael_status_llama,
+    wake_lock as _kael_wake_lock,
+)
 def _kael_chamar_cloud(msg: str, sys_prompt: str) -> str:
     try:
         from core.fallback_manager import gerar_resposta_cloud
@@ -537,25 +419,6 @@ _KAEL_BG_JOBS = {}
 import threading as _threading
 _KAEL_BG_LOCK = _threading.Lock()
 
-def _kael_wake_lock(ativar: bool):
-    try:
-        cmd = ["termux-wake-lock"] if ativar else ["termux-wake-unlock"]
-        _kael_sp.run(cmd, stdout=_kael_sp.DEVNULL, stderr=_kael_sp.DEVNULL, timeout=3)
-    except Exception:
-        pass
-
-def _kael_dormir_llama_8080():
-    with _KAEL_TURNO_LOCK:
-        if _KAEL_TURNO_STATE.get("ativo"):
-            return
-    try:
-        _kael_sp.run(["pkill", "-f", "llama-server"], stdout=_kael_sp.DEVNULL, stderr=_kael_sp.DEVNULL, timeout=4)
-        _kael_set_etapa("8080 dormindo (economia de bateria)")
-    except Exception:
-        pass
-    finally:
-        _kael_wake_lock(False)
-
 def _kael_salvar_resposta_historico_seguro(texto: str):
     if not texto or not str(texto).strip():
         return
@@ -571,44 +434,6 @@ def _kael_salvar_resposta_historico_seguro(texto: str):
 
 
 import threading as _threading
-_KAEL_TURNO_LOCK = _threading.Lock()
-_KAEL_TURNO_STATE = {"ativo": False, "cancelado": False, "etapa": "ocioso", "inicio": 0.0, "turno_id": 0}
-_KAEL_ULTIMO_AVISO_TRAVA = None  # preenchido pelo watchdog; lido em /chat/status
-
-def _kael_iniciar_turno(etapa="iniciando"):
-    with _KAEL_TURNO_LOCK:
-        _KAEL_TURNO_STATE["turno_id"] += 1
-        _KAEL_TURNO_STATE["ativo"] = True
-        _KAEL_TURNO_STATE["cancelado"] = False
-        _KAEL_TURNO_STATE["etapa"] = etapa
-        _KAEL_TURNO_STATE["inicio"] = time.time()
-        _kael_wake_lock(True)
-        return _KAEL_TURNO_STATE["turno_id"]
-
-def _kael_set_etapa(etapa):
-    with _KAEL_TURNO_LOCK:
-        if _KAEL_TURNO_STATE["ativo"]:
-            _KAEL_TURNO_STATE["etapa"] = etapa
-
-def _kael_cancelar_turno():
-    with _KAEL_TURNO_LOCK:
-        _KAEL_TURNO_STATE["cancelado"] = True
-        _KAEL_TURNO_STATE["ativo"] = False
-        _KAEL_TURNO_STATE["etapa"] = "cancelado pelo usuario"
-
-def _kael_foi_cancelado():
-    with _KAEL_TURNO_LOCK:
-        return bool(_KAEL_TURNO_STATE["cancelado"])
-
-def _kael_finalizar_turno():
-    with _KAEL_TURNO_LOCK:
-        _KAEL_TURNO_STATE["ativo"] = False
-        _KAEL_TURNO_STATE["etapa"] = "concluido"
-    def _agendar_sleep():
-        time.sleep(15)
-        _kael_dormir_llama_8080()
-    _threading.Thread(target=_agendar_sleep, daemon=True).start()
-
 def _varrer_arquivos_locais_seguro():
     import re as _re
     alvos = [Path.home() / "Kael_ia", Path.home() / "Projetos" / "Ecos_de_Aethelgard", Path("/sdcard/Download")]
@@ -1075,303 +900,20 @@ def _despachar_registry(msg, ctx, registry):
     if isinstance(r, dict) and "response" in r: return r
     return {"response": str(r), "status": "success"}
 
-@app.route('/', methods=['GET'])
-def chat_ui():
-    tpl = BASE_DIR / "templates" / "kael_chat.html"
-    if tpl.is_file():
-        return send_from_directory(BASE_DIR / "templates", "kael_chat.html")
-    return send_from_directory(BASE_DIR / "ui", "chat.html")
-
-
-
-@app.route('/voz/config', methods=['GET', 'POST'])
-def voz_config():
-    padrao = {
-        "perfil": "natural",
-        "voz_nome": "",
-        "rate": 1.0,
-        "pitch": 1.0,
-        "auto_falar": False,
-    }
-    try:
-        from scripts import aprendizado_kael as _ap_voz
-    except Exception:
-        _ap_voz = None
-
-    if request.method == 'GET':
-        atual = dict(padrao)
-        if _ap_voz and hasattr(_ap_voz, "buscar_aprendizado"):
-            salvo = _ap_voz.buscar_aprendizado("voz:config_ativa")
-            if salvo:
-                try:
-                    import json as _json_voz
-                    parsed = _json_voz.loads(salvo)
-                    if isinstance(parsed, dict):
-                        atual.update(parsed)
-                except Exception:
-                    pass
-        return jsonify({"ok": True, "config": atual}), 200
-
-    data = request.get_json(silent=True) or {}
-    atual = dict(padrao)
-    if _ap_voz and hasattr(_ap_voz, "buscar_aprendizado"):
-        salvo = _ap_voz.buscar_aprendizado("voz:config_ativa")
-        if salvo:
-            try:
-                import json as _json_voz
-                parsed = _json_voz.loads(salvo)
-                if isinstance(parsed, dict):
-                    atual.update(parsed)
-            except Exception:
-                pass
-
-    if "perfil" in data and str(data["perfil"]).strip():
-        atual["perfil"] = str(data["perfil"]).strip()[:24]
-    if "voz_nome" in data:
-        atual["voz_nome"] = str(data["voz_nome"] or "").strip()[:120]
-    if "rate" in data:
-        try:
-            atual["rate"] = max(0.6, min(1.6, float(data["rate"])))
-        except Exception:
-            pass
-    if "pitch" in data:
-        try:
-            atual["pitch"] = max(0.6, min(1.4, float(data["pitch"])))
-        except Exception:
-            pass
-    if "auto_falar" in data:
-        atual["auto_falar"] = bool(data["auto_falar"])
-
-    if _ap_voz and hasattr(_ap_voz, "salvar_aprendizado"):
-        import json as _json_voz
-        _ap_voz.salvar_aprendizado("voz", "voz:config_ativa", _json_voz.dumps(atual, ensure_ascii=False))
-
-    return jsonify({"ok": True, "config": atual}), 200
-
-
-@app.route('/health', methods=['GET'])
-def health():
-    return jsonify({
-        "status": "online" if ctx.ollama_online() else "ollama_offline",
-        "tools": sorted(registry.tools.keys()),
-        "commands": sorted(registry.commands.keys()),
-        "autonomous_mode": ctx.autonomous["active"],
-        "autonomous_agent": ctx.autonomous_agent.get_status(),
-        "pending_approvals": len(registry.pending_approvals),
-        "permission_policy": ctx.permission_policy.public_state(),
-        "telemetry": ctx.telemetry.snapshot(),
-        "memoria_unificada": bool(ctx.unified_memory),
-        "motor_criatividade": bool(ctx.creativity_engine),
-    })
-
-@app.route('/models', methods=['GET'])
-def list_local_models():
-    try:
-        models = _available_ollama_models()
-    except ConnectionError as exc:
-        return jsonify({"error": str(exc)}), 503
-    return jsonify({
-        "models": models,
-        "selected": ctx.generation_settings["model"],
-    })
-
-@app.route('/settings/generation', methods=['GET'])
-def get_generation_settings():
-    with generation_settings_lock:
-        settings = dict(ctx.generation_settings)
-    locked = [
-        setting for environment_key, setting in (
-            ("KAEL_MODEL", "model"),
-            ("KAEL_TEMPERATURE", "temperature"),
-            ("KAEL_MAX_TOKENS", "max_tokens"),
-            ("KAEL_THINK", "think"),
-        )
-        if environment_key in os.environ
-    ]
-    return jsonify({
-        "settings": settings,
-        "locked": locked,
-        "limits": {
-            "temperature": {"min": 0, "max": 2, "step": 0.1},
-            "max_tokens": {"min": 64, "max": 8192, "step": 64},
-        },
-    })
-
-@app.route('/settings/generation', methods=['POST'])
-def update_generation_settings():
-    data = request.get_json(silent=True)
-    if not isinstance(data, dict) or not data:
-        return jsonify({"error": "Informe ao menos uma configuração de geração."}), 400
-    with generation_settings_lock:
-        candidate = dict(ctx.generation_settings)
-        locked = {
-            setting for environment_key, setting in (
-                ("KAEL_MODEL", "model"),
-                ("KAEL_TEMPERATURE", "temperature"),
-                ("KAEL_MAX_TOKENS", "max_tokens"),
-                ("KAEL_THINK", "think"),
-            )
-            if environment_key in os.environ
-        }
-        if any(data[key] != candidate[key] for key in locked if key in data):
-            return jsonify({
-                "error": "Uma ou mais configurações são controladas por variáveis de ambiente.",
-                "locked": sorted(locked),
-            }), 400
-        models = None
-        if "model" in data and data["model"] != candidate["model"]:
-            try:
-                models = _available_ollama_models()
-            except ConnectionError as exc:
-                return jsonify({"error": str(exc)}), 503
-        candidate.update(data)
-        try:
-            validated = validate_generation_settings(candidate, models)
-        except ValueError as exc:
-            return jsonify({"error": str(exc)}), 400
-        try:
-            _save_generation_settings(validated)
-        except OSError as exc:
-            print(f"[CONFIG] Falha ao salvar configurações de geração: {exc}")
-            return jsonify({"error": "Não foi possível salvar as configurações locais."}), 500
-        ctx.generation_settings = validated
-        ctx.model_name = validated["model"]
-    return jsonify({"settings": validated})
-
-@app.route('/settings/autonomy', methods=['GET'])
-def get_autonomy_settings():
-    return jsonify(ctx.permission_policy.public_state())
-
-@app.route('/settings/autonomy', methods=['POST'])
-def update_autonomy_settings():
-    data = request.get_json(silent=True)
-    if not isinstance(data, dict):
-        return jsonify({"error": "O corpo da solicitação deve ser um objeto JSON."}), 400
-    mode = data.get("mode")
-    try:
-        ctx.permission_policy.set_mode(mode)
-    except ValueError as exc:
-        return jsonify({"error": str(exc)}), 400
-    except OSError as exc:
-        print(f"[PERMISSAO] Falha ao persistir o nível de autorização: {exc}")
-        return jsonify({"error": "Não foi possível salvar o nível de autorização localmente."}), 500
-    return jsonify(ctx.permission_policy.public_state())
-
-@app.route('/filesystem/folders', methods=['GET'])
-def list_trusted_folders():
-    state = ctx.permission_policy.public_state()
-    return jsonify({"folders": state["trusted_folders"]})
-
-@app.route('/filesystem/folders/authorize', methods=['POST'])
-def authorize_file_folder():
-    data = request.get_json(silent=True)
-    if not isinstance(data, dict):
-        return jsonify({"error": "Informe o caminho da pasta."}), 400
-    try:
-        folder = ctx.permission_policy.validate_trusted_folder(data.get("path"))
-    except ValueError as exc:
-        return jsonify({"error": str(exc)}), 400
-    if ctx.permission_policy.is_trusted_directory(folder):
-        return jsonify({"status": "already_authorized", "folder": folder})
-
-    permission = registry.create_approval(
-        title="Autorizar pasta local",
-        summary=f"Permitir acesso aos arquivos diretamente nesta pasta: {folder}",
-        details=(
-            "A autorização vale para leitura e escrita controladas no workspace. "
-            "Você pode revogar a autorização a qualquer momento."
-        ),
-        action_type="auth_folder",
-        payload={"folder": folder},
-    )
-    return jsonify({
-        "status": "pending_approval",
-        "approval_id": permission["id"],
-        "folder": folder,
-    })
-
-@app.route('/approvals/pending', methods=['GET'])
-def list_pending_approvals():
-    approvals = registry.list_pending_approvals()
-    return jsonify({"pending": approvals})
-
-@app.route('/approvals/<approval_id>/resolve', methods=['POST'])
-def resolve_approval(approval_id):
-    data = request.get_json(silent=True) or {}
-    accept = bool(data.get("accept", False))
-    result = registry.resolve_approval(approval_id, accept)
-    if not result:
-        return jsonify({"error": "Solicitação não encontrada ou já resolvida."}), 404
-    return jsonify({"status": "resolved", "approval": result})
-
-
-# --- Rotas de permissão do pop-up (/kael-perm/*) ---
-@app.route('/kael-perm/request', methods=['POST'])
-def kael_perm_request():
-    data = request.get_json(silent=True) or {}
-    acao = str(data.get("acao") or "Confirmar ação do Kael").strip()
-    alvo = str(data.get("alvo") or str(ctx.project_path)).strip()
-    detalhes = str(data.get("detalhes") or "").strip()
-    if callable(solicitar_permissao):
-        item = solicitar_permissao(acao, alvo, detalhes)
-        return jsonify({"ok": True, "item": item}), 200
-    return jsonify({"ok": False, "error": "permissoes_kael indisponível"}), 500
-
-
-@app.route('/kael-perm/pending', methods=['GET'])
-def kael_perm_pending():
-    itens = []
-    if callable(listar_pendentes):
-        for p in listar_pendentes():
-            itens.append({
-                "id": p.get("id"),
-                "acao": p.get("acao", "Confirmar ação do Kael"),
-                "alvo": p.get("alvo", ""),
-                "detalhes": p.get("detalhes", ""),
-                "source": "permissoes_kael",
-            })
-    try:
-        for ap in registry.list_pending_approvals():
-            itens.append({
-                "id": ap.get("id") or ap.get("request_id"),
-                "acao": ap.get("title") or ap.get("action_type") or "Aprovação pendente",
-                "alvo": ap.get("summary") or "",
-                "detalhes": ap.get("details") or "",
-                "source": "tool_registry",
-            })
-    except Exception:
-        pass
-    return jsonify({"pending": itens}), 200
-
-
-@app.route('/kael-perm/resolve', methods=['POST'])
-def kael_perm_resolve():
-    data = request.get_json(silent=True) or {}
-    perm_id = str(data.get("id") or "").strip()
-    aceitar = bool(data.get("accept", False))
-    resolvido = None
-    if callable(resolver_permissao) and perm_id:
-        resolvido = resolver_permissao(perm_id, aceitar)
-
-    reg_resultado = None
-    if perm_id and hasattr(registry, "resolve_approval"):
-        try:
-            reg_res = registry.resolve_approval(perm_id, aceitar)
-            if isinstance(reg_res, dict) and reg_res.get("status") not in ("expired", "error"):
-                reg_resultado = reg_res
-        except Exception as exc:
-            reg_resultado = {"status": "error", "response": str(exc)}
-
-    if not resolvido and not reg_resultado:
-        return jsonify({"ok": False, "error": "Permissão não encontrada ou já resolvida."}), 404
-
-    return jsonify({
-        "ok": True,
-        "accepted": aceitar,
-        "resolved": resolvido,
-        "registry_result": reg_resultado,
-    }), 200
-
+from routes.admin_routes import init_admin_routes
+init_admin_routes(
+    app,
+    base_dir=BASE_DIR,
+    ctx=ctx,
+    registry=registry,
+    generation_settings_lock=generation_settings_lock,
+    available_ollama_models_fn=_available_ollama_models,
+    validate_generation_settings_fn=validate_generation_settings,
+    save_generation_settings_fn=_save_generation_settings,
+    solicitar_permissao_fn=solicitar_permissao,
+    listar_pendentes_fn=listar_pendentes,
+    resolver_permissao_fn=resolver_permissao,
+)
 
 def _localizar_arquivo_alvo_kael(referencia: str) -> str:
     """Resolve caminho real de um arquivo citado em ~/Kael_ia ou ~/Projetos."""
@@ -1462,25 +1004,6 @@ def _resumo_arquivos_reais(user_msg: str, pasta_alvo: str = "") -> str:
             except Exception:
                 pass
     return "\n".join(bloco)[:1250]
-
-
-@app.route('/sandbox/rodar', methods=['POST', 'GET'])
-def sandbox_rodar():
-    import subprocess, sys
-    runner = Path.home() / "Kael_ia" / "sandbox_testes" / "executar_testes.py"
-    if not runner.is_file():
-        return jsonify({"ok": False, "saida": "executar_testes.py não encontrado."}), 404
-    proc = subprocess.run([sys.executable, str(runner)], capture_output=True, text=True, timeout=25)
-    saida = (proc.stdout + "\n" + proc.stderr).strip()
-    return jsonify({"ok": proc.returncode == 0, "saida": saida}), 200
-
-@app.route('/sandbox/arquivos', methods=['GET'])
-def sandbox_arquivos():
-    raiz_kael = Path.home() / "Kael_ia"
-    raiz_ecos = Path.home() / "Projetos" / "Ecos_de_Aethelgard"
-    kael_list = sorted([p.name + ("/" if p.is_dir() else "") for p in raiz_kael.iterdir()]) if raiz_kael.exists() else []
-    ecos_list = sorted([p.name + ("/" if p.is_dir() else "") for p in raiz_ecos.iterdir()]) if raiz_ecos.exists() else []
-    return jsonify({"ok": True, "kael": kael_list, "ecos": ecos_list}), 200
 
 
 def _eh_pedido_implementacao(msg: str) -> bool:
@@ -2254,7 +1777,7 @@ def chat():
     if not think:
         request_payload["options"]["think"] = False
 
-    _marcar_atividade_kael()
+    _kael_marcar_atividade()
 
     _cmd_reg = _despachar_registry(user_message, ctx, registry)
 
@@ -2292,7 +1815,7 @@ def chat():
         except Exception:
             pass
 
-        if not _fb_txt and _acordar_llama_8080_se_necessario(espera_max=22.0):
+        if not _fb_txt and _kael_acordar_llama_8080(22.0):
             try:
                 _sys_curto = {"role": "system", "content": str(sys_p or "")[:500]}
                 _ultimas = [m for m in (msgs or []) if isinstance(m, dict)][-1:]
@@ -2447,115 +1970,16 @@ def clear_chat_historico():
 
 
 
-import subprocess as _subproc_sleep
-import threading as _threading_sleep
-import time as _time_sleep
-
-_LLAMA_SLEEP_LOCK = _threading_sleep.Lock()
-_LLAMA_SLEEP_PROC = None
-_LLAMA_ULTIMA_ATIVIDADE = _time_sleep.time()
-_LLAMA_IDLE_TIMEOUT_S = 90
-
-
-def _marcar_atividade_kael():
-    global _LLAMA_ULTIMA_ATIVIDADE
-    _LLAMA_ULTIMA_ATIVIDADE = _time_sleep.time()
-
-
-def _llama_8080_esta_ativo() -> bool:
-    try:
-        r = requests.get("http://127.0.0.1:8080/health", timeout=1.5)
-        return r.status_code == 200
-    except Exception:
-        return False
-
-
-def _dormir_llama_8080() -> bool:
-    global _LLAMA_SLEEP_PROC
-    with _LLAMA_SLEEP_LOCK:
-        if _LLAMA_SLEEP_PROC is not None and _LLAMA_SLEEP_PROC.poll() is None:
-            try:
-                _LLAMA_SLEEP_PROC.terminate()
-                _LLAMA_SLEEP_PROC.wait(timeout=3)
-            except Exception:
-                try:
-                    _LLAMA_SLEEP_PROC.kill()
-                except Exception:
-                    pass
-        _LLAMA_SLEEP_PROC = None
-        try:
-            _subproc_sleep.run(["pkill", "-f", "llama-server.*8080"], check=False, timeout=3)
-        except Exception:
-            pass
-        return not _llama_8080_esta_ativo()
-
-
-def _acordar_llama_8080_se_necessario(espera_max: float = 45.0) -> bool:
-    global _LLAMA_SLEEP_PROC
-    _marcar_atividade_kael()
-    if _llama_8080_esta_ativo():
-        return True
-    with _LLAMA_SLEEP_LOCK:
-        if _llama_8080_esta_ativo():
-            return True
-        bin_path = "/data/data/com.termux/files/home/llama.cpp/build/bin/llama-server"
-        model_path = "/data/data/com.termux/files/home/modelos/modelo_local.gguf"
-        if not (os.path.exists(bin_path) and os.path.exists(model_path)):
-            return False
-        cmd = [
-            bin_path,
-            "-m", model_path,
-            "--host", "127.0.0.1",
-            "--port", "8080",
-            "-c", "2048",
-            "-b", "256",
-            "-ub", "128",
-            "-t", "4",
-            "-ctk", "q8_0",
-            "-ctv", "q8_0",
-            "--parallel", "1",
-        ]
-        try:
-            _LLAMA_SLEEP_PROC = _subproc_sleep.Popen(
-                cmd,
-                stdin=_subproc_sleep.DEVNULL,
-                stdout=_subproc_sleep.DEVNULL,
-                stderr=_subproc_sleep.DEVNULL,
-            )
-        except Exception:
-            return False
-    limite = _time_sleep.time() + espera_max
-    while _time_sleep.time() < limite:
-        if _llama_8080_esta_ativo():
-            return True
-        _time_sleep.sleep(0.5)
-    return False
-
-
-def _watchdog_sleep_kael():
-    while True:
-        _time_sleep.sleep(15)
-        try:
-            ocioso = _time_sleep.time() - _LLAMA_ULTIMA_ATIVIDADE
-            if ocioso >= _LLAMA_IDLE_TIMEOUT_S and _llama_8080_esta_ativo():
-                _dormir_llama_8080()
-        except Exception:
-            pass
-
-
-_threading_sleep.Thread(target=_watchdog_sleep_kael, daemon=True).start()
-
-
 @app.route("/kael-sleep", methods=["GET", "POST"])
 def rota_kael_sleep():
     if request.method == "POST":
         dados = request.get_json(silent=True) or {}
         acao = str(dados.get("acao", "")).strip().lower()
         if acao == "dormir":
-            ok = _dormir_llama_8080()
+            ok = _kael_dormir_llama_8080()
             return jsonify({"estado": "DORMINDO" if ok else "ATIVO", "ok": ok})
         if acao == "acordar":
-            ok = _acordar_llama_8080_se_necessario(espera_max=15.0)
+            ok = _kael_acordar_llama_8080(15.0)
             return jsonify({"estado": "ACORDADO" if ok else "DORMINDO", "ok": ok})
     ativo = _llama_8080_esta_ativo()
     ocioso_s = int(max(0, _time_sleep.time() - _LLAMA_ULTIMA_ATIVIDADE))
