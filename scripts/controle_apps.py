@@ -432,7 +432,14 @@ def executar_intent_android(especificacao: str) -> dict:
                     return {"ok": True, "modo": "MEDIA_PLAY_FROM_SEARCH", "pacote": pacote, "query": termo}
                 subprocess.run(["termux-clipboard-set", termo], capture_output=True, text=True)
                 abriu = abrir_app_android(pacote)
-                return {"ok": bool(abriu.get("ok")), "modo": "APP_ABERTO_CLIPBOARD", "pacote": pacote, "query": termo}
+                ok_abriu = bool(abriu.get("ok"))
+                return {
+                    "ok": ok_abriu,
+                    "modo": "APP_ABERTO_CLIPBOARD",
+                    "pacote": pacote,
+                    "query": termo,
+                    "error": "" if ok_abriu else (abriu.get("erro") or f"Não foi possível iniciar {pacote} automaticamente."),
+                }
             url_ytm = f"https://music.youtube.com/search?q={q_enc}"
             subprocess.run(["am", "start", "--user", "0", "-a", "android.intent.action.VIEW", "-d", url_ytm], capture_output=True, text=True)
             return {"ok": True, "modo": "VIEW_MUSIC_URL", "url": url_ytm, "pacote": ""}

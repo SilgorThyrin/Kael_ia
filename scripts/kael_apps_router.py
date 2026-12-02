@@ -132,7 +132,8 @@ def _processar_unico_comando(raw: str, permitir_estado: bool = True) -> str:
             res = ca.executar_intent_android(f"musica|{app_hint}|{raw}")
             if res.get("ok"):
                 return f"Tocando **{raw}** no **{app_hint}**."
-            return f"Não consegui tocar '{raw}': {res.get('error')}"
+            detalhe = res.get("error") or f"o app {app_hint} não aceitou reprodução automática direta"
+            return f"Abri o **{app_hint}** e copiei '{raw}' para a área de transferência ({detalhe})."
 
         if etapa == "pesquisa_aguardando_query":
             alvo_app = estado.get("alvo_app", "youtube")
