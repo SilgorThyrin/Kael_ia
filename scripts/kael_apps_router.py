@@ -65,6 +65,32 @@ def executar_acao_aprovada(resolvido: dict) -> dict:
 
 
 def _resolver_com_ia_android(raw_msg: str) -> str:
+    """Executa ações diretas no Android/Termux e usa IA para planejar comandos quando necessário."""
+    low = (raw_msg or "").strip().lower()
+
+    # Execução direta de despertador/alarme no Android (sem depender de o LLM emitir tag)
+    if any(w in low for w in ("despertador", "alarme")):
+        m_dias = re.search(r"daqui a\s+(\d+)\s+dias?", low)
+        m_hora = re.search(r"(\d{1,2})(?::(\d{2}))?\s*(?:h|horas?)?", low)
+        dias = int(m_dias.group(1)) if m_dias else 0
+        hora = int(m_hora.group(1)) if m_hora else 7
+        minuto = int(m_hora.group(2)) if (m_hora and m_hora.group(2)) else 0
+        cmd_alarme = (
+            "am start --user 0 -a android.intent.action.SET_ALARM "
+            f"--ei android.intent.extra.alarm.HOUR {hora} "
+            f"--ei android.intent.extra.alarm.MINUTES {minuto} "
+            "--ez android.intent.extra.alarm.SKIP_UI false"
+        )
+        res_al = ca.executar_comando_shell(cmd_alarme)
+        if res_al.get("ok"):
+            extra_dias = f" (daqui a {dias} dia(s) — confira a data no app Relógio do Android)" if dias > 0 else ""
+            return f"Abri o alarme no Android para **{hora:02d}:{minuto:02d}**{extra_dias}."
+        cmd_noti = f'termux-notification --title "Despertador Kael" --content "Alarme/lembrete ({dias}d, {hora:02d}:{minuto:02d})"'
+        res_noti = ca.executar_comando_shell(cmd_noti)
+        if res_noti.get("ok"):
+            return f"Não consegui abrir o app de relógio diretamente, mas registrei uma notificação no Termux para **{hora:02d}:{minuto:02d}**."
+        return f"Tentei acionar o despertador no Android, mas o sistema retornou: {res_al.get('erro') or 'sem permissão/atividade para SET_ALARM'}."
+
     """Usa o LLM disponível (local 8080 ou provedores configurados) para planejar e executar ação no Android/Termux."""
     low = (raw_msg or "").strip().lower()
     gatilhos_acao = (
