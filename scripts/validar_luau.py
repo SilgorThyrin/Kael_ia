@@ -16,14 +16,12 @@ def validar_codigo_luau(codigo: str) -> list[str]:
         if not limpa:
             continue
 
-        # Conta palavras-chave que abrem bloco, ignorando 'function' anônima inline com 'end' na mesma linha
         for match in re.finditer(r"\b(?:function|if|for|while)\b", limpa):
             kw = match.group(0)
             if kw == "function" and re.search(r"\bfunction\b.*\bend\b", limpa):
                 continue
             openers += 1
 
-        # 'do ... end' isolado (não precedido por 'for' ou 'while' na mesma linha)
         if not re.search(r"\b(?:for|while)\b", limpa):
             for _ in re.finditer(r"\bdo\b", limpa):
                 if not re.search(r"\bdo\b.*\bend\b", limpa):
@@ -33,6 +31,12 @@ def validar_codigo_luau(codigo: str) -> list[str]:
 
         if re.search(r"\bwait\s*\(", limpa) and not re.search(r"\btask\.wait\s*\(", limpa):
             avisos.append(f"Linha {idx}: prefira task.wait() em vez de wait() legado.")
+
+        if re.search(r"\btick\s*\(", limpa):
+            avisos.append(f"Linha {idx}: prefira os.clock() ou workspace:GetServerTimeNow() em vez de tick() legado.")
+
+        if re.search(r"(?<!task\.)\b(?:spawn|delay)\s*\(", limpa):
+            avisos.append(f"Linha {idx}: prefira task.spawn()/task.delay() em vez de spawn()/delay() legado.")
 
         if re.search(r"Instance\.new\s*\(", limpa) and ".Parent" not in limpa:
             avisos.append(f"Linha {idx}: Instance.new() sem .Parent na mesma linha — confirme atribuição explícita.")

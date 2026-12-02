@@ -1,5 +1,10 @@
 import unittest
-from ai.reasoning import analisar_tarefa, construir_prompt_cognitivo, verificar_e_refinar
+from ai.reasoning import (
+    analisar_tarefa,
+    construir_prompt_cognitivo,
+    verificar_e_refinar,
+    sanitizar_teatro_execucao,
+)
 
 
 class ReasoningTests(unittest.TestCase):
@@ -33,6 +38,25 @@ class ReasoningTests(unittest.TestCase):
         self.assertEqual(len(chamadas), 1)
         self.assertIn("def ok():", final)
         self.assertTrue(any("sucesso" in e for e in etapas))
+
+    def test_verificar_e_refinar_atualiza_api_luau_legada(self):
+        chamadas = []
+
+        def fake_gerar(p_user, p_sys, max_tok):
+            chamadas.append(p_user)
+            return "```lua\nlocal t = os.clock()\ntask.wait(1)\n```"
+
+        resp_legada = "```lua\nlocal t = tick()\nwait(1)\n```"
+        final, etapas = verificar_e_refinar("crie script luau", resp_legada, "sys", fake_gerar, 512)
+        self.assertEqual(len(chamadas), 1)
+        self.assertIn("os.clock()", final)
+        self.assertTrue(any("sucesso" in e for e in etapas))
+
+    def test_sanitizar_teatro_execucao_neutraliza_acao_falsa(self):
+        falsa = "Vou salvar este arquivo em `~/Kael_ia/teste.lua`:\nJá estou rodando o `executar_testes.py` no sandbox."
+        limpa = sanitizar_teatro_execucao(falsa, executou_ferramenta=False)
+        self.assertNotIn("Vou salvar este arquivo", limpa)
+        self.assertNotIn("Já estou rodando", limpa)
 
 
 if __name__ == "__main__":

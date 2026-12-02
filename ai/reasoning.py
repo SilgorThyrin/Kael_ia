@@ -4,7 +4,8 @@ Motor Cognitivo e de Raciocínio do Kael (ai/reasoning.py).
 Integra:
 1. Classificação de complexidade e orçamento adaptativo de tokens.
 2. Injeção de regras de pensamento + lições passadas (Reflexion FTS5).
-3. Verificação automática de sintaxe (Python/Luau) com auto-correção (Self-Refine).
+3. Auditoria estática real (Python compile + scripts/validar_luau.py) com auto-correção.
+4. Bloqueio de alucinação de execução quando nenhuma ferramenta rodou no turno.
 """
 import re
 from pathlib import Path
@@ -57,7 +58,6 @@ def analisar_tarefa(msg: str, motor_inicial: str, eh_codigo: bool) -> dict:
         temperature = 0.25
 
     motor = motor_inicial
-    # Se for tarefa complexa e não sensível, prioriza cloud para raciocínio profundo
     if nivel == "arquitetura" and motor_inicial == "cloud":
         motor = "cloud"
 
@@ -83,7 +83,6 @@ def construir_prompt_cognitivo(
     if regras:
         partes.append(f"REGRAS OPERACIONAIS OBRIGATÓRIAS:\n{regras}")
 
-    # Consulta lições aprendidas similares via Reflexion Loop (FTS5)
     try:
         from core.reflexion_loop import consultar_licoes_similares
         licoes = consultar_licoes_similares(msg)
@@ -103,15 +102,15 @@ def construir_prompt_cognitivo(
             "PROTOCOLO DE RACIOCÍNIO (seja objetivo):\n"
             "Antes da resposta final, estruture mentalmente em <think>:\n"
             "1) FATOS: apenas caminhos, arquivos e erros comprovados no contexto.\n"
-            "2) RISCOS: possíveis falhas de sintaxe, nulos ou permissões.\n"
-            "3) PLANO: passos mínimos e diretos para resolver."
+            "2) RISCOS: possíveis falhas de sintaxe, APIs legadas (tick/wait/spawn), nulos ou permissões.\n"
+            "3) PLANO: passos mínimos e diretos para resolver sem fingir execuções não realizadas."
         )
 
     return "\n\n".join(partes), etapas
 
 
 def _validar_blocos_codigo(resposta: str) -> list[str]:
-    """Valida sintaxe de blocos ```python e ```lua/luau na resposta gerada."""
+    """Valida blocos ```python e ```lua/luau usando compilação Python e scripts/validar_luau.py."""
     erros = []
     blocos = re.findall(r"```(python|py|lua|luau)\s*\n(.*?)```", resposta or "", re.DOTALL | re.IGNORECASE)
     for lang, codigo in blocos:
@@ -122,11 +121,18 @@ def _validar_blocos_codigo(resposta: str) -> list[str]:
             except SyntaxError as exc:
                 erros.append(f"Python SyntaxError linha {exc.lineno}: {exc.msg}")
         elif lang_low in ("lua", "luau"):
-            # Verificação estrutural rápida de blocos Luau (function/if/for/while vs end)
-            aberturas = len(re.findall(r"\b(function|if|for|while)\b", codigo))
-            fechamentos = len(re.findall(r"\bend\b", codigo))
-            if aberturas != fechamentos:
-                erros.append(f"Luau desbalanceado: {aberturas} abertura(s) vs {fechamentos} 'end'")
+            try:
+                from scripts.validar_luau import validar_codigo_luau
+                avisos_luau = validar_codigo_luau(codigo)
+                # Filtra apenas alertas críticos de sintaxe ou APIs legadas (tick/wait/spawn)
+                for av in avisos_luau:
+                    if any(k in av for k in ("desbalanceamento", "tick()", "wait()", "spawn()", "delay()")):
+                        erros.append(f"Luau ({av})")
+            except Exception:
+                aberturas = len(re.findall(r"\b(function|if|for|while)\b", codigo))
+                fechamentos = len(re.findall(r"\bend\b", codigo))
+                if aberturas != fechamentos:
+                    erros.append(f"Luau desbalanceado: {aberturas} abertura(s) vs {fechamentos} 'end'")
     return erros
 
 
@@ -138,7 +144,7 @@ def verificar_e_refinar(
     max_tokens: int,
 ) -> Tuple[str, list[str]]:
     """
-    Executa auto-verificação de código na resposta. Se encontrar erro de sintaxe,
+    Executa auto-verificação de código na resposta. Se encontrar erro de sintaxe ou API legada,
     realiza 1 ciclo de auto-correção e registra a lição no FTS5.
     """
     etapas = []
@@ -151,15 +157,16 @@ def verificar_e_refinar(
 
     prompt_correcao = (
         f"Pedido original: {msg}\n\n"
-        f"Sua resposta anterior continha o(s) seguinte(s) erro(s) técnico(s): {diagnostico}.\n"
+        f"Sua resposta anterior continha o(s) seguinte(s) problema(s) técnico(s): {diagnostico}.\n"
         f"Resposta anterior:\n{resposta[:1800]}\n\n"
-        "Corrija o código mantendo a resposta direta e completa."
+        "Corrija o código usando padrões modernos (ex.: task.wait, os.clock, task.spawn em Luau) "
+        "mantendo a resposta direta e sem afirmar que salvou ou executou arquivos."
     )
     try:
         refinada = gerar_fn(prompt_correcao, sys_prompt, max_tokens)
         erros_pos = _validar_blocos_codigo(refinada)
         if refinada and not erros_pos:
-            etapas.append("Auto-correção concluída com sucesso (sintaxe validada).")
+            etapas.append("Auto-correção concluída com sucesso (código validado).")
             try:
                 from core.reflexion_loop import registrar_licao
                 registrar_licao(msg[:80], True, f"Auto-correção aplicada após: {diagnostico}")
@@ -169,10 +176,30 @@ def verificar_e_refinar(
         else:
             try:
                 from core.reflexion_loop import registrar_licao
-                registrar_licao(msg[:80], False, f"Falha persistente de sintaxe: {diagnostico}")
+                registrar_licao(msg[:80], False, f"Falha persistente: {diagnostico}")
             except Exception:
                 pass
     except Exception as exc:
         etapas.append(f"Falha no refinamento automático: {exc}")
 
     return resposta, etapas
+
+
+def sanitizar_teatro_execucao(resposta: str, executou_ferramenta: bool = False) -> str:
+    """
+    Impede o modelo de afirmar que salvou, editou ou executou testes/comandos
+    quando nenhuma ferramenta foi acionada de fato no turno.
+    """
+    if executou_ferramenta or not isinstance(resposta, str) or not resposta.strip():
+        return resposta
+
+    substituicoes = [
+        (r"(?i)\bj[aá]\s+estou\s+rodando\s+o\s+`?executar_testes\.py`?[^.\n]*\.?", "Para validar no sandbox, execute `python3 sandbox_testes/executar_testes.py`."),
+        (r"(?i)\bvou\s+salvar\s+este\s+arquivo\s+em\s+(`[^`]+`|[~/A-Za-z0-9_./-]+)\s*:?", r"Sugestão de caminho para salvar este arquivo: \1:"),
+        (r"(?i)\b(salvei|gravei|criei)\s+o\s+arquivo\s+em\s+(`[^`]+`|[~/A-Za-z0-9_./-]+)", r"Código pronto para salvar em \2"),
+        (r"(?i)\bj[aá]\s+(executei|rodei|apliquei)\s+(os\s+testes|o\s+script|as\s+altera[cç][oõ]es)[^.\n]*\.?", "As alterações acima estão prontas para revisão e execução."),
+    ]
+    out = resposta
+    for pat, rep in substituicoes:
+        out = re.sub(pat, rep, out)
+    return out

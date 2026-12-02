@@ -250,7 +250,7 @@ def _kael_pensar_e_responder_com_ia(msg: str, think: bool = True, web_search: bo
             if erros:
                 contexto_extra.append("Erros de sintaxe:\n" + "\n".join(erros[:10]))
 
-    from ai.reasoning import analisar_tarefa, construir_prompt_cognitivo, verificar_e_refinar
+    from ai.reasoning import analisar_tarefa, construir_prompt_cognitivo, verificar_e_refinar, sanitizar_teatro_execucao
 
     perfil = analisar_tarefa(msg, motor, eh_codigo)
     motor = perfil["motor"]
@@ -356,6 +356,7 @@ def _kael_pensar_e_responder_com_ia(msg: str, think: bool = True, web_search: bo
             except Exception as exc2:
                 resp = f"Nem cloud nem local responderam. cloud={exc} | local={exc2}"
 
+    resp = sanitizar_teatro_execucao(resp, executou_ferramenta=False)
     try:
         _kael_agendar_dormir_llama()
     except Exception:
