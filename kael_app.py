@@ -132,6 +132,37 @@ def _matar_processo(pid_file: Path, padrao_pkill: str):
     subprocess.run(["pkill", "-f", padrao_pkill], capture_output=True)
 
 
+def dormir_motor():
+    """Coloca apenas o llama-server (8080) para dormir, mantendo a API (8000) pronta com mínimo de RAM."""
+    try:
+        req = urllib.request.Request(
+            f"{URL}/kael-sleep",
+            data=json.dumps({"acao": "dormir"}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=5) as r:
+            res = json.loads(r.read().decode("utf-8"))
+            print(f"💤 Motor local: {res.get('estado', 'DORMINDO')}")
+            return True
+    except Exception:
+        _matar_processo(LLAMA_PID_FILE, "llama-server")
+        print("💤 Motor local (8080) encerrado — RAM liberada.")
+        return True
+
+
+def acordar_leve(abrir_web: bool = False):
+    """Acorda a API (8000) rapidamente sem carregar o modelo pesado na RAM até ser necessário."""
+    api_ok = iniciar_api()
+    if api_ok:
+        print(f"⚡ Kael acordado na porta {API_PORT} (motor 8080 em standby Zero-RAM).")
+        if abrir_web:
+            abrir_navegador()
+    else:
+        print(f"⚠️ Falha ao acordar api_server.py. Veja {API_LOG}")
+    return api_ok
+
+
 def fechar_tudo():
     _matar_processo(API_PID_FILE, "api_server.py")
     _matar_processo(LLAMA_PID_FILE, "llama-server")
@@ -327,10 +358,17 @@ if __name__ == "__main__":
     arg = sys.argv[1].strip().lower() if len(sys.argv) > 1 else ""
     if arg in ("fechar", "parar", "stop", "--stop"):
         fechar_tudo()
+    elif arg in ("dormir", "sleep"):
+        dormir_motor()
+    elif arg in ("acordar", "wake", "assist"):
+        acordar_leve(abrir_web=False)
+    elif arg in ("acordar-full", "wake-full"):
+        iniciar_llama()
+        iniciar_api()
+        status_servicos()
     elif arg == "status":
         status_servicos()
     elif arg == "chat":
-        iniciar_llama()
         iniciar_api()
         subprocess.run([sys.executable, str(BASE_DIR / "conversar.py")], cwd=str(BASE_DIR))
     else:

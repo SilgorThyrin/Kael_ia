@@ -31,6 +31,7 @@ class KaelAssistSessionService : android.service.voice.VoiceInteractionSessionSe
 class KaelAssistSession(context: Context) : VoiceInteractionSession(context) {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var statusView: TextView? = null
+    private var motorBadgeView: TextView? = null
     private var replyView: TextView? = null
     private var recognizer: SpeechRecognizer? = null
     private var tts: TextToSpeech? = null
@@ -43,14 +44,22 @@ class KaelAssistSession(context: Context) : VoiceInteractionSession(context) {
             setBackgroundColor(Color.parseColor("#111827"))
         }
         val titulo = TextView(context).apply { text = "Kael Assist"; setTextColor(Color.WHITE); textSize = 20f }
-        statusView = TextView(context).apply { text = "Preparando..."; setTextColor(Color.parseColor("#93C5FD")); textSize = 14f; setPadding(0, 12, 0, 12) }
+        motorBadgeView = TextView(context).apply { text = "Motor: verificando..."; setTextColor(Color.parseColor("#A7F3D0")); textSize = 12f; setPadding(0, 4, 0, 4) }
+        statusView = TextView(context).apply { text = "Preparando..."; setTextColor(Color.parseColor("#93C5FD")); textSize = 14f; setPadding(0, 8, 0, 12) }
         replyView = TextView(context).apply { text = ""; setTextColor(Color.parseColor("#E5E7EB")); textSize = 15f; setPadding(0, 8, 0, 20) }
-        val btns = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+
+        val btns1 = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
         val btnFalar = Button(context).apply { text = "Falar"; setOnClickListener { iniciarEscuta() } }
         val btnChat = Button(context).apply { text = "Abrir Chat"; setOnClickListener { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("http://127.0.0.1:8000")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); hide() } }
         val btnFechar = Button(context).apply { text = "Fechar"; setOnClickListener { hide() } }
-        btns.addView(btnFalar); btns.addView(btnChat); btns.addView(btnFechar)
-        root.addView(titulo); root.addView(statusView); root.addView(replyView); root.addView(btns)
+        btns1.addView(btnFalar); btns1.addView(btnChat); btns1.addView(btnFechar)
+
+        val btns2 = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, 10, 0, 0) }
+        val btnAcordar = Button(context).apply { text = "Acordar IA"; setOnClickListener { controlarSono("acordar") } }
+        val btnDormir = Button(context).apply { text = "Dormir (0 RAM)"; setOnClickListener { controlarSono("dormir") } }
+        btns2.addView(btnAcordar); btns2.addView(btnDormir)
+
+        root.addView(titulo); root.addView(motorBadgeView); root.addView(statusView); root.addView(replyView); root.addView(btns1); root.addView(btns2)
         tts = TextToSpeech(context) { st -> if (st == TextToSpeech.SUCCESS) { tts?.language = Locale("pt", "BR"); ttsPronto = true } }
         return root
     }
@@ -60,12 +69,52 @@ class KaelAssistSession(context: Context) : VoiceInteractionSession(context) {
         statusView?.text = "Acordando Kael..."
         Thread {
             if (!porta8000Ativa()) {
-                dispararKaelShNoTermux()
-                for (i in 1..20) { Thread.sleep(400); if (porta8000Ativa()) break }
+                dispararKaelShNoTermux("acordar")
+                for (i in 1..25) { Thread.sleep(350); if (porta8000Ativa()) break }
             }
-            mainHandler.post { iniciarEscuta() }
+            val est = consultarEstadoMotor()
+            mainHandler.post {
+                motorBadgeView?.text = "API 8000: ONLINE | Motor 8080: $est"
+                iniciarEscuta()
+            }
         }.start()
     }
+
+    private fun controlarSono(acao: String) {
+        statusView?.text = if (acao == "dormir") "Colocando motor para dormir..." else "Acordando motor local..."
+        Thread {
+            if (!porta8000Ativa()) {
+                dispararKaelShNoTermux("acordar")
+                for (i in 1..20) { Thread.sleep(350); if (porta8000Ativa()) break }
+            }
+            val novoEstado = postarKaelSleep(acao)
+            mainHandler.post {
+                motorBadgeView?.text = "API 8000: ONLINE | Motor 8080: $novoEstado"
+                val msgVoz = if (acao == "dormir") "Motor dormindo. RAM liberada." else "Motor acordado."
+                statusView?.text = msgVoz
+                if (ttsPronto) tts?.speak(msgVoz, TextToSpeech.QUEUE_FLUSH, null, "kael_sleep")
+            }
+        }.start()
+    }
+
+    private fun consultarEstadoMotor(): String = try {
+        val c = URL("http://127.0.0.1:8000/kael-sleep").openConnection() as HttpURLConnection
+        c.connectTimeout = 1000; c.readTimeout = 1500; c.requestMethod = "GET"
+        val raw = BufferedReader(InputStreamReader(c.inputStream, "UTF-8")).use { it.readText() }
+        c.disconnect()
+        JSONObject(raw).optString("estado", "DORMINDO")
+    } catch (_: Exception) { "DORMINDO" }
+
+    private fun postarKaelSleep(acao: String): String = try {
+        val c = (URL("http://127.0.0.1:8000/kael-sleep").openConnection() as HttpURLConnection).apply {
+            connectTimeout = 2000; readTimeout = 35000; requestMethod = "POST"; doOutput = true
+            setRequestProperty("Content-Type", "application/json; charset=utf-8")
+        }
+        OutputStreamWriter(c.outputStream, "UTF-8").use { it.write(JSONObject().put("acao", acao).toString()); it.flush() }
+        val raw = BufferedReader(InputStreamReader(c.inputStream, "UTF-8")).use { it.readText() }
+        c.disconnect()
+        JSONObject(raw).optString("estado", if (acao == "dormir") "DORMINDO" else "ACORDADO")
+    } catch (_: Exception) { "ERRO" }
 
     private fun porta8000Ativa(): Boolean = try {
         val c = URL("http://127.0.0.1:8000/health").openConnection() as HttpURLConnection
@@ -73,10 +122,11 @@ class KaelAssistSession(context: Context) : VoiceInteractionSession(context) {
         val ok = c.responseCode in 200..299; c.disconnect(); ok
     } catch (_: Exception) { false }
 
-    private fun dispararKaelShNoTermux() = try {
+    private fun dispararKaelShNoTermux(modo: String = "acordar") = try {
         context.startService(Intent("com.termux.RUN_COMMAND").apply {
             setClassName("com.termux", "com.termux.app.RunCommandService")
             putExtra("com.termux.RUN_COMMAND_PATH", "/data/data/com.termux/files/home/.shortcuts/Kael.sh")
+            putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf(modo))
             putExtra("com.termux.RUN_COMMAND_BACKGROUND", true)
         })
     } catch (_: Exception) {}
@@ -88,11 +138,20 @@ class KaelAssistSession(context: Context) : VoiceInteractionSession(context) {
             setRecognitionListener(object : RecognitionListener {
                 override fun onReadyForSpeech(p: Bundle?) { statusView?.text = "Ouvindo... fale agora" }
                 override fun onBeginningOfSpeech() {} ; override fun onRmsChanged(v: Float) {} ; override fun onBufferReceived(b: ByteArray?) {}
-                override fun onEndOfSpeech() { statusView?.text = "Enviando para o Kael..." }
+                override fun onEndOfSpeech() { statusView?.text = "Processando..." }
                 override fun onError(err: Int) { statusView?.text = "Não captei ($err). Toque em Falar." }
                 override fun onResults(res: Bundle?) {
                     val txt = res?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.trim().orEmpty()
-                    if (txt.isNotEmpty()) { statusView?.text = "Você: \"$txt\""; enviarParaKael(txt) } else { statusView?.text = "Sem fala. Toque em Falar." }
+                    if (txt.isEmpty()) { statusView?.text = "Sem fala. Toque em Falar."; return }
+                    statusView?.text = "Você: \"$txt\""
+                    val low = txt.lowercase(Locale("pt", "BR"))
+                    if (low.contains("pode dormir") || low == "dormir" || low.contains("vai dormir") || low.contains("boa noite")) {
+                        controlarSono("dormir")
+                    } else if (low.contains("acordar motor") || low.contains("acorda motor")) {
+                        controlarSono("acordar")
+                    } else {
+                        enviarParaKael(txt)
+                    }
                 }
                 override fun onPartialResults(p: Bundle?) {} ; override fun onEvent(t: Int, p: Bundle?) {}
             })
@@ -119,7 +178,9 @@ class KaelAssistSession(context: Context) : VoiceInteractionSession(context) {
                 val raw = BufferedReader(InputStreamReader(if (c.responseCode in 200..299) c.inputStream else c.errorStream, "UTF-8")).use { it.readText() }
                 c.disconnect(); JSONObject(raw).optString("reply", raw).ifBlank { "Sem resposta do Kael." }
             } catch (e: Exception) { "Falha no Kael (127.0.0.1:8000): ${e.message}" }
+            val est = consultarEstadoMotor()
             mainHandler.post {
+                motorBadgeView?.text = "API 8000: ONLINE | Motor 8080: $est"
                 statusView?.text = "Kael respondeu:"; replyView?.text = resp
                 if (ttsPronto) tts?.speak(resp.replace(Regex("[*#`]+"), "").take(500), TextToSpeech.QUEUE_FLUSH, null, "kael_reply")
             }
