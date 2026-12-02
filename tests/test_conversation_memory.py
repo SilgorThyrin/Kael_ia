@@ -30,5 +30,27 @@ class ConversationMemoryTests(unittest.TestCase):
         self.assertIn("Última resposta do Kael", ctx["bloco_foco"])
 
 
+
+    def test_sintese_automatica_fts5_ao_trocar_de_assunto(self):
+        from ai.conversation_memory import registrar_turno_completo
+        from core.memoria_longo_prazo import buscar_contexto_conversacional
+
+        registrar_turno_completo(
+            user_msg="Cria um sistema de montaria com stamina para Ecos de Aethelgard",
+            assistant_reply="Criei o MountManager.server.lua com regeneração de stamina de 10 por segundo.",
+            projeto_detectado="Ecos de Aethelgard",
+            nivel="analitica",
+        )
+        # Troca completamente de assunto para disparar a síntese automática do tópico anterior
+        registrar_turno_completo(
+            user_msg="Agora vamos configurar o bot de grid trading USDC/USDT na MEXC",
+            assistant_reply="Certo, vamos ajustar as ordens maker na MEXC.",
+            projeto_detectado="Bot MEXC",
+            nivel="analitica",
+        )
+        res = buscar_contexto_conversacional("MountManager stamina Ecos de Aethelgard", limite=3)
+        self.assertTrue(any("MountManager" in str(r.get("conteudo", "")) or "stamina" in str(r.get("conteudo", "")) for r in res))
+
+
 if __name__ == "__main__":
     unittest.main()
