@@ -63,6 +63,111 @@ def executar_acao_aprovada(resolvido: dict) -> dict:
         return ca.enfileirar_comando_pc(alvo)
     return {}
 
+
+def _resolver_com_ia_android(raw_msg: str) -> str:
+    """Usa o LLM disponível (local 8080 ou provedores configurados) para planejar e executar ação no Android/Termux."""
+    low = (raw_msg or "").strip().lower()
+    gatilhos_acao = (
+        "despertador", "alarme", "lembrete", "calendário", "calendario", "agenda",
+        "configuração", "configuracao", "configurações", "configuracoes", "ajustes",
+        "wi-fi", "wifi", "bluetooth", "lanterna", "volume", "brilho", "notificação",
+        "notificacao", "hora", "data", "ligar", "desligar", "abrir", "tocar", "enviar",
+    )
+    if not any(g in low for g in gatilhos_acao):
+        return ""
+
+    import json as _json
+    import urllib.request as _urlreq
+
+    system_prompt = (
+        "Você é o Kael rodando em um smartphone Android via Termux. "
+        "Nunca diga que não tem acesso ao sistema ou ao relógio do aparelho e nunca dê comandos de Linux desktop (Ubuntu), macOS ou Windows. "
+        "Responda APENAS com um objeto JSON válido (sem markdown) no formato: "
+        '{"tipo":"shell","comando":"...","explicacao":"..."} '
+        "ou "
+        '{"tipo":"resposta","explicacao":"..."}. '
+        "Para ações no Android, use comandos reais do Android/Termux como: "
+        "am start --user 0 -a android.intent.action.SET_ALARM ..., "
+        "am start --user 0 -a android.intent.action.INSERT -t vnd.android.cursor.item/event ..., "
+        "am start --user 0 -a android.settings.SETTINGS, "
+        "termux-notification --title '...' --content '...', termux-toast '...'."
+    )
+    user_prompt = f"Pedido do usuário no Android: {raw_msg.strip()}"
+
+    conteudo_llm = ""
+    # 1. Tenta llama.cpp local na porta 8080
+    try:
+        payload_8080 = _json.dumps({
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            "temperature": 0.1,
+            "max_tokens": 260,
+        }).encode("utf-8")
+        req = _urlreq.Request(
+            "http://127.0.0.1:8080/v1/chat/completions",
+            data=payload_8080,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with _urlreq.urlopen(req, timeout=8) as resp:
+            data = _json.loads(resp.read().decode("utf-8", errors="ignore"))
+            choices = data.get("choices") or []
+            if choices:
+                conteudo_llm = ((choices[0].get("message") or {}).get("content") or "").strip()
+    except Exception:
+        conteudo_llm = ""
+
+    # 2. Fallback para executor_trabalhadores se existir no projeto
+    if not conteudo_llm:
+        try:
+            from scripts import executor_trabalhadores as _et
+            if hasattr(_et, "tentar_executar_trabalhadores"):
+                res_w = _et.tentar_executar_trabalhadores(f"{system_prompt}\n\n{user_prompt}", {})
+                if isinstance(res_w, dict):
+                    conteudo_llm = str(res_w.get("resposta") or res_w.get("reply") or res_w.get("text") or "").strip()
+                elif isinstance(res_w, str):
+                    conteudo_llm = res_w.strip()
+        except Exception:
+            conteudo_llm = ""
+
+    if not conteudo_llm:
+        return ""
+
+    limpo = re.sub(r"^```(?:json)?\s*|\s*```$", "", conteudo_llm.strip(), flags=re.I | re.M).strip()
+    m_json = re.search(r"\{.*\}", limpo, flags=re.S)
+    if not m_json:
+        return ""
+
+    try:
+        plano = _json.loads(m_json.group(0))
+    except Exception:
+        return ""
+
+    if not isinstance(plano, dict):
+        return ""
+
+    tipo = str(plano.get("tipo") or "").strip().lower()
+    explicacao = str(plano.get("explicacao") or "").strip()
+    if tipo == "shell":
+        cmd = str(plano.get("comando") or "").strip()
+        if not cmd:
+            return ""
+        res_cmd = ca.executar_comando_shell(cmd)
+        if res_cmd.get("ok"):
+            saida = (res_cmd.get("saida") or "").strip()
+            base_msg = explicacao or f"Executei no Android: `{cmd}`."
+            return f"{base_msg}\n```text\n{saida}\n```" if saida else base_msg
+        erro_cmd = res_cmd.get("erro") or res_cmd.get("saida") or "falha ao executar comando no Android"
+        return f"Tentei executar no Android (`{cmd}`), mas o sistema retornou: {erro_cmd}"
+
+    if tipo == "resposta" and explicacao:
+        return explicacao
+
+    return ""
+
+
 def _processar_unico_comando(raw: str, permitir_estado: bool = True) -> str:
     low = raw.lower().strip()
     if not low:
@@ -248,6 +353,10 @@ def _processar_unico_comando(raw: str, permitir_estado: bool = True) -> str:
         pacote_exibido = res.get("pacote") or conteudo
         motivo_erro = res.get("erro") or res.get("error") or "não foi possível iniciar o aplicativo"
         return f"Abrindo **{pacote_exibido}**." if res.get("ok") else f"Falha ao abrir {pacote_exibido}: {motivo_erro}"
+
+    res_ia_android = _resolver_com_ia_android(raw)
+    if res_ia_android:
+        return res_ia_android
 
     return ""
 
