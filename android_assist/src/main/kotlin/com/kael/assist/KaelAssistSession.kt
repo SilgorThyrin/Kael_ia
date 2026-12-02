@@ -14,7 +14,9 @@ import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.view.View
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import org.json.JSONObject
 import java.io.BufferedReader
@@ -32,7 +34,9 @@ class KaelAssistSession(context: Context) : VoiceInteractionSession(context) {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var statusView: TextView? = null
     private var motorBadgeView: TextView? = null
-    private var replyView: TextView? = null
+    private var chatHistoryView: TextView? = null
+    private var chatScrollView: ScrollView? = null
+    private var inputPrompt: EditText? = null
     private var recognizer: SpeechRecognizer? = null
     private var tts: TextToSpeech? = null
     private var ttsPronto = false
@@ -40,33 +44,111 @@ class KaelAssistSession(context: Context) : VoiceInteractionSession(context) {
     override fun onCreateContentView(): View {
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(48, 48, 48, 48)
+            setPadding(36, 36, 36, 36)
             setBackgroundColor(Color.parseColor("#111827"))
         }
         val titulo = TextView(context).apply { text = "Kael Assist"; setTextColor(Color.WHITE); textSize = 20f }
         motorBadgeView = TextView(context).apply { text = "Motor: verificando..."; setTextColor(Color.parseColor("#A7F3D0")); textSize = 12f; setPadding(0, 4, 0, 4) }
-        statusView = TextView(context).apply { text = "Preparando..."; setTextColor(Color.parseColor("#93C5FD")); textSize = 14f; setPadding(0, 8, 0, 12) }
-        replyView = TextView(context).apply { text = ""; setTextColor(Color.parseColor("#E5E7EB")); textSize = 15f; setPadding(0, 8, 0, 20) }
+        statusView = TextView(context).apply { text = "Preparando..."; setTextColor(Color.parseColor("#93C5FD")); textSize = 13f; setPadding(0, 4, 0, 8) }
+
+        chatHistoryView = TextView(context).apply {
+            text = ""
+            setTextColor(Color.parseColor("#E5E7EB"))
+            textSize = 14f
+            setPadding(12, 8, 12, 8)
+        }
+        chatScrollView = ScrollView(context).apply {
+            setBackgroundColor(Color.parseColor("#1F2937"))
+            addView(chatHistoryView)
+        }
+        val chatParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            340
+        )
+
+        val inputRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, 8, 0, 6)
+        }
+        inputPrompt = EditText(context).apply {
+            hint = "Mensagem ou comando..."
+            setHintTextColor(Color.parseColor("#9CA3AF"))
+            setTextColor(Color.WHITE)
+            setBackgroundColor(Color.parseColor("#1F2937"))
+            setPadding(16, 10, 16, 10)
+            textSize = 13f
+        }
+        val inputParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        val btnEnviar = Button(context).apply {
+            text = "Enviar"
+            setOnClickListener {
+                val texto = inputPrompt?.text?.toString()?.trim().orEmpty()
+                if (texto.isNotEmpty()) {
+                    inputPrompt?.setText("")
+                    despacharTextoOuComando(texto)
+                }
+            }
+        }
+        inputRow.addView(inputPrompt, inputParams)
+        inputRow.addView(btnEnviar)
 
         val btns1 = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
         val btnFalar = Button(context).apply { text = "Falar"; setOnClickListener { iniciarEscuta() } }
-        val btnChat = Button(context).apply { text = "Abrir Chat"; setOnClickListener { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("http://127.0.0.1:8000")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); hide() } }
+        val btnChat = Button(context).apply {
+            text = "Abrir Chat"
+            setOnClickListener {
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("http://127.0.0.1:8000")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                hide()
+            }
+        }
         val btnFechar = Button(context).apply { text = "Fechar"; setOnClickListener { hide() } }
         btns1.addView(btnFalar); btns1.addView(btnChat); btns1.addView(btnFechar)
 
-        val btns2 = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, 10, 0, 0) }
+        val btns2 = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, 8, 0, 0) }
         val btnAcordar = Button(context).apply { text = "Acordar IA"; setOnClickListener { controlarSono("acordar") } }
         val btnDormir = Button(context).apply { text = "Dormir (0 RAM)"; setOnClickListener { controlarSono("dormir") } }
         btns2.addView(btnAcordar); btns2.addView(btnDormir)
 
-        root.addView(titulo); root.addView(motorBadgeView); root.addView(statusView); root.addView(replyView); root.addView(btns1); root.addView(btns2)
-        tts = TextToSpeech(context) { st -> if (st == TextToSpeech.SUCCESS) { tts?.language = Locale("pt", "BR"); ttsPronto = true } }
+        root.addView(titulo)
+        root.addView(motorBadgeView)
+        root.addView(statusView)
+        root.addView(chatScrollView, chatParams)
+        root.addView(inputRow)
+        root.addView(btns1)
+        root.addView(btns2)
+
+        tts = TextToSpeech(context) { st ->
+            if (st == TextToSpeech.SUCCESS) {
+                tts?.language = Locale("pt", "PT")
+                ttsPronto = true
+            }
+        }
         return root
+    }
+
+    private fun anexarMensagemChat(autor: String, texto: String) {
+        val atual = chatHistoryView?.text?.toString().orEmpty()
+        val limpo = texto.replace(Regex("[*`]+"), "").trim()
+        val bloco = if (atual.isEmpty()) "$autor: $limpo" else "$atual\n\n$autor: $limpo"
+        chatHistoryView?.text = bloco
+        chatScrollView?.post { chatScrollView?.fullScroll(ScrollView.FOCUS_DOWN) }
+    }
+
+    private fun despacharTextoOuComando(txt: String) {
+        anexarMensagemChat("Tu", txt)
+        val low = txt.lowercase(Locale.getDefault())
+        if (low.contains("pode dormir") || low == "dormir" || low.contains("vai dormir") || low.contains("boa noite")) {
+            controlarSono("dormir")
+        } else if (low.contains("acordar motor") || low.contains("acorda motor")) {
+            controlarSono("acordar")
+        } else {
+            enviarParaKael(txt)
+        }
     }
 
     override fun onShow(args: Bundle?, showFlags: Int) {
         super.onShow(args, showFlags)
-        statusView?.text = "Acordando Kael..."
+        statusView?.text = "A acordar Kael..."
         Thread {
             if (!porta8000Ativa()) {
                 dispararKaelShNoTermux("acordar")
@@ -75,13 +157,13 @@ class KaelAssistSession(context: Context) : VoiceInteractionSession(context) {
             val est = consultarEstadoMotor()
             mainHandler.post {
                 motorBadgeView?.text = "API 8000: ONLINE | Motor 8080: $est"
-                iniciarEscuta()
+                statusView?.text = "Pronto."
             }
         }.start()
     }
 
     private fun controlarSono(acao: String) {
-        statusView?.text = if (acao == "dormir") "Colocando motor para dormir..." else "Acordando motor local..."
+        statusView?.text = if (acao == "dormir") "A colocar motor a dormir..." else "A acordar motor local..."
         Thread {
             if (!porta8000Ativa()) {
                 dispararKaelShNoTermux("acordar")
@@ -90,8 +172,9 @@ class KaelAssistSession(context: Context) : VoiceInteractionSession(context) {
             val novoEstado = postarKaelSleep(acao)
             mainHandler.post {
                 motorBadgeView?.text = "API 8000: ONLINE | Motor 8080: $novoEstado"
-                val msgVoz = if (acao == "dormir") "Motor dormindo. RAM liberada." else "Motor acordado."
+                val msgVoz = if (acao == "dormir") "Motor a dormir. RAM libertada." else "Motor acordado."
                 statusView?.text = msgVoz
+                anexarMensagemChat("Kael", msgVoz)
                 if (ttsPronto) tts?.speak(msgVoz, TextToSpeech.QUEUE_FLUSH, null, "kael_sleep")
             }
         }.start()
@@ -132,26 +215,18 @@ class KaelAssistSession(context: Context) : VoiceInteractionSession(context) {
     } catch (_: Exception) {}
 
     private fun iniciarEscuta() {
-        if (!SpeechRecognizer.isRecognitionAvailable(context)) { statusView?.text = "Voz indisponível. Use Abrir Chat."; return }
+        if (!SpeechRecognizer.isRecognitionAvailable(context)) { statusView?.text = "Voz indisponível. Escreve na caixa."; return }
         recognizer?.destroy()
         recognizer = SpeechRecognizer.createSpeechRecognizer(context).apply {
             setRecognitionListener(object : RecognitionListener {
-                override fun onReadyForSpeech(p: Bundle?) { statusView?.text = "Ouvindo... fale agora" }
+                override fun onReadyForSpeech(p: Bundle?) { statusView?.text = "A ouvir... fala agora" }
                 override fun onBeginningOfSpeech() {} ; override fun onRmsChanged(v: Float) {} ; override fun onBufferReceived(b: ByteArray?) {}
-                override fun onEndOfSpeech() { statusView?.text = "Processando..." }
-                override fun onError(err: Int) { statusView?.text = "Não captei ($err). Toque em Falar." }
+                override fun onEndOfSpeech() { statusView?.text = "A processar..." }
+                override fun onError(err: Int) { statusView?.text = "Não captei ($err). Toca em Falar." }
                 override fun onResults(res: Bundle?) {
                     val txt = res?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.trim().orEmpty()
-                    if (txt.isEmpty()) { statusView?.text = "Sem fala. Toque em Falar."; return }
-                    statusView?.text = "Você: \"$txt\""
-                    val low = txt.lowercase(Locale("pt", "BR"))
-                    if (low.contains("pode dormir") || low == "dormir" || low.contains("vai dormir") || low.contains("boa noite")) {
-                        controlarSono("dormir")
-                    } else if (low.contains("acordar motor") || low.contains("acorda motor")) {
-                        controlarSono("acordar")
-                    } else {
-                        enviarParaKael(txt)
-                    }
+                    if (txt.isEmpty()) { statusView?.text = "Sem fala. Toca em Falar."; return }
+                    despacharTextoOuComando(txt)
                 }
                 override fun onPartialResults(p: Bundle?) {} ; override fun onEvent(t: Int, p: Bundle?) {}
             })
@@ -162,12 +237,13 @@ class KaelAssistSession(context: Context) : VoiceInteractionSession(context) {
     private fun startListeningIntent() {
         recognizer?.startListening(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-BR")
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pt-PT")
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
         })
     }
 
     private fun enviarParaKael(msg: String) {
+        statusView?.text = "A consultar Kael..."
         Thread {
             val resp = try {
                 val c = (URL("http://127.0.0.1:8000/chat").openConnection() as HttpURLConnection).apply {
@@ -181,7 +257,8 @@ class KaelAssistSession(context: Context) : VoiceInteractionSession(context) {
             val est = consultarEstadoMotor()
             mainHandler.post {
                 motorBadgeView?.text = "API 8000: ONLINE | Motor 8080: $est"
-                statusView?.text = "Kael respondeu:"; replyView?.text = resp
+                statusView?.text = "Kael respondeu."
+                anexarMensagemChat("Kael", resp)
                 if (ttsPronto) tts?.speak(resp.replace(Regex("[*#`]+"), "").take(500), TextToSpeech.QUEUE_FLUSH, null, "kael_reply")
             }
         }.start()
