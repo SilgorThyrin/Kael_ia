@@ -277,16 +277,21 @@ class KaelAssistActivity : Activity() {
     }
 
     private fun controlarSono(acao: String) {
-        statusView?.text = if (acao == "dormir") "Colocando motor em repouso..." else "Acordando motor local..."
+        statusView?.text = if (acao == "dormir") "Colocando motor em repouso..." else "Acordando motor local (aguarde o carregamento)..."
         Thread {
             if (!porta8000Ativa()) {
                 dispararKaelShNoTermux("acordar")
-                for (i in 1..20) { Thread.sleep(350); if (porta8000Ativa()) break }
+                for (i in 1..35) { Thread.sleep(400); if (porta8000Ativa()) break }
             }
             val novoEstado = postarKaelSleep(acao)
             mainHandler.post {
                 motorBadgeView?.text = "API 8000: ONLINE  |  Motor 8080: $novoEstado"
-                val msgVoz = if (acao == "dormir") "Motor em repouso. Memória RAM liberada." else "Motor local acordado e pronto."
+                val falhou = novoEstado.equals("ERRO", ignoreCase = true) || novoEstado.isBlank()
+                val msgVoz = when {
+                    falhou -> "Não consegui confirmar o estado do motor 8080 ($novoEstado). Verifique o Termux."
+                    acao == "dormir" -> "Motor em repouso. Memória RAM liberada."
+                    else -> "Motor local acordado e pronto."
+                }
                 statusView?.text = msgVoz
                 anexarMensagemChat("Kael", msgVoz)
                 if (ttsPronto) tts?.speak(msgVoz, TextToSpeech.QUEUE_FLUSH, null, "kael_sleep")
@@ -304,7 +309,7 @@ class KaelAssistActivity : Activity() {
 
     private fun postarKaelSleep(acao: String): String = try {
         val c = (URL("http://127.0.0.1:8000/kael-sleep").openConnection() as HttpURLConnection).apply {
-            connectTimeout = 2000; readTimeout = 35000; requestMethod = "POST"; doOutput = true
+            connectTimeout = 4000; readTimeout = 120000; requestMethod = "POST"; doOutput = true
             setRequestProperty("Content-Type", "application/json; charset=utf-8")
         }
         OutputStreamWriter(c.outputStream, "UTF-8").use { it.write(JSONObject().put("acao", acao).toString()); it.flush() }
