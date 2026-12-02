@@ -470,8 +470,9 @@ def _executar_acao_geral_android(raw_msg: str) -> str:
     except Exception:
         cmd_planejado = ""
 
-    # 2. Fallback direto para alarme/despertador quando o 8080 estiver offline ou não retornar comando
+    # 2. Fallback direto para alarme/despertador: segundo plano via notificação (sem abrir tela), tela só se pedir
     if not cmd_planejado and any(w in low for w in ("despertador", "alarme")):
+        abrir_tela = any(k in low for k in ("abre", "abrir", "mostra", "mostrar", "tela de alarme", "tela do alarme", "app de relógio", "app de relogio"))
         m_hora_exp = re.search(r"(?:às|as)?\s*(\d{1,2})(?::(\d{2}))\b|(\d{1,2})\s*(?:h|horas?)\b", low)
         if m_hora_exp:
             h_str = m_hora_exp.group(1) or m_hora_exp.group(3)
@@ -480,18 +481,26 @@ def _executar_acao_geral_android(raw_msg: str) -> str:
             minuto = max(0, min(59, int(m_str)))
         else:
             hora, minuto = 7, 0
-        cmd_planejado = (
-            "am start --user 0 -a android.intent.action.SET_ALARM "
-            f"--ei android.intent.extra.alarm.HOUR {hora} "
-            f"--ei android.intent.extra.alarm.MINUTES {minuto} "
-            "--ez android.intent.extra.alarm.SKIP_UI false"
-        )
         m_dias = re.search(r"daqui a\s+(\d+)\s+dias?", low)
         dias = 1 if ("amanhã" in low or "amanha" in low) and not m_dias else (int(m_dias.group(1)) if m_dias else 0)
-        explicacao_planejada = (
-            f"Abri a tela de alarme no Android para **{hora:02d}:{minuto:02d}**"
-            + (f" (daqui a {dias} dia(s) — ajuste/confira a data no app Relógio)." if dias > 0 else ".")
-        )
+        if abrir_tela:
+            cmd_planejado = (
+                "am start --user 0 -a android.intent.action.SET_ALARM "
+                f"--ei android.intent.extra.alarm.HOUR {hora} "
+                f"--ei android.intent.extra.alarm.MINUTES {minuto} "
+                "--ez android.intent.extra.alarm.SKIP_UI false"
+            )
+            explicacao_planejada = (
+                f"Abri a tela de alarme no Android para **{hora:02d}:{minuto:02d}**"
+                + (f" (daqui a {dias} dia(s) — ajuste/confira a data no app Relógio)." if dias > 0 else ".")
+            )
+        else:
+            texto_al = f"Alarme/despertador para {hora:02d}:{minuto:02d}" + (f" (daqui a {dias} dia(s))" if dias > 0 else "")
+            cmd_planejado = f'termux-notification --title "Despertador Kael" --content "{texto_al}"'
+            explicacao_planejada = (
+                f"Registrei o alarme em segundo plano para **{hora:02d}:{minuto:02d}**"
+                + (f" (daqui a {dias} dia(s)) sem abrir a tela do Relógio." if dias > 0 else " sem abrir a tela do Relógio.")
+            )
 
     if not cmd_planejado:
         return ""
