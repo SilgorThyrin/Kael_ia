@@ -421,15 +421,25 @@ def executar_intent_android(especificacao: str) -> dict:
                 return {"ok": True, "modo": "BROWSER_AUTOPLAY", "url": url_yt, "pacote": pacote_nav}
             pacote = resolver_pacote_android(alvo_app) if alvo_app not in ("", "musica", "música", "youtube music", "yt music") else ""
             if pacote:
-                cmd = [
-                    "am", "start", "--user", "0",
-                    "-a", "android.media.action.MEDIA_PLAY_FROM_SEARCH",
-                    "-e", "query", termo,
-                    "-p", pacote,
-                ]
-                res = subprocess.run(cmd, capture_output=True, text=True)
-                if res.returncode == 0 and "Error" not in (res.stderr or ""):
-                    return {"ok": True, "modo": "MEDIA_PLAY_FROM_SEARCH", "pacote": pacote, "query": termo}
+                for cmd in (
+                    [
+                        "am", "start", "--user", "0",
+                        "-a", "android.media.action.MEDIA_PLAY_FROM_SEARCH",
+                        "-e", "query", termo,
+                        "--es", "android.intent.extra.focus", "vnd.android.cursor.item/*",
+                        "-p", pacote,
+                    ],
+                    [
+                        "am", "start", "--user", "0",
+                        "-a", "android.media.action.MEDIA_PLAY_FROM_SEARCH",
+                        "-e", "query", termo,
+                        "--es", "query", termo,
+                        "-p", pacote,
+                    ],
+                ):
+                    res = subprocess.run(cmd, capture_output=True, text=True)
+                    if res.returncode == 0 and "Error" not in (res.stderr or ""):
+                        return {"ok": True, "modo": "MEDIA_PLAY_FROM_SEARCH", "pacote": pacote, "query": termo}
                 subprocess.run(["termux-clipboard-set", termo], capture_output=True, text=True)
                 abriu = _tentar_comandos_android(
                     [
