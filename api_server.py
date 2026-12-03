@@ -174,7 +174,7 @@ def _kael_pensar_e_responder_com_ia(msg: str, think: bool = True, web_search: bo
 
     try:
         from scripts.consciencia_kael import montar_bloco_consciencia_prompt as _kael_consc_prompt
-        sys_prompt += _kael_consc_prompt(msg, max_chars=620)
+        sys_prompt += _kael_consc_prompt(msg, max_chars=860)
     except Exception:
         pass
 

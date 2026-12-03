@@ -107,8 +107,9 @@ def buscar_contexto_codigo_relevante(pergunta: str, limite: int = 4) -> str:
 
     partes = []
     for _, chave, sims in pontuados[:limite]:
-        s_txt = f" ({', '.join(sims)})" if sims else ""
-        partes.append(f"{chave}{s_txt}")
+        chave_curta = chave if len(chave) <= 46 else chave.split(":", 1)[0] + ":.../" + os.path.basename(chave)
+        s_txt = f" ({', '.join(sims[:4])})" if sims else ""
+        partes.append(f"{chave_curta}{s_txt}")
     return "Arquivos relevantes: " + "; ".join(partes)
 
 
@@ -201,7 +202,7 @@ def formatar_estado_consciencia() -> str:
     return "\n".join(linhas)
 
 
-def montar_bloco_consciencia_prompt(pergunta: str, max_chars: int = 620) -> str:
+def montar_bloco_consciencia_prompt(pergunta: str, max_chars: int = 860) -> str:
     partes = []
     try:
         from scripts.planejador_autonomo import resumo_situacional_compacto
