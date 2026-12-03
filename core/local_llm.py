@@ -17,10 +17,10 @@ def bater_coracao():
 
 def acordar_motor_se_necessario():
     """Verifica se o motor está rodando. Se não, inicia."""
-    result = subprocess.run(["pgrep", "-f", "llama-server"], capture_output=True)
+    result = subprocess.run(["pgrep", "-f", "llama-server"], capture_output=True, timeout=5)
     if result.returncode != 0:
         print("⏰ [Smart Sleep] Motor dormindo. Acordando...")
-        subprocess.run(["bash", START_SCRIPT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(["bash", START_SCRIPT], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
         time.sleep(4) # Aguarda o modelo carregar na RAM
 
 def gerar_resposta_local(prompt: str, max_tokens: int = 256, temperatura: float = 0.7, tentativas: int = 3) -> str:
