@@ -921,8 +921,10 @@ _init_sandbox_executor(_localizar_arquivo_alvo_kael, solicitar_permissao)
 
 from routes.chat_routes import register_chat_routes
 from routes.pc_sync_routes import register_pc_sync_routes
+from routes.pulso_routes import register_pulso_routes
 register_chat_routes(app, globals())
 register_pc_sync_routes(app)
+register_pulso_routes(app)
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=api_port, debug=False, threaded=True)

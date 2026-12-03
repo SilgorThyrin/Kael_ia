@@ -213,6 +213,15 @@ def _processar_unico_comando(raw: str, permitir_estado: bool = True) -> str:
     if not low:
         return ""
 
+    # -2. Execução encadeada por confirmação natural ("sim", "pode fazer", "manda ver")
+    try:
+        from scripts.planejador_autonomo import tentar_executar_confirmacao as _exec_conf
+        _resp_encadeada = _exec_conf(raw)
+        if _resp_encadeada:
+            return _resp_encadeada
+    except Exception:
+        pass
+
     # -1. Aprendizado contínuo: consulta, esquecimento, ensino explícito e atalhos aprendidos
     if any(k in low for k in ("o que você aprendeu", "o que voce aprendeu", "oque você aprendeu", "oque voce aprendeu", "sua memória", "sua memoria", "regras aprendidas")):
         itens = ap.listar_aprendizados(15)
@@ -341,6 +350,14 @@ def _processar_unico_comando(raw: str, permitir_estado: bool = True) -> str:
     )):
         from scripts.auditor_kael import formatar_relatorio_auditoria
         return formatar_relatorio_auditoria()
+
+    if any(k in low for k in ("pulso", "resumo operacional", "como esta o kael", "como está o kael", "saude do sistema", "saúde do sistema")):
+        from scripts.planejador_autonomo import gerar_pulso_proativo
+        return gerar_pulso_proativo().get("relatorio", "")
+
+    if any(k in low for k in ("preparar projeto", "prepara o projeto", "rotina completa", "checkup completo", "sincronizar e validar")):
+        from scripts.planejador_autonomo import executar_pipeline_preparo
+        return executar_pipeline_preparo()
 
     # Consultas de identidade e apps
     if any(k in low for k in ("suas funções", "suas funcoes", "o que você faz", "o que voce faz", "suas capacidades", "quem é você", "quem e voce")):
