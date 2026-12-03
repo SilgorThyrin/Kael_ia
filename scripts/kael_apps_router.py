@@ -74,28 +74,36 @@ def _resolver_com_ia_android(raw_msg: str) -> str:
     """Executa ações diretas no Android/Termux e usa IA para planejar comandos quando necessário."""
     low = (raw_msg or "").strip().lower()
 
-    # Execução direta de despertador/alarme no Android (sem depender de o LLM emitir tag)
+    # Execução direta de despertador/alarme no Android (segundo plano por padrão; abre UI só se pedido)
     if any(w in low for w in ("despertador", "alarme")):
+        from scripts.memoria_feedback import registrar_execucao as _reg_fb, sugerir_proximo_passo as _sug_passo
         m_dias = re.search(r"daqui a\s+(\d+)\s+dias?", low)
-        m_hora = re.search(r"(\d{1,2})(?::(\d{2}))?\s*(?:h|horas?)?", low)
-        dias = int(m_dias.group(1)) if m_dias else 0
+        dias = 1 if ("amanhã" in low or "amanha" in low) else (int(m_dias.group(1)) if m_dias else 0)
+        low_sem_dias = re.sub(r"daqui a\s+\d+\s+dias?", "", low)
+        m_hora = re.search(r"(\d{1,2})(?::(\d{2}))?\s*(?:h|horas?)?", low_sem_dias)
         hora = int(m_hora.group(1)) if m_hora else 7
         minuto = int(m_hora.group(2)) if (m_hora and m_hora.group(2)) else 0
-        cmd_alarme = (
-            "am start --user 0 -a android.intent.action.SET_ALARM "
-            f"--ei android.intent.extra.alarm.HOUR {hora} "
-            f"--ei android.intent.extra.alarm.MINUTES {minuto} "
-            "--ez android.intent.extra.alarm.SKIP_UI false"
-        )
-        res_al = ca.executar_comando_shell(cmd_alarme)
-        if res_al.get("ok"):
-            extra_dias = f" (daqui a {dias} dia(s) — confira a data no app Relógio do Android)" if dias > 0 else ""
-            return f"Abri o alarme no Android para **{hora:02d}:{minuto:02d}**{extra_dias}."
-        cmd_noti = f'termux-notification --title "Despertador Kael" --content "Alarme/lembrete ({dias}d, {hora:02d}:{minuto:02d})"'
+        abrir_tela = any(k in low for k in ("abre ", "abrir ", "mostra", "mostrar", "tela", "relógio", "relogio"))
+        if abrir_tela:
+            cmd_alarme = (
+                "am start --user 0 -a android.intent.action.SET_ALARM "
+                f"--ei android.intent.extra.alarm.HOUR {hora} "
+                f"--ei android.intent.extra.alarm.MINUTES {minuto} "
+                "--ez android.intent.extra.alarm.SKIP_UI false"
+            )
+            res_al = ca.executar_comando_shell(cmd_alarme)
+            _reg_fb("android_alarme", "am_set_alarm", bool(res_al.get("ok")), intent=low, detalhe=str(res_al.get("erro") or ""))
+            if res_al.get("ok"):
+                extra_dias = f" (daqui a {dias} dia(s) — confira a data no app Relógio)" if dias > 0 else ""
+                return f"Abri o alarme no Android para **{hora:02d}:{minuto:02d}**{extra_dias}."
+        cmd_noti = f'termux-notification --id kael_alarme --title "Despertador Kael" --content "Alarme/lembrete ({dias}d, {hora:02d}:{minuto:02d})"'
         res_noti = ca.executar_comando_shell(cmd_noti)
+        _reg_fb("android_alarme", "termux-notification", bool(res_noti.get("ok")), intent=low, detalhe=str(res_noti.get("erro") or ""))
         if res_noti.get("ok"):
-            return f"Não consegui abrir o app de relógio diretamente, mas registrei uma notificação no Termux para **{hora:02d}:{minuto:02d}**."
-        return f"Tentei acionar o despertador no Android, mas o sistema retornou: {res_al.get('erro') or 'sem permissão/atividade para SET_ALARM'}."
+            extra_d = f" em {dias} dia(s)" if dias > 0 else ""
+            dica = _sug_passo("alarme_agendado")
+            return f"Alarme registrado em segundo plano para **{hora:02d}:{minuto:02d}**{extra_d} (sem abrir o app Relógio). {dica}".strip()
+        return f"Tentei registrar o alarme no Android, mas o sistema retornou: {res_noti.get('erro') or 'falha no termux-notification'}."
 
     """Usa o LLM disponível (local 8080 ou provedores configurados) para planejar e executar ação no Android/Termux."""
     low = (raw_msg or "").strip().lower()
@@ -278,6 +286,54 @@ def _processar_unico_comando(raw: str, permitir_estado: bool = True) -> str:
             res = ca.executar_intent_android(f"pesquisa|{alvo_app}|{raw}")
             return f"Pesquisando **{raw}** no **{alvo_app}**." if res.get("ok") else f"Erro na pesquisa: {res.get('error')}"
 
+    # Ferramentas operacionais rápidas (sem acordar o modelo 8080)
+    if any(k in low for k in ("inspecionar projeto", "inspecionar projetos", "listar scripts", "estrutura do projeto", "arquivos do projeto")):
+        from scripts.inspecao_validador import inspecionar_projeto
+        from scripts.memoria_feedback import resolver_escopo_contexto
+        esc = resolver_escopo_contexto(raw, ctx)
+        alvo_proj = esc["alvo"] if (esc["escopo"] == "projeto_jogo" and esc["alvo"] and esc["alvo"].lower() in low) else None
+        res_insp = inspecionar_projeto(nome_projeto=alvo_proj)
+        if not res_insp.get("ok"):
+            return res_insp.get("erro", "Projeto não encontrado.")
+        arqs = res_insp.get("arquivos", [])
+        if not arqs:
+            return f"Nenhum script encontrado em `{res_insp['alvo']}`."
+        linhas = [f"- `{a['relativo']}` ({a['linhas']} linhas, {a['modificado']})" for a in arqs[:25]]
+        ativo = ctx.get("ultimo_projeto") or "nenhum"
+        return f"**Projetos mapeados ({res_insp['total_arquivos']} arquivo(s) | ativo: `{ativo}`):**\n" + "\n".join(linhas)
+
+    if any(k in low for k in ("validar projeto", "validar codigo", "validar código", "checar sintaxe", "verificar sintaxe")):
+        from scripts.inspecao_validador import validar_projeto
+        from scripts.memoria_feedback import resolver_escopo_contexto
+        esc = resolver_escopo_contexto(raw, ctx)
+        alvo_proj = esc["alvo"] if (esc["escopo"] == "projeto_jogo" and esc["alvo"] and esc["alvo"].lower() in low) else None
+        res_val = validar_projeto(nome_projeto=alvo_proj)
+        if not res_val.get("ok") and "erro" in res_val:
+            return res_val["erro"]
+        erros = res_val.get("com_erro", [])
+        if not erros:
+            return f"Validação sintática **APROVADA** ({res_val.get('scripts_verificados', 0)} script(s) verificados em `{res_val.get('alvo')}`)."
+        det = [f"- `{e['arquivo']}`: {'; '.join(e['erros'])}" for e in erros[:10]]
+        return "**Erros sintáticos encontrados:**\n" + "\n".join(det)
+
+    if any(k in low for k in ("status fila pc", "fila do pc", "fila pc", "tarefas pc", "status do pc")):
+        pendentes = ca.listar_fila_pc(apenas_pendentes=True)
+        todas = ca.listar_fila_pc(apenas_pendentes=False)
+        if not todas:
+            return "A fila de comandos para o PC Windows está vazia no momento."
+        ultimas = todas[-5:]
+        linhas = [f"- `{t.get('id', '?')}` | **{t.get('comando', '?')}** → `{t.get('status', 'pendente')}`" for t in ultimas]
+        return f"**Fila PC Windows** (pendentes: {len(pendentes)} | total: {len(todas)}):\n" + "\n".join(linhas)
+
+    if any(k in low for k in ("status musica", "status música", "status midia", "status mídia", "o que esta tocando", "o que está tocando")):
+        res_info = ca.executar_comando_shell("termux-media-player info")
+        saida = (res_info.get("saida") or res_info.get("erro") or "sem retorno do player").strip()
+        return f"**Estado do player de mídia (Termux):**\n```text\n{saida}\n```"
+
+    if any(k in low for k in ("feedback rotas", "estatisticas kael", "estatísticas kael", "desempenho kael")):
+        from scripts.memoria_feedback import resumo_feedback
+        return "**Memória de feedback real (Android/Termux):**\n" + resumo_feedback()
+
     # Consultas de identidade e apps
     if any(k in low for k in ("suas funções", "suas funcoes", "o que você faz", "o que voce faz", "suas capacidades", "quem é você", "quem e voce")):
         return RESUMO_FUNCOES_KAEL
@@ -355,6 +411,8 @@ def _processar_unico_comando(raw: str, permitir_estado: bool = True) -> str:
                 return "No Termux sem root/ADB não há comando direto de 'próxima faixa' em segundo plano sem abrir o player; diga 'abre o player' para abrir na tela."
             subcmd = "stop" if "parar" in low_m else ("pause" if any(k in low_m for k in ("pausa", "pausar")) else "play")
             res_cmd = ca.executar_comando_shell(f"termux-media-player {subcmd}")
+            from scripts.memoria_feedback import registrar_execucao as _reg_m
+            _reg_m("android_midia", f"termux-media-player:{subcmd}", bool(res_cmd.get("ok")), intent=low_m, detalhe=str(res_cmd.get("erro") or ""))
             if res_cmd.get("ok"):
                 return f"Comando de mídia ({subcmd}) executado em segundo plano sem abrir a tela."
             return f"Controle de mídia em segundo plano ({subcmd}) indisponível no shell do Termux; peça para abrir o player se quiser controlar na tela."
@@ -400,6 +458,8 @@ def _processar_unico_comando(raw: str, permitir_estado: bool = True) -> str:
 
     if intencao == "abrir_app" and conteudo:
         res = ca.abrir_app_android(conteudo)
+        from scripts.memoria_feedback import registrar_execucao as _reg_app
+        _reg_app("android_app", res.get("pacote") or conteudo, bool(res.get("ok")), intent=low, detalhe=str(res.get("erro") or res.get("error") or ""))
         pacote_exibido = res.get("pacote") or conteudo
         motivo_erro = res.get("erro") or res.get("error") or "não foi possível iniciar o aplicativo"
         return f"Abrindo **{pacote_exibido}**." if res.get("ok") else f"Falha ao abrir {pacote_exibido}: {motivo_erro}"

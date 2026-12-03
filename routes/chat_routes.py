@@ -461,15 +461,34 @@ def register_chat_routes(app, ns: dict):
 
         try:
             import os as _os, shutil as _shutil
+            from scripts.inspecao_validador import validar_antes_espelhar as _validar_esp
+            from scripts.memoria_feedback import registrar_execucao as _reg_fb
             _src_proj = _os.path.expanduser("~/Projetos")
             _dst_shared = _os.path.expanduser("~/storage/shared/GodotProjetos")
             if _os.path.isdir(_src_proj) and _os.path.exists(_os.path.expanduser("~/storage/shared")):
                 _os.makedirs(_dst_shared, exist_ok=True)
-                for _nome in _os.listdir(_src_proj):
-                    _s = _os.path.join(_src_proj, _nome)
-                    _d = _os.path.join(_dst_shared, _nome)
-                    if _os.path.isdir(_s):
-                        _shutil.copytree(_s, _d, dirs_exist_ok=True)
+                _erros_esp = []
+                _copiados_esp = 0
+                for _raiz, _dirs, _arqs in _os.walk(_src_proj):
+                    _dirs[:] = [d for d in _dirs if not d.startswith(".") and d != "__pycache__"]
+                    for _arq in _arqs:
+                        _orig = _os.path.join(_raiz, _arq)
+                        _rel = _os.path.relpath(_orig, _src_proj)
+                        _ext = _os.path.splitext(_arq)[1].lower()
+                        if _ext in {".py", ".gd", ".lua", ".luau"}:
+                            _v = _validar_esp(_orig)
+                            if not _v.get("pode_espelhar", True):
+                                _erros_esp.append(f"- `{_rel}`: {'; '.join(_v.get('erros', []))}")
+                                continue
+                        _dest = _os.path.join(_dst_shared, _rel)
+                        _os.makedirs(_os.path.dirname(_dest), exist_ok=True)
+                        _shutil.copy2(_orig, _dest)
+                        _copiados_esp += 1
+                if _erros_esp:
+                    _reg_fb("ciclo_codigo", "espelhar_validado", False, detalhe=_erros_esp[0])
+                    assistant_reply = (assistant_reply or "") + "\n\n⚠ **Validação bloqueou espelhamento de arquivo(s) com erro sintático:**\n" + "\n".join(_erros_esp[:5])
+                elif _copiados_esp > 0:
+                    _reg_fb("ciclo_codigo", "espelhar_validado", True, detalhe=f"{_copiados_esp} arquivo(s)")
         except Exception:
             pass
 
