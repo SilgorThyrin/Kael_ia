@@ -204,6 +204,10 @@ class KaelAssistActivity : Activity() {
             setOnClickListener { encerrarTudoAoFechar(); finish() }
         }
         btns1.addView(btnFalar)
+        val btnMidia = criarBotaoEstilizado("Mídia", "#1E3A8A", "#EFF6FF", 1f).apply {
+            setOnClickListener { abrirMidiaNoVisualizador("http://127.0.0.1:8000/kael/media/listar") }
+        }
+        btns1.addView(btnMidia)
         btns1.addView(btnChat)
         btns1.addView(btnFechar)
 
@@ -263,6 +267,20 @@ class KaelAssistActivity : Activity() {
             }
         }
         chatContainer?.addView(bolha)
+        if (!ehUsuario) {
+            extrairReferenciasMidia(texto).forEach { ref ->
+                val nome = ref.substringAfterLast("/")
+                val rotulo = if (nome.lowercase(Locale.ROOT).endsWith(".mp4")) "Abrir Vídeo: $nome" else "Abrir Imagem: $nome"
+                val btnAbrir = criarBotaoEstilizado(rotulo, "#0F172A", "#93C5FD").apply {
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { bottomMargin = (8 * d).toInt() }
+                    setOnClickListener { abrirMidiaNoVisualizador(ref) }
+                }
+                chatContainer?.addView(btnAbrir)
+            }
+        }
         chatScrollView?.post { chatScrollView?.fullScroll(ScrollView.FOCUS_DOWN) }
     }
 
@@ -555,4 +573,35 @@ class KaelAssistActivity : Activity() {
         tts?.shutdown()
         super.onDestroy()
     }
+
+    private fun extrairReferenciasMidia(texto: String): List<String> {
+        val regex = Regex("""(/data/data/com\.termux/files/home/Kael_ia/data/media/(?:imagens|videos)/[^\s`'"]+|/sdcard/DCIM/KaelMidia/[^\s`'"]+|/kael/media/[^\s`'"]+)""", RegexOption.IGNORE_CASE)
+        return regex.findAll(texto)
+            .map { it.value.trim().trimEnd('.', ',', ';', ':', ')', ']') }
+            .distinct()
+            .toList()
+    }
+
+    private fun abrirMidiaNoVisualizador(ref: String) {
+        val low = ref.lowercase(Locale.ROOT)
+        val ehVideo = low.endsWith(".mp4") || low.endsWith(".webm") || low.endsWith(".mov")
+        val mime = if (ehVideo) "video/*" else "image/*"
+        try {
+            val uri = when {
+                ref.startsWith("http://") || ref.startsWith("https://") -> Uri.parse(ref)
+                ref.startsWith("/kael/media/") -> Uri.parse("http://127.0.0.1:8000$ref")
+                else -> Uri.fromFile(java.io.File(ref))
+            }
+            val intent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(uri, mime)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(intent)
+        } catch (_: Exception) {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("http://127.0.0.1:8000")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (_: Exception) {}
+        }
+    }
+
 }
