@@ -496,7 +496,7 @@ def executar_intent_android(especificacao: str) -> dict:
             url = f"https://www.youtube.com/results?search_query={q_enc}"
         else:
             url = f"https://www.google.com/search?q={q_enc}"
-        subprocess.run(["am", "start", "--user", "0", "-a", "android.intent.action.VIEW", "-d", url], capture_output=True, text=True)
+        subprocess.run(["am", "start", "--user", "0", "-a", "android.intent.action.VIEW", "-d", url], capture_output=True, text=True, timeout=10)
         return {"ok": True, "modo": "ACTION_VIEW", "url": url}
 
     if tipo == "whatsapp":
@@ -509,7 +509,7 @@ def executar_intent_android(especificacao: str) -> dict:
             url = f"https://wa.me/{num}"
         else:
             url = f"https://api.whatsapp.com/send?text={q_enc}"
-        subprocess.run(["am", "start", "--user", "0", "-a", "android.intent.action.VIEW", "-d", url], capture_output=True, text=True)
+        subprocess.run(["am", "start", "--user", "0", "-a", "android.intent.action.VIEW", "-d", url], capture_output=True, text=True, timeout=10)
         return {"ok": True, "modo": "WHATSAPP_URI", "url": url, "telefone": num}
 
     return {"ok": False, "error": f"Tipo de intent desconhecido: {tipo}"}
