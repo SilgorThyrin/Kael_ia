@@ -160,7 +160,8 @@ def _validar_luau(caminho):
     codigo = re.sub(r'--.*$', '', codigo, flags=re.MULTILINE)
     codigo = re.sub(r'(["\'])(?:\\.|(?!\1).)*\1', '""', codigo)
 
-    aberturas = len(re.findall(r'\b(function|if|for|while)\b', codigo))
+    if_exprs = len(re.findall(r'(?:=|return|\(|,|\{)\s*if\b', codigo))
+    aberturas = max(0, len(re.findall(r'\b(function|if|for|while)\b', codigo)) - if_exprs)
     fechamentos = len(re.findall(r'\bend\b', codigo))
     repeats = len(re.findall(r'\brepeat\b', codigo))
     untils = len(re.findall(r'\buntil\b', codigo))

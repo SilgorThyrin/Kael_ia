@@ -558,11 +558,11 @@ def tentar_executar_confirmacao(texto_usuario: str) -> str:
     ctx = ler_contexto()
     acao = ctx.get("acao_pendente")
     if not isinstance(acao, dict):
-        return ""
+        return "Nenhuma ação pendente no momento. Peça **pulso** ou envie o comando desejado."
 
     if (time.time() - float(acao.get("criada_em", 0))) > 300:
         limpar_acao_pendente()
-        return ""
+        return "A ação anterior expirou. Peça **pulso** para atualizar o próximo passo."
 
     limpar_acao_pendente()
     tipo = acao.get("tipo", "")
