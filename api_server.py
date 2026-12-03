@@ -157,8 +157,8 @@ def _kael_pensar_e_responder_com_ia(msg: str, think: bool = True, web_search: bo
         adicionar_troca("user", msg)
         hist = obter_historico() if perfil["nivel"] != "clarificacao" else []
         if hist:
-            hist_text = "\n".join([f"{h.get('role', 'user')}: {h.get('content', '')}" for h in hist[-8:]])
-            sys_prompt += f"\n\nHISTÓRICO RECENTE DA CONVERSA (lembre-se disto):\n{hist_text}"
+            hist_text = "\n".join([f"{h.get('role', 'user')}: {str(h.get('content', ''))[:220]}" for h in hist[-4:]])
+            sys_prompt += f"\n\nHISTÓRICO RECENTE (últimos turnos):\n{hist_text}"
     except Exception:
         pass
     if voice_mode:
@@ -172,23 +172,46 @@ def _kael_pensar_e_responder_com_ia(msg: str, think: bool = True, web_search: bo
     except Exception:
         pass
 
+    try:
+        from scripts.consciencia_kael import montar_bloco_consciencia_prompt as _kael_consc_prompt
+        sys_prompt += _kael_consc_prompt(msg, max_chars=620)
+    except Exception:
+        pass
+
     if ctx_conv["bloco_foco"]:
         sys_prompt += "\n\n" + ctx_conv["bloco_foco"]
     sys_prompt, etapas_cog = construir_prompt_cognitivo(sys_prompt, msg, perfil["nivel"], think=think)
     etapas.extend(etapas_cog)
 
+    def _extrair_think_r1(texto_bruto: str) -> str:
+        t = (texto_bruto or "").strip()
+        m_fechado = _re.search(r"(?:思考)?<think>(.*?)</think>(?:思考)?", t, _re.DOTALL)
+        if m_fechado:
+            pens = m_fechado.group(1).strip()
+            if pens:
+                etapas.append("🧠 Raciocínio:\n" + pens[:500])
+            return t.replace(m_fechado.group(0), "").strip()
+        if "<think>" in t:
+            antes, _, depois = t.partition("<think>")
+            if depois.strip():
+                etapas.append("🧠 Raciocínio (parcial):\n" + depois.strip()[:400])
+            return (antes.strip() or "Raciocínio atingiu o limite local de tokens. Peça para eu detalhar em passos menores.")
+        return t
+
     def _chamar_llm_local(prompt_user: str, prompt_sys: str, max_tok: int) -> str:
         _kael_acordar_llama_8080(30.0)
+        sys_r1 = prompt_sys + "\nSeja direto: mantenha o bloco <think> curto (máx. 4 linhas) e responda em português."
+        tok_seguro = min(int(max_tok or 512), 768)
         r = requests.post(
             "http://127.0.0.1:8080/v1/chat/completions",
             json={
                 "model": "modelo_local.gguf",
                 "messages": [
-                    {"role": "system", "content": prompt_sys},
+                    {"role": "system", "content": sys_r1},
                     {"role": "user", "content": prompt_user},
                 ],
                 "temperature": temp_adaptativa,
-                "max_tokens": max_tok,
+                "max_tokens": tok_seguro,
             },
             timeout=(10, 240),
         )
@@ -215,10 +238,7 @@ def _kael_pensar_e_responder_com_ia(msg: str, think: bool = True, web_search: bo
         try:
             resp = _chamar_llm_local(msg, sys_prompt, orcamento_tokens)
             resp = _kael_filtrar_eco_sensivel(msg, resp)
-            m_think = _re.search(r"(?:思考)?<think>(.*?)</think>(?:思考)?", resp, _re.DOTALL)
-            if m_think:
-                etapas.append("🧠 Raciocínio:\n" + m_think.group(1).strip())
-                resp = resp.replace(m_think.group(0), "").strip()
+            resp = _extrair_think_r1(resp)
             resp, etapas_ref = verificar_e_refinar(msg, resp, sys_prompt, _chamar_llm_local, orcamento_tokens)
             etapas.extend(etapas_ref)
         except Exception as exc:
@@ -250,6 +270,11 @@ def _kael_pensar_e_responder_com_ia(msg: str, think: bool = True, web_search: bo
     resp = ajustar_resposta_por_modo(resp, perfil['nivel'], msg)
     resp = sanitizar_teatro_execucao(resp, executou_ferramenta=False)
     registrar_turno_completo(msg, resp, projeto_efetivo=str(alvo) if alvo else "", eh_codigo=eh_codigo, nivel=perfil["nivel"])
+    try:
+        from scripts.consciencia_kael import registrar_evento_consciencia as _reg_ev_c
+        _reg_ev_c("turno_ia", f"{msg[:90]} -> {resp[:110]}", {"motor": motor, "nivel": perfil["nivel"]})
+    except Exception:
+        pass
     try:
         _kael_agendar_dormir_llama()
     except Exception:

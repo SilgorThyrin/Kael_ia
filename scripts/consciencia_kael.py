@@ -175,7 +175,7 @@ def formatar_estado_consciencia() -> str:
         for r in regras:
             linhas.append(f"  * [{r['categoria']}] {r['valor']} ({r['usos']}x)")
     else:
-        linhas.append("- **Regras aprendidas:** nenhuma regra explícita salva ainda (use *"aprenda que ..."*).")
+        linhas.append('- **Regras aprendidas:** nenhuma regra explícita salva ainda (use *"aprenda que ..."*).')
 
     if eventos:
         linhas.append("- **Diário recente:**")

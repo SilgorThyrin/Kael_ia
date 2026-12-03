@@ -363,6 +363,25 @@ def _processar_unico_comando(raw: str, permitir_estado: bool = True) -> str:
         from scripts.otimizador_hardware import otimizar_e_adaptar_aparelho
         return otimizar_e_adaptar_aparelho(aplicar=True).get("relatorio", "")
 
+    for prefixo in ("aprenda que ", "lembre que ", "memoriza que ", "memorize que ", "guarda na memoria que ", "guarde na memória que "):
+        if low.startswith(prefixo):
+            regra = raw.strip()[len(prefixo):].strip().rstrip(".")
+            if len(regra) >= 5:
+                from scripts.aprendizado_kael import salvar_aprendizado
+                from scripts.consciencia_kael import registrar_evento_consciencia
+                chave_slug = "_".join(regra.lower().split()[:5])[:48]
+                salvar_aprendizado("regra_usuario", chave_slug, regra)
+                registrar_evento_consciencia("aprendizado", regra)
+                return f"Aprendido e salvo na memória permanente: **{regra}**."
+
+    if any(k in low for k in (
+        "o que voce aprendeu", "o que você aprendeu", "regras aprendidas",
+        "memoria do kael", "memória do kael", "diario do kael", "diário do kael",
+        "o que fizemos hoje", "consciencia do kael", "consciência do kael"
+    )):
+        from scripts.consciencia_kael import formatar_estado_consciencia
+        return formatar_estado_consciencia()
+
     if any(k in low for k in ("preparar projeto", "prepara o projeto", "rotina completa", "checkup completo", "sincronizar e validar")):
         from scripts.planejador_autonomo import executar_pipeline_preparo
         return executar_pipeline_preparo()
