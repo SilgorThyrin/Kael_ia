@@ -486,7 +486,7 @@ def executar_intent_android(especificacao: str) -> dict:
                     "error": "" if ok_abriu else (abriu.get("erro") or f"Não foi possível iniciar {pacote} automaticamente."),
                 }
             url_ytm = f"https://music.youtube.com/search?q={q_enc}"
-            subprocess.run(["am", "start", "--user", "0", "-a", "android.intent.action.VIEW", "-d", url_ytm], capture_output=True, text=True)
+            subprocess.run(["am", "start", "--user", "0", "-a", "android.intent.action.VIEW", "-d", url_ytm], capture_output=True, text=True, timeout=10)
             return {"ok": True, "modo": "VIEW_MUSIC_URL", "url": url_ytm, "pacote": ""}
         except Exception as exc:
             return {"ok": False, "error": str(exc)}

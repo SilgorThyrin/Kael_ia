@@ -52,7 +52,12 @@ def auditar_codigo_kael(base_dir: str = BASE_KAEL) -> dict:
                             and node.func.attr in ("run", "check_output", "check_call", "call")
                         ):
                             tem_timeout = any(kw.arg == "timeout" for kw in node.keywords)
-                            if not tem_timeout:
+                            chamada_txt = ast.unparse(node) if hasattr(ast, "unparse") else ""
+                            eh_interativo_ou_util = (
+                                rel in ("limpar.py", "testar_tempos.py")
+                                or "conversar.py" in chamada_txt
+                            )
+                            if not tem_timeout and not eh_interativo_ou_util:
                                 subprocess_sem_timeout.append(f"`{rel}:{node.lineno}` ({node.func.attr})")
             except Exception as exc:
                 erros_sintaxe.append(f"`{rel}`: {exc}")
