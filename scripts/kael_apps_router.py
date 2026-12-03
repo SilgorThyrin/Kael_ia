@@ -334,6 +334,14 @@ def _processar_unico_comando(raw: str, permitir_estado: bool = True) -> str:
         from scripts.memoria_feedback import resumo_feedback
         return "**Memória de feedback real (Android/Termux):**\n" + resumo_feedback()
 
+    if any(k in low for k in (
+        "varredura", "auditar kael", "auditoria kael", "buscar bugs",
+        "melhorar os codigos do kael", "melhorar os códigos do kael",
+        "melhorar o kael", "faxina e melhoria"
+    )):
+        from scripts.auditor_kael import formatar_relatorio_auditoria
+        return formatar_relatorio_auditoria()
+
     # Consultas de identidade e apps
     if any(k in low for k in ("suas funções", "suas funcoes", "o que você faz", "o que voce faz", "suas capacidades", "quem é você", "quem e voce")):
         return RESUMO_FUNCOES_KAEL

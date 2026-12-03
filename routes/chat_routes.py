@@ -500,8 +500,42 @@ def register_chat_routes(app, ns: dict):
                     tool_results = _tr
             except Exception:
                 tool_results = []
+
+        if "<tool_call>" in (assistant_reply or ""):
+            import os as _os_tc
+            _xml_calls = re.findall(r"<tool_call>(.*?)</tool_call>", assistant_reply, flags=re.S | re.I)
+            _bases_ok = (
+                _os_tc.path.realpath(_os_tc.path.expanduser("~/Kael_ia")),
+                _os_tc.path.realpath(_os_tc.path.expanduser("~/Projetos")),
+            )
+            for _xc in _xml_calls:
+                _fn_m = re.search(r"<function=([a-zA-Z0-9_]+)>", _xc)
+                _fn = _fn_m.group(1) if _fn_m else ""
+                _params = dict(re.findall(r"<parameter=([a-zA-Z0-9_]+)>\s*(.*?)\s*</parameter>", _xc, flags=re.S))
+                _raw_p = _os_tc.path.realpath(_os_tc.path.expanduser(_params.get("path") or "~/Kael_ia"))
+                if not any(_raw_p == b or _raw_p.startswith(b + _os_tc.sep) for b in _bases_ok):
+                    continue
+                if _fn == "list_files" and _os_tc.path.isdir(_raw_p):
+                    _glob_ext = (_params.get("file_glob") or "").strip().lstrip("*")
+                    _rec = (_params.get("recursive") or "false").strip().lower() == "true"
+                    _achados = []
+                    for _r, _ds, _fs in _os_tc.walk(_raw_p):
+                        _ds[:] = [d for d in _ds if not d.startswith(".") and d != "__pycache__"]
+                        for _f in sorted(_fs):
+                            if _glob_ext and not _f.endswith(_glob_ext):
+                                continue
+                            _achados.append(_os_tc.path.relpath(_os_tc.path.join(_r, _f), _raw_p))
+                        if not _rec:
+                            break
+                    tool_results.append(f"**Arquivos em `{_params.get('path', '~/Kael_ia')}` ({len(_achados)}):**\n" + "\n".join(f"- `{a}`" for a in _achados[:30]))
+                elif _fn == "read_file" and _os_tc.path.isfile(_raw_p):
+                    with open(_raw_p, "r", encoding="utf-8", errors="ignore") as _fp_tc:
+                        _trecho = _fp_tc.read(2500)
+                    tool_results.append(f"**Conteúdo de `{_params.get('path')}`:**\n```python\n{_trecho}\n```")
+            assistant_reply = re.sub(r"\s*<tool_call>.*?</tool_call>\s*", "\n", assistant_reply, flags=re.S | re.I).strip()
+
         if tool_results:
-            assistant_reply += "\n\n" + "\n".join(tool_results)
+            assistant_reply = (assistant_reply + "\n\n" + "\n".join(tool_results)).strip()
 
         _exec_android_matches = re.findall(r"\[\[EXEC_ANDROID:\s*(.+?)\s*\]\]", assistant_reply or "", flags=re.S)
         if _exec_android_matches:
