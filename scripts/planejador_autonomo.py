@@ -154,6 +154,12 @@ def gerar_pulso_proativo() -> dict:
             f"{hw['mem_disponivel_mb']} MB de RAM livre. Quer que eu coloque o motor 8080 para dormir agora?"
         )
         acao_auto = definir_acao_pendente("dormir_motor", "8080", "Colocar motor 8080 em repouso")
+    elif rotas_instaveis:
+        recomendacao = (
+            f"Detectei instabilidade em {len(rotas_instaveis)} rota(s) ({rotas_instaveis[0]}). "
+            "Quer que eu rode o diagnóstico completo de logs e auditoria?"
+        )
+        acao_auto = definir_acao_pendente("diagnosticar_log", "kael_server.log", "Diagnosticar logs e rotas")
     elif proj_info.get("total_arquivos", 0) > 0:
         ativo = ctx.get("ultimo_projeto") or "Ecos_de_Aethelgard"
         recomendacao = (
@@ -249,6 +255,295 @@ def resumo_situacional_compacto(max_chars: int = 340) -> str:
         return ""
 
 
+def gerar_servico_luau_knit(nome_servico: str = "MountService") -> str:
+    import re as _re
+    from scripts.inspecao_validador import validar_projeto
+    from scripts.consciencia_kael import atualizar_mapa_semantico, registrar_evento_consciencia
+
+    limpo = _re.sub(r"[^a-zA-Z0-9_]", "", (nome_servico or "MountService").strip()) or "MountService"
+    if not limpo.endswith("Service"):
+        limpo += "Service"
+
+    base_dir = os.path.expanduser("~/Projetos/Ecos_de_Aethelgard/src/ServerScriptService/Services")
+    os.makedirs(base_dir, exist_ok=True)
+    destino = os.path.join(base_dir, f"{limpo}.lua")
+
+    if limpo == "MountService":
+        codigo = """--!strict
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Knit = require(ReplicatedStorage.Packages.Knit)
+
+export type MountConfig = {
+	Id: string,
+	Nome: string,
+	VelocidadeBase: number,
+	MultiplicadorSprint: number,
+	DesbloqueadoPadrao: boolean,
+}
+
+export type PlayerMountState = {
+	Ativa: boolean,
+	MontariaAtual: string?,
+	SprintAtivo: boolean,
+	Desbloqueadas: { [string]: boolean },
+}
+
+local CATALOGO_MONTARIAS: { [string]: MountConfig } = {
+	CAVALO_CAMPONES = {
+		Id = "CAVALO_CAMPONES",
+		Nome = "Cavalo Campones",
+		VelocidadeBase = 28,
+		MultiplicadorSprint = 1.35,
+		DesbloqueadoPadrao = true,
+	},
+	LOBO_SOMBRIO = {
+		Id = "LOBO_SOMBRIO",
+		Nome = "Lobo Sombrio",
+		VelocidadeBase = 34,
+		MultiplicadorSprint = 1.45,
+		DesbloqueadoPadrao = false,
+	},
+	GRIFO_REAL = {
+		Id = "GRIFO_REAL",
+		Nome = "Grifo Real",
+		VelocidadeBase = 42,
+		MultiplicadorSprint = 1.55,
+		DesbloqueadoPadrao = false,
+	},
+}
+
+local VELOCIDADE_PADRAO_HUMANOID = 16
+
+local MountService = Knit.CreateService({
+	Name = "MountService",
+	Client = {
+		MountStateChanged = Knit.CreateSignal(),
+	},
+})
+
+local _playerStates: { [Player]: PlayerMountState } = {}
+
+local function getDefaultState(): PlayerMountState
+	local desbloqueadas: { [string]: boolean } = {}
+	for id, cfg in pairs(CATALOGO_MONTARIAS) do
+		if cfg.DesbloqueadoPadrao then
+			desbloqueadas[id] = true
+		end
+	end
+	return {
+		Ativa = false,
+		MontariaAtual = nil,
+		SprintAtivo = false,
+		Desbloqueadas = desbloqueadas,
+	}
+end
+
+function MountService.Client:Montar(player: Player, mountId: string?): (boolean, string)
+	return self.Server:Montar(player, mountId)
+end
+
+function MountService.Client:Desmontar(player: Player): boolean
+	return self.Server:Desmontar(player)
+end
+
+function MountService.Client:AlternarSprint(player: Player, ativo: boolean): boolean
+	return self.Server:AlternarSprint(player, ativo)
+end
+
+function MountService.Client:ObterEstado(player: Player): PlayerMountState?
+	return self.Server:ObterEstado(player)
+end
+
+function MountService:ObterEstado(player: Player): PlayerMountState?
+	return _playerStates[player]
+end
+
+function MountService:RegistrarMontaria(player: Player, mountId: string): boolean
+	local config = CATALOGO_MONTARIAS[mountId]
+	if not config then
+		return false
+	end
+	local state = _playerStates[player]
+	if not state then
+		return false
+	end
+	state.Desbloqueadas[mountId] = true
+	self.Client.MountStateChanged:Fire(player, state)
+	return true
+end
+
+function MountService:Montar(player: Player, mountId: string?): (boolean, string)
+	local state = _playerStates[player]
+	if not state then
+		return false, "Estado do jogador indisponivel"
+	end
+
+	local alvoId = mountId or "CAVALO_CAMPONES"
+	local config = CATALOGO_MONTARIAS[alvoId]
+	if not config then
+		return false, "Montaria inexistente"
+	end
+
+	if not state.Desbloqueadas[alvoId] then
+		return false, "Montaria bloqueada"
+	end
+
+	local character = player.Character
+	if not character then
+		return false, "Personagem nao encontrado"
+	end
+
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if not humanoid or humanoid.Health <= 0 then
+		return false, "Humanoid invalido"
+	end
+
+	state.Ativa = true
+	state.MontariaAtual = alvoId
+	state.SprintAtivo = false
+	humanoid.WalkSpeed = config.VelocidadeBase
+	self.Client.MountStateChanged:Fire(player, state)
+	return true, config.Nome
+end
+
+function MountService:Desmontar(player: Player): boolean
+	local state = _playerStates[player]
+	if not state or not state.Ativa then
+		return false
+	end
+
+	state.Ativa = false
+	state.MontariaAtual = nil
+	state.SprintAtivo = false
+
+	local character = player.Character
+	if character then
+		local humanoid = character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			humanoid.WalkSpeed = VELOCIDADE_PADRAO_HUMANOID
+		end
+	end
+
+	self.Client.MountStateChanged:Fire(player, state)
+	return true
+end
+
+function MountService:AlternarSprint(player: Player, ativo: boolean): boolean
+	local state = _playerStates[player]
+	if not state or not state.Ativa or not state.MontariaAtual then
+		return false
+	end
+
+	local config = CATALOGO_MONTARIAS[state.MontariaAtual]
+	if not config then
+		return false
+	end
+
+	state.SprintAtivo = ativo
+	local character = player.Character
+	if character then
+		local humanoid = character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			local mult = if ativo then config.MultiplicadorSprint else 1
+			humanoid.WalkSpeed = config.VelocidadeBase * mult
+		end
+	end
+
+	self.Client.MountStateChanged:Fire(player, state)
+	return true
+end
+
+function MountService:KnitInit()
+	Players.PlayerAdded:Connect(function(player: Player)
+		_playerStates[player] = getDefaultState()
+	end)
+
+	Players.PlayerRemoving:Connect(function(player: Player)
+		_playerStates[player] = nil
+	end)
+
+	for _, player in ipairs(Players:GetPlayers()) do
+		if not _playerStates[player] then
+			_playerStates[player] = getDefaultState()
+		end
+	end
+end
+
+function MountService:KnitStart()
+end
+
+return MountService
+"""
+    else:
+        codigo = f"""--!strict
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Knit = require(ReplicatedStorage.Packages.Knit)
+
+export type ServiceState = {{
+	Ativo: boolean,
+}}
+
+local {limpo} = Knit.CreateService({{
+	Name = "{limpo}",
+	Client = {{
+		StateUpdated = Knit.CreateSignal(),
+	}},
+}})
+
+local _states: {{ [Player]: ServiceState }} = {{}}
+
+function {limpo}.Client:ObterEstado(player: Player): ServiceState?
+	return self.Server:ObterEstado(player)
+end
+
+function {limpo}:ObterEstado(player: Player): ServiceState?
+	return _states[player]
+end
+
+function {limpo}:KnitInit()
+	Players.PlayerAdded:Connect(function(player: Player)
+		_states[player] = {{ Ativo = true }}
+	end)
+	Players.PlayerRemoving:Connect(function(player: Player)
+		_states[player] = nil
+	end)
+end
+
+function {limpo}:KnitStart()
+end
+
+return {limpo}
+"""
+
+    with open(destino, "w", encoding="utf-8") as fp:
+        fp.write(codigo)
+
+    atualizar_mapa_semantico()
+    val = validar_projeto("Ecos_de_Aethelgard")
+    registrar_evento_consciencia("codigo_luau", f"{limpo}.lua gerado e validado (ok={val.get('ok')})")
+
+    if not val.get("ok"):
+        erros = [f"- `{e['arquivo']}`: {'; '.join(e['erros'])}" for e in val.get("com_erro", [])[:4]]
+        return f"**`{limpo}.lua` criado, mas falhou na validação:**\n" + "\n".join(erros)
+
+    definir_acao_pendente(
+        "enfileirar_pc",
+        "sincronizar_aethelgard",
+        f"Enfileirar sincronização de {limpo}.lua para o PC Windows",
+        projeto="Ecos_de_Aethelgard",
+    )
+    return (
+        f"**`{limpo}.lua` criado e validado com sucesso (`--!strict` + Knit):**\n"
+        f"- **Caminho:** `~/Projetos/Ecos_de_Aethelgard/src/ServerScriptService/Services/{limpo}.lua`\n"
+        f"- **Validação sintática:** APROVADA ({val.get('scripts_verificados', 0)} script(s) verificados).\n\n"
+        f"Quer que eu já deixe **sincronizar_aethelgard** enfileirado para o PC Windows? *(responda **sim** para confirmar)*"
+    )
+
+
 def tentar_executar_confirmacao(texto_usuario: str) -> str:
     norm = (texto_usuario or "").strip().lower().rstrip(".!?")
     if norm in CANCELAMENTOS:
@@ -286,6 +581,16 @@ def tentar_executar_confirmacao(texto_usuario: str) -> str:
 
     if tipo == "pipeline_preparo":
         return executar_pipeline_preparo(nome_projeto=alvo if alvo != "Ecos_de_Aethelgard" else None)
+
+    if tipo == "gerar_servico_luau":
+        return gerar_servico_luau_knit(alvo or "MountService")
+
+    if tipo == "diagnosticar_log":
+        from scripts.consciencia_kael import verificar_ultimos_erros_log
+        from scripts.auditor_kael import formatar_relatorio_auditoria
+        erros = verificar_ultimos_erros_log()
+        cab = "**Alertas nos logs:**\n" + "\n".join(f"- {e}" for e in erros) if erros else "**Logs:** nenhum traceback recente encontrado."
+        return cab + "\n\n" + formatar_relatorio_auditoria()
 
     if tipo == "enfileirar_pc":
         from scripts import controle_apps as ca

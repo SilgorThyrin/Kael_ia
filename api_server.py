@@ -273,6 +273,8 @@ def _kael_pensar_e_responder_com_ia(msg: str, think: bool = True, web_search: bo
     try:
         from scripts.consciencia_kael import registrar_evento_consciencia as _reg_ev_c
         _reg_ev_c("turno_ia", f"{msg[:90]} -> {resp[:110]}", {"motor": motor, "nivel": perfil["nivel"]})
+        from scripts.consciencia_kael import extrair_e_agendar_sugestao_ia as _agendar_sug_ia
+        _agendar_sug_ia(msg, resp)
     except Exception:
         pass
     try:

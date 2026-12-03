@@ -226,3 +226,34 @@ def montar_bloco_consciencia_prompt(pergunta: str, max_chars: int = 620) -> str:
     if not partes:
         return ""
     return "\n\nCONSCIÊNCIA OPERACIONAL ATUAL:\n" + "\n".join(partes)[:max_chars]
+
+
+def extrair_e_agendar_sugestao_ia(msg_usuario: str, resp_ia: str) -> dict | None:
+    from scripts.planejador_autonomo import definir_acao_pendente
+    texto = (resp_ia or "").strip()
+    if not texto:
+        return None
+    low = texto.lower()
+    cauda = low[-420:]
+
+    # 1. Sugestão de gerar/criar serviço Luau (ex.: MountService, FastTravelService)
+    m_srv = re.search(r"\b([A-Z][a-zA-Z0-9_]*Service)\b", texto)
+    if m_srv and any(v in cauda for v in ("boilerplate", "modelo", "esqueleto", "gerar", "criar", "implementar", "luau")):
+        srv = m_srv.group(1)
+        acao = definir_acao_pendente("gerar_servico_luau", srv, f"Gerar {srv}.lua em Luau estrito + Knit", projeto="Ecos_de_Aethelgard")
+        registrar_evento_consciencia("sugestao_armada", f"Ação pendente: gerar {srv}.lua")
+        return acao
+
+    # 2. Sugestão de preparar/validar/sincronizar projeto
+    if any(k in cauda for k in ("preparar projeto", "validar projeto", "sincronizar", "enfileirar")):
+        acao = definir_acao_pendente("pipeline_preparo", "Ecos_de_Aethelgard", "Validar e preparar Ecos_de_Aethelgard", projeto="Ecos_de_Aethelgard")
+        registrar_evento_consciencia("sugestao_armada", "Ação pendente: pipeline_preparo")
+        return acao
+
+    # 3. Sugestão de auditoria ou diagnóstico de logs
+    if any(k in cauda for k in ("auditar", "varredura", "verificar logs", "traceback")):
+        acao = definir_acao_pendente("diagnosticar_log", "kael_server.log", "Diagnosticar logs e auditoria")
+        registrar_evento_consciencia("sugestao_armada", "Ação pendente: diagnosticar_log")
+        return acao
+
+    return None
