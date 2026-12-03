@@ -84,12 +84,21 @@ def buscar_contexto_codigo_relevante(pergunta: str, limite: int = 4) -> str:
     if not tokens:
         return ""
 
+    try:
+        from scripts.planejador_autonomo import ler_contexto
+        proj_ativo = (ler_contexto().get("ultimo_projeto") or "Ecos_de_Aethelgard").lower()
+    except Exception:
+        proj_ativo = "ecos_de_aethelgard"
+
     mapa = atualizar_mapa_semantico()
     pontuados = []
     for chave, info in mapa.items():
-        haystack = (chave + " " + " ".join(info.get("simbolos", []))).lower()
-        score = sum(2 if t in chave.lower() else 1 for t in tokens if t in haystack)
+        low_c = chave.lower()
+        haystack = (low_c + " " + " ".join(info.get("simbolos", []))).lower()
+        score = sum(2 if t in low_c else 1 for t in tokens if t in haystack)
         if score > 0:
+            if proj_ativo and proj_ativo in low_c:
+                score += 3
             pontuados.append((score, chave, info.get("simbolos", [])[:6]))
 
     pontuados.sort(key=lambda x: x[0], reverse=True)
@@ -137,7 +146,7 @@ def registrar_evento_consciencia(tipo: str, resumo: str, meta: dict = None) -> N
 
 def sintetizar_consciencia_turno(pergunta: str, max_chars: int = 420) -> str:
     blocos = []
-    cod = buscar_contexto_codigo_relevante(pergunta, limite=3)
+    cod = buscar_contexto_codigo_relevante(pergunta, limite=4)
     if cod:
         blocos.append(cod)
     erros = verificar_ultimos_erros_log()
