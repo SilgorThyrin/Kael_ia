@@ -3,7 +3,7 @@ import os
 import py_compile
 
 BASE_KAEL = os.path.expanduser("~/Kael_ia")
-IGNORAR_DIRS = {".git", "__pycache__", "venv", ".venv", "node_modules"}
+IGNORAR_DIRS = {".git", "__pycache__", "venv", ".venv", "node_modules", "sandbox_testes"}
 
 
 def auditar_codigo_kael(base_dir: str = BASE_KAEL) -> dict:

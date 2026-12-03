@@ -68,6 +68,16 @@ def register_chat_routes(app, ns: dict):
         if _salvou_pre is not None:
             return jsonify({"reply": _salvou_pre, "response": _salvou_pre, "pending_approvals": 0})
 
+        # --- FAST-PATH DETERMINÍSTICO (auditoria, projetos, PC, mídia, alarmes sem acordar 8080) ---
+        try:
+            _ra_fast = _int_apps(user_message)
+            if _ra_fast:
+                _append_chat_historico_json("assistant", _ra_fast)
+                _kael_finalizar_turno()
+                return jsonify({"reply": _ra_fast, "response": _ra_fast, "pending_approvals": len(listar_pendentes()) if callable(listar_pendentes) else 0})
+        except Exception:
+            pass
+
         _res_natural = _kael_roteador_natural(user_message)
         if _res_natural is not None:
             return jsonify({"reply": _res_natural, "response": _res_natural, "pending_approvals": 0})
@@ -858,6 +868,17 @@ def register_chat_routes(app, ns: dict):
                     yield _kael_sse({"type": "done", "text": "erro"})
                     _kael_finalizar_turno()
                     return
+
+                try:
+                    _ra_stream = _int_apps(msg)
+                    if _ra_stream:
+                        _append_chat_historico_json("assistant", _ra_stream)
+                        yield _kael_sse({"type": "content", "text": _ra_stream})
+                        yield _kael_sse({"type": "done", "text": _ra_stream})
+                        _kael_finalizar_turno()
+                        return
+                except Exception:
+                    pass
 
                 try:
                     _res_natural = _kael_roteador_natural(msg)
