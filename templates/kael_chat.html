@@ -291,6 +291,56 @@
       border-color: #ea4335;
     }
   </style>
+
+<style id="kael-media-clean-ui">
+  .kael-media-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .kael-media-card {
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 12px;
+    padding: 8px;
+    overflow: hidden;
+  }
+  .kael-media-card img {
+    display: block;
+    max-width: 100%;
+    width: 100%;
+    max-height: 360px;
+    object-fit: contain;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #090d16;
+  }
+  .kael-media-card video {
+    display: block;
+    width: 100%;
+    max-height: 360px;
+    border-radius: 8px;
+    background: #090d16;
+  }
+  .kael-media-legenda {
+    margin-top: 6px;
+    font-size: 12px;
+    color: #94a3b8;
+    word-break: break-all;
+  }
+  .kael-midia-btn {
+    margin-left: 8px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    background: rgba(37, 99, 235, 0.18);
+    color: #dbeafe;
+    font-size: 12px;
+    cursor: pointer;
+  }
+</style>
+
 </head>
 <body>
   <header class="topbar">
@@ -652,5 +702,89 @@
     });
     _obsPerm.observe(document.getElementById("messages"), { childList: true, subtree: true });
   </script>
+
+<script id="kael-media-renderer">
+(function() {
+  function converterCaminhoParaUrl(caminho) {
+    var limpo = (caminho || "").trim().replace(/^[`'"]+|[`'"]+$/g, "");
+    var mImg = limpo.match(/data\/media\/imagens\/([^\s"'`)]+\.(?:png|jpg|jpeg|webp))/i);
+    if (mImg) return { tipo: "image", url: "/kael/media/imagens/" + mImg[1], nome: mImg[1] };
+    var mVid = limpo.match(/data\/media\/videos\/([^\s"'`)]+\.(?:mp4|webm|mov))/i);
+    if (mVid) return { tipo: "video", url: "/kael/media/videos/" + mVid[1], nome: mVid[1] };
+    var mSd = limpo.match(/\/sdcard\/DCIM\/KaelMidia\/([^\s"'`)]+\.(?:png|jpg|jpeg|webp|mp4|webm|mov))/i);
+    if (mSd) {
+      var ext = mSd[1].split(".").pop().toLowerCase();
+      var kind = (ext === "mp4" || ext === "webm" || ext === "mov") ? "video" : "image";
+      return { tipo: kind, url: "/kael/media/sdcard_midia/" + mSd[1], nome: mSd[1] };
+    }
+    return null;
+  }
+
+  function anexarMidiasEmContainer(container) {
+    if (!container || container.dataset.kaelMediaApplied === "1") return;
+    var texto = container.innerText || container.textContent || "";
+    var matches = texto.match(/(?:\/data\/data\/com\.termux\/files\/home\/Kael_ia\/data\/media\/(?:imagens|videos)\/[^\s`'"]+|\/sdcard\/DCIM\/KaelMidia\/[^\s`'"]+)/gi) || [];
+    var unicos = [];
+    var vistas = {};
+    matches.forEach(function(raw) {
+      var info = converterCaminhoParaUrl(raw);
+      if (info && !vistas[info.url]) {
+        vistas[info.url] = true;
+        unicos.push(info);
+      }
+    });
+    if (!unicos.length) return;
+    container.dataset.kaelMediaApplied = "1";
+
+    var grid = document.createElement("div");
+    grid.className = "kael-media-grid";
+    unicos.forEach(function(item) {
+      var card = document.createElement("div");
+      card.className = "kael-media-card";
+      if (item.tipo === "image") {
+        var img = document.createElement("img");
+        img.src = item.url;
+        img.alt = item.nome;
+        img.loading = "lazy";
+        img.onclick = function() { window.open(item.url, "_blank"); };
+        card.appendChild(img);
+      } else {
+        var vid = document.createElement("video");
+        vid.src = item.url;
+        vid.controls = true;
+        vid.playsInline = true;
+        vid.preload = "metadata";
+        card.appendChild(vid);
+      }
+      var leg = document.createElement("div");
+      leg.className = "kael-media-legenda";
+      leg.textContent = item.nome;
+      card.appendChild(leg);
+      grid.appendChild(card);
+    });
+    container.appendChild(grid);
+  }
+
+  function varrerMensagens() {
+    var seletores = [".mensagem", ".msg", ".bubble", ".message", ".resposta-kael", "#mensagens > div", "#chat > div"];
+    seletores.forEach(function(sel) {
+      document.querySelectorAll(sel).forEach(function(el) {
+        anexarMidiasEmContainer(el);
+      });
+    });
+  }
+
+  var obs = new MutationObserver(function() {
+    clearTimeout(window.__kaelMidiaTimer);
+    window.__kaelMidiaTimer = setTimeout(varrerMensagens, 120);
+  });
+
+  document.addEventListener("DOMContentLoaded", function() {
+    varrerMensagens();
+    obs.observe(document.body, { childList: true, subtree: true });
+  });
+})();
+</script>
+
 </body>
 </html>

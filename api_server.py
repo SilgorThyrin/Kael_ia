@@ -957,3 +957,63 @@ if __name__ == '__main__':
     app.run(host='0.0.0.0', port=api_port, debug=False, threaded=True)
 
 
+
+
+@app.route("/kael/media/listar", methods=["GET"])
+def kael_media_listar():
+    import mimetypes
+    base_kael = os.path.expanduser("~/Kael_ia")
+    pastas = [
+        ("imagens", os.path.join(base_kael, "data", "media", "imagens"), "image"),
+        ("videos", os.path.join(base_kael, "data", "media", "videos"), "video"),
+        ("sdcard_midia", "/sdcard/DCIM/KaelMidia", "auto"),
+    ]
+    itens = []
+    vistos = set()
+    for tag, pasta, tipo_padrao in pastas:
+        if not os.path.isdir(pasta):
+            continue
+        for nome in sorted(os.listdir(pasta), reverse=True):
+            full = os.path.join(pasta, nome)
+            if not os.path.isfile(full):
+                continue
+            ext = os.path.splitext(nome)[1].lower()
+            if ext in (".png", ".jpg", ".jpeg", ".webp"):
+                kind = "image"
+            elif ext in (".mp4", ".webm", ".mov"):
+                kind = "video"
+            else:
+                continue
+            real_p = os.path.realpath(full)
+            if real_p in vistos:
+                continue
+            vistos.add(real_p)
+            rel = f"{tag}/{nome}"
+            itens.append({
+                "nome": nome,
+                "tipo": kind,
+                "url": f"/kael/media/{rel}",
+                "tamanho_kb": round(os.path.getsize(full) / 1024),
+            })
+            if len(itens) >= 24:
+                break
+    return jsonify({"ok": True, "itens": itens})
+
+
+@app.route("/kael/media/<path:subpath>", methods=["GET"])
+def kael_media_arquivo(subpath):
+    from flask import send_file, abort
+    base_kael = os.path.expanduser("~/Kael_ia")
+    mapa_raizes = {
+        "imagens": os.path.join(base_kael, "data", "media", "imagens"),
+        "videos": os.path.join(base_kael, "data", "media", "videos"),
+        "sdcard_midia": "/sdcard/DCIM/KaelMidia",
+    }
+    partes = subpath.replace("\\", "/").split("/", 1)
+    if len(partes) != 2 or partes[0] not in mapa_raizes:
+        abort(404)
+    raiz = os.path.realpath(mapa_raizes[partes[0]])
+    alvo = os.path.realpath(os.path.join(raiz, partes[1]))
+    if not alvo.startswith(raiz + os.sep) or not os.path.isfile(alvo):
+        abort(404)
+    return send_file(alvo)
