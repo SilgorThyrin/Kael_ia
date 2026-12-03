@@ -872,6 +872,7 @@ def register_chat_routes(app, ns: dict):
                 try:
                     _ra_stream = _int_apps(msg)
                     if _ra_stream:
+                        _append_chat_historico_json("user", msg)
                         _append_chat_historico_json("assistant", _ra_stream)
                         yield _kael_sse({"type": "content", "text": _ra_stream})
                         yield _kael_sse({"type": "done", "text": _ra_stream})
