@@ -147,6 +147,30 @@ def agendar_dormir_llama(atraso_minimo_s: int | None = None) -> None:
     threading.Thread(target=_vigia, daemon=True).start()
 
 
+def _perfil_hardware_ativo() -> tuple[int, int, str]:
+    import json as _json
+    perfil_p = Path.home() / "Kael_ia" / "data" / "perfil_hardware.json"
+    if not perfil_p.exists():
+        try:
+            from scripts.otimizador_hardware import otimizar_e_adaptar_aparelho
+            otimizar_e_adaptar_aparelho(aplicar=True)
+        except Exception:
+            pass
+    ctx = int(os.environ.get("KAEL_LLAMA_CTX") or "2048")
+    threads = 4
+    modelo_nome = "modelo_local.gguf"
+    try:
+        if perfil_p.exists():
+            dados = _json.loads(perfil_p.read_text(encoding="utf-8"))
+            if not os.environ.get("KAEL_LLAMA_CTX"):
+                ctx = int(dados.get("ctx_size") or ctx)
+            threads = int(dados.get("threads") or threads)
+            modelo_nome = str(dados.get("modelo_escolhido") or modelo_nome)
+    except Exception:
+        pass
+    return ctx, threads, modelo_nome
+
+
 def acordar_llama(espera_max_s: float = 30.0) -> bool:
     """Acorda o llama-server sob demanda com lock único e agenda o sleep após o uso."""
     global _LLAMA_PROC
@@ -191,6 +215,7 @@ def acordar_llama(espera_max_s: float = 30.0) -> bool:
         except Exception:
             log_fp = subprocess.DEVNULL
 
+        _ctx_hw, _th_hw, _ = _perfil_hardware_ativo()
         try:
             _LLAMA_PROC = subprocess.Popen(
                 [
@@ -198,9 +223,9 @@ def acordar_llama(espera_max_s: float = 30.0) -> bool:
                     "-m", str(modelo),
                     "--host", "127.0.0.1",
                     "--port", "8080",
-                    "-c", str(_LLAMA_CTX),
+                    "-c", str(_ctx_hw),
                     "-np", "1",
-                    "-t", "4",
+                    "-t", str(_th_hw),
                     "--no-warmup",
                 ],
                 stdin=subprocess.PIPE,
@@ -225,11 +250,14 @@ def acordar_llama(espera_max_s: float = 30.0) -> bool:
 def status_llama() -> dict:
     ativo = llama_esta_ativo()
     ocioso_s = int(max(0, time.time() - _ULTIMA_ATIVIDADE))
+    _ctx_hw, _th_hw, _mod_hw = _perfil_hardware_ativo()
     return {
         "estado": "ACORDADO" if ativo else "DORMINDO",
         "ocioso_segundos": ocioso_s,
         "idle_timeout_segundos": _IDLE_TIMEOUT_S,
-        "contexto": _LLAMA_CTX,
+        "contexto": _ctx_hw,
+        "threads": _th_hw,
+        "modelo": _mod_hw,
     }
 
 

@@ -355,6 +355,14 @@ def _processar_unico_comando(raw: str, permitir_estado: bool = True) -> str:
         from scripts.planejador_autonomo import gerar_pulso_proativo
         return gerar_pulso_proativo().get("relatorio", "")
 
+    if any(k in low for k in (
+        "varrer aparelho", "analisar aparelho", "verificar hardware",
+        "otimizar modelo", "melhor modelo", "adaptar modelo",
+        "hardware do aparelho", "modelo pro celular", "modelo para o aparelho"
+    )):
+        from scripts.otimizador_hardware import otimizar_e_adaptar_aparelho
+        return otimizar_e_adaptar_aparelho(aplicar=True).get("relatorio", "")
+
     if any(k in low for k in ("preparar projeto", "prepara o projeto", "rotina completa", "checkup completo", "sincronizar e validar")):
         from scripts.planejador_autonomo import executar_pipeline_preparo
         return executar_pipeline_preparo()

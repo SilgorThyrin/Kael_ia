@@ -134,7 +134,21 @@ def gerar_pulso_proativo() -> dict:
     recomendacao = ""
     acao_auto = None
 
-    if hw["motor_8080_ativo"] and hw["mem_disponivel_mb"] is not None and hw["mem_disponivel_mb"] < 900:
+    try:
+        from scripts.otimizador_hardware import diagnosticar_hardware_aparelho, calcular_perfil_ideal
+        _hw_m = diagnosticar_hardware_aparelho()
+        _perf_m = calcular_perfil_ideal(_hw_m)
+        _ideal_m = _perf_m.get("modelo_ideal")
+        if _ideal_m and _hw_m.get("modelo_atual") != _ideal_m["nome"]:
+            recomendacao = (
+                f"Seu aparelho aguenta o modelo **`{_ideal_m['nome']}`** ({_ideal_m['tamanho_mb']} MB), "
+                f"superior ao atual (`{_hw_m['modelo_atual']}`). Quer que eu adapte o Kael para ele agora?"
+            )
+            acao_auto = definir_acao_pendente("otimizar_hardware", _ideal_m["nome"], "Adaptar modelo local ao hardware")
+    except Exception:
+        pass
+
+    if not recomendacao and hw["motor_8080_ativo"] and hw["mem_disponivel_mb"] is not None and hw["mem_disponivel_mb"] < 900:
         recomendacao = (
             f"O motor local 8080 está consumindo ~{hw['motor_8080_mb']} MB com apenas "
             f"{hw['mem_disponivel_mb']} MB de RAM livre. Quer que eu coloque o motor 8080 para dormir agora?"
@@ -258,6 +272,10 @@ def tentar_executar_confirmacao(texto_usuario: str) -> str:
     limpar_acao_pendente()
     tipo = acao.get("tipo", "")
     alvo = acao.get("alvo", "")
+
+    if tipo == "otimizar_hardware":
+        from scripts.otimizador_hardware import otimizar_e_adaptar_aparelho
+        return otimizar_e_adaptar_aparelho(aplicar=True).get("relatorio", "")
 
     if tipo == "dormir_motor":
         try:
