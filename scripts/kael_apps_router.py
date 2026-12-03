@@ -382,6 +382,22 @@ def _processar_unico_comando(raw: str, permitir_estado: bool = True) -> str:
         from scripts.consciencia_kael import formatar_estado_consciencia
         return formatar_estado_consciencia()
 
+    if any(k in low for k in ("ferramentas de midia", "ferramentas de mídia", "capacidades de midia", "capacidades de mídia")):
+        from scripts.ferramenta_midia import diagnostico_ferramentas_midia
+        return diagnostico_ferramentas_midia()
+
+    for pref_vid in ("criar video ", "criar vídeo ", "gerar video ", "gerar vídeo ", "fazer video ", "fazer vídeo "):
+        if low.startswith(pref_vid):
+            tema = raw.strip()[len(pref_vid):].strip()
+            from scripts.ferramenta_midia import criar_video_kael
+            return criar_video_kael(tema, duracao_s=5).get("relatorio", "")
+
+    for pref_img in ("criar imagem ", "gerar imagem ", "criar foto ", "gerar foto ", "desenhar "):
+        if low.startswith(pref_img):
+            tema = raw.strip()[len(pref_img):].strip()
+            from scripts.ferramenta_midia import criar_imagem_kael
+            return criar_imagem_kael(tema).get("relatorio", "")
+
     if any(k in low for k in ("preparar projeto", "prepara o projeto", "rotina completa", "checkup completo", "sincronizar e validar")):
         from scripts.planejador_autonomo import executar_pipeline_preparo
         return executar_pipeline_preparo()
