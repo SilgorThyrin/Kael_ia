@@ -322,7 +322,7 @@ def _processar_unico_comando(raw: str, permitir_estado: bool = True) -> str:
         if not todas:
             return "A fila de comandos para o PC Windows está vazia no momento."
         ultimas = todas[-5:]
-        linhas = [f"- `{t.get('id', '?')}` | **{t.get('comando', '?')}** → `{t.get('status', 'pendente')}`" for t in ultimas]
+        linhas = [f"- `{t.get('id', '?')}` | **{t.get('chave') or t.get('comando', '?')}** → `{t.get('status', 'pendente')}`" + (f" ({t.get('saida') or t.get('erro')})" if (t.get('saida') or t.get('erro')) else "") for t in ultimas]
         return f"**Fila PC Windows** (pendentes: {len(pendentes)} | total: {len(todas)}):\n" + "\n".join(linhas)
 
     if any(k in low for k in ("status musica", "status música", "status midia", "status mídia", "o que esta tocando", "o que está tocando")):

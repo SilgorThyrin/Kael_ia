@@ -1507,7 +1507,9 @@ def _retry_se_generico_kael(reply: str, user_msg: str) -> str:
 
 
 from routes.chat_routes import register_chat_routes
+from routes.pc_sync_routes import register_pc_sync_routes
 register_chat_routes(app, globals())
+register_pc_sync_routes(app)
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=api_port, debug=False, threaded=True)

@@ -346,6 +346,34 @@ def listar_fila_pc(apenas_pendentes: bool = True) -> List[Dict]:
     return [c for c in comandos if c.get("status") == "pendente"] if apenas_pendentes else comandos
 
 
+def registrar_resultado_pc(cmd_id: str, status: str = "concluido", saida: str = "", erro: str = "") -> Dict:
+    _garantir_diretorios()
+    with open(FILA_PC_PATH, "r", encoding="utf-8") as f:
+        dados = json.load(f)
+    comandos = dados.get("comandos", [])
+    alvo_item = None
+    for item in comandos:
+        if item.get("id") == cmd_id:
+            item["status"] = "concluido" if status == "concluido" else "erro"
+            item["concluido_em"] = int(time.time())
+            if saida:
+                item["saida"] = saida[:300]
+            if erro:
+                item["erro"] = erro[:300]
+            alvo_item = item
+            break
+    if not alvo_item:
+        return {"ok": False, "erro": f"Comando '{cmd_id}' não encontrado na fila."}
+    with open(FILA_PC_PATH, "w", encoding="utf-8") as f:
+        json.dump(dados, f, ensure_ascii=False, indent=2)
+    try:
+        from scripts.memoria_feedback import registrar_execucao as _reg_pc
+        _reg_pc("pc_windows", alvo_item.get("chave") or cmd_id, alvo_item["status"] == "concluido", detalhe=erro or saida)
+    except Exception:
+        pass
+    return {"ok": True, "item": alvo_item}
+
+
 
 # === INTENTS DE AÇÃO INTERNA EM APPS ANDROID ===
 import urllib.parse

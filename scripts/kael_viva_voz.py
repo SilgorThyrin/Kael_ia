@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Viva-voz continuo do Kael no Android/Termux (sem navegador).
-Usa termux-microphone-record + ffmpeg (com ganho vocal 9x) + whisper.cpp + termux-tts-speak.
+Viva-voz continuo e leve do Kael no Android/Termux.
+Prioriza rotas locais (sem acordar o motor 8080) e evita travamentos de microfone/RAM.
 """
 import json
 import os
@@ -13,12 +13,25 @@ import time
 import unicodedata
 import urllib.request
 
+ROOT_DIR = os.path.expanduser("~/Kael_ia")
+if ROOT_DIR not in sys.path:
+    sys.path.insert(0, ROOT_DIR)
+
 API_CHAT_URL = "http://127.0.0.1:8000/chat"
 WHISPER_BIN = os.path.expanduser("~/whisper.cpp/build/bin/whisper-cli")
 WHISPER_MODEL = os.path.expanduser("~/modelos/whisper/ggml-tiny.bin")
 ESTADO_FLAG = os.path.expanduser("~/Kael_ia/data/kael_vivavoz_ativo.flag")
 DATA_DIR = os.path.expanduser("~/Kael_ia/data")
 GATILHOS = ("ei kael", "hey kael", "oi kael", "ok kael", "e kael", "ei cael", "oi cael", "ei kel", "oi kel")
+ALUCINACOES_WHISPER = (
+    "legendas pela comunidade",
+    "obrigado por assistir",
+    "inscreva-se",
+    "amara.org",
+    "musica de fundo",
+    "aplausos",
+    "risos",
+)
 
 
 def _normalizar(texto: str) -> str:
@@ -31,7 +44,7 @@ def _normalizar(texto: str) -> str:
 
 
 def _limpar_para_fala(resposta: str) -> str:
-    txt = re.sub(r"```[\s\S]*?```", " Código gerado e salvo na sandbox. ", str(resposta or ""))
+    txt = re.sub(r"```[\s\S]*?```", " Código gerado e salvo. ", str(resposta or ""))
     txt = re.sub(r"[`*_#>-]+", " ", txt)
     txt = re.sub(r"\s+", " ", txt).strip()
     return txt[:420] if txt else "Pronto."
@@ -57,7 +70,18 @@ def extrair_comando(fala_bruta: str):
 
 
 def enviar_ao_kael(mensagem: str) -> str:
+    # 1. Fast-path local em memoria: resolve alarmes, midia, apps e inspecao sem acordar porta 8080
+    try:
+        from scripts.kael_apps_router import _processar_unico_comando
+        resp_local = _processar_unico_comando(mensagem)
+        if resp_local and resp_local.strip():
+            return resp_local.strip()
+    except Exception:
+        pass
+
+    # 2. Fallback para API Flask /chat na porta 8000
     payload = json.dumps({
+        "message": mensagem,
         "mensagem": mensagem,
         "origem": "vivavoz_termux_api",
     }).encode("utf-8")
@@ -94,7 +118,15 @@ def _amplitude_wav(wav_path: str) -> float:
     return 1.0
 
 
-def gravar_bloco_wav(m4a_path: str, wav_path: str, duracao_s: int = 6) -> bool:
+def _encerrar_gravacao_pendente() -> None:
+    try:
+        subprocess.run(["termux-microphone-record", "-q"], capture_output=True, timeout=3, check=False)
+    except Exception:
+        pass
+
+
+def gravar_bloco_wav(m4a_path: str, wav_path: str, duracao_s: int = 5) -> bool:
+    _encerrar_gravacao_pendente()
     for p in (m4a_path, wav_path):
         if os.path.exists(p):
             try:
@@ -103,6 +135,7 @@ def gravar_bloco_wav(m4a_path: str, wav_path: str, duracao_s: int = 6) -> bool:
                 pass
 
     try:
+        inicio = time.time()
         rec = subprocess.run(
             [
                 "termux-microphone-record",
@@ -118,9 +151,12 @@ def gravar_bloco_wav(m4a_path: str, wav_path: str, duracao_s: int = 6) -> bool:
         )
         if rec.returncode != 0:
             return False
-        time.sleep(duracao_s + 0.3)
-        subprocess.run(["termux-microphone-record", "-q"], capture_output=True, timeout=4, check=False)
+        restante = (duracao_s + 0.35) - (time.time() - inicio)
+        if restante > 0:
+            time.sleep(restante)
+        _encerrar_gravacao_pendente()
     except Exception:
+        _encerrar_gravacao_pendente()
         return False
 
     if not os.path.exists(m4a_path) or os.path.getsize(m4a_path) < 1024:
@@ -131,7 +167,7 @@ def gravar_bloco_wav(m4a_path: str, wav_path: str, duracao_s: int = 6) -> bool:
             [
                 "ffmpeg", "-y", "-loglevel", "error",
                 "-i", m4a_path,
-                "-af", "highpass=f=120,volume=9.0",
+                "-af", "highpass=f=120,volume=8.0",
                 "-ar", "16000", "-ac", "1", "-c:a", "pcm_s16le",
                 wav_path,
             ],
@@ -148,14 +184,20 @@ def transcrever_wav(wav_path: str) -> str:
         WHISPER_BIN,
         "-m", WHISPER_MODEL,
         "-l", "pt",
-        "-t", "4",
+        "-t", "2",
+        "-bs", "1",
+        "-bo", "1",
         "-nt",
-        "--prompt", "Ei Kael, oi Kael, status do projeto Ecos de Aethelgard.",
+        "--prompt", "Ei Kael, oi Kael, pausar musica, alarme, status fila pc, Ecos de Aethelgard.",
         "-f", wav_path,
     ]
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=20, check=False)
-        return (proc.stdout or "").strip()
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=18, check=False)
+        bruto = (proc.stdout or "").strip()
+        norm = _normalizar(bruto)
+        if len(norm) < 3 or any(a in norm for a in ALUCINACOES_WHISPER):
+            return ""
+        return bruto
     except Exception:
         return ""
 
@@ -184,7 +226,7 @@ def iniciar_vivavoz() -> None:
 
     try:
         while os.path.exists(ESTADO_FLAG):
-            dur = 7 if aguardando_comando else 6
+            dur = 6 if aguardando_comando else 5
             if not gravar_bloco_wav(m4a_tmp, wav_tmp, duracao_s=dur):
                 time.sleep(0.3)
                 continue
@@ -221,6 +263,7 @@ def iniciar_vivavoz() -> None:
             resposta = enviar_ao_kael(cmd)
             falar(resposta)
     finally:
+        _encerrar_gravacao_pendente()
         for p in (m4a_tmp, wav_tmp, ESTADO_FLAG):
             if os.path.exists(p):
                 try:
