@@ -12,6 +12,10 @@ CONFIRMACOES = {
     "executa", "executar", "manda ver", "bora", "ok", "confirmo", "prossegue",
     "continua", "aceito", "beleza", "vai"
 }
+CANCELAMENTOS = {
+    "nao", "não", "cancela", "cancelar", "deixa pra la", "deixa pra lá",
+    "agora nao", "agora não", "parar", "negativo"
+}
 
 
 def ler_contexto() -> dict:
@@ -211,8 +215,34 @@ def executar_pipeline_preparo(nome_projeto: str = None) -> str:
     )
 
 
+def resumo_situacional_compacto(max_chars: int = 340) -> str:
+    try:
+        from scripts.inspecao_validador import inspecionar_projeto
+        from scripts import controle_apps as ca
+        ctx = ler_contexto()
+        ativo = ctx.get("ultimo_projeto") or "Ecos_de_Aethelgard"
+        proj = inspecionar_projeto()
+        pend_pc = len(ca.listar_fila_pc(apenas_pendentes=True))
+        hw = _metricas_aparelho()
+        motor = "8080-ATIVO" if hw.get("motor_8080_ativo") else "8080-DORMINDO"
+        txt = (
+            f"[Estado real: projeto_ativo={ativo}; "
+            f"arquivos_projetos={proj.get('total_arquivos', 0)}; "
+            f"fila_pc_pendente={pend_pc}; motor={motor}]"
+        )
+        return txt[:max_chars]
+    except Exception:
+        return ""
+
+
 def tentar_executar_confirmacao(texto_usuario: str) -> str:
     norm = (texto_usuario or "").strip().lower().rstrip(".!?")
+    if norm in CANCELAMENTOS:
+        ctx = ler_contexto()
+        if isinstance(ctx.get("acao_pendente"), dict):
+            limpar_acao_pendente()
+            return "Ação pendente cancelada."
+        return ""
     if norm not in CONFIRMACOES:
         return ""
 

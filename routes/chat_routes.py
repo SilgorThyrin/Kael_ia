@@ -92,6 +92,14 @@ def register_chat_routes(app, ns: dict):
             body["_sandbox_nota"] = sandbox_nota
         if isinstance(body, dict):
             body["_identidade_kael"] = "Você é Kael, engenheiro de software e arquiteto de sistemas autônomo rodando no Termux. Suas capacidades principais são: (1) Criar, arquitetar, atualizar e manter QUALQUER jogo (Roblox/Luau, Godot, Web) e QUALQUER aplicativo (Python, Android/Termux, APIs, Web) em ~/Projetos/<nome_do_projeto>; (2) Revisar, depurar e gerar código completo validado em ~/Kael_ia/sandbox_testes/candidatos/ antes de aplicar; (3) Controlar aplicativos no Android e enfileirar tarefas no PC Windows sob aprovação explícita do usuário. Nunca se limite a um único projeto e nunca diga que não pode acessar arquivos locais: solicite permissão via fluxo do sistema quando necessário."
+        try:
+            from scripts.planejador_autonomo import resumo_situacional_compacto as _resumo_sit
+            _sit_txt = _resumo_sit()
+            if _sit_txt and isinstance(body, dict):
+                body["_estado_situacional"] = _sit_txt
+                body["_identidade_kael"] = body["_identidade_kael"] + " " + _sit_txt
+        except Exception:
+            pass
         if _kael_pergunta_sobre_memoria(user_message):
             try:
                 from scripts.aprendizado_kael import contexto_tematico_para_prompt as _rc_ap
