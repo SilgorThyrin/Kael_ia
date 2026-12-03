@@ -21,10 +21,10 @@ def verificar_e_dormir():
     mtime = os.path.getmtime(HEARTBEAT_FILE)
     if time.time() - mtime > TIMEOUT_SECONDS:
         # Verifica se o llama-server ainda está rodando
-        result = subprocess.run(["pgrep", "-f", "llama-server"], capture_output=True)
+        result = subprocess.run(["pgrep", "-f", "llama-server"], capture_output=True, timeout=5)
         if result.returncode == 0:
             print("💤 [Smart Sleep] Inatividade de 5 min. Colocando o motor para dormir (liberando RAM)...")
-            subprocess.run(["pkill", "-f", "llama-server"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.run(["pkill", "-f", "llama-server"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
             print("✅ [Smart Sleep] Motor dormindo. RAM liberada.")
 
 def iniciar_daemon():
