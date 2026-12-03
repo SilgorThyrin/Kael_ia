@@ -208,9 +208,13 @@ def montar_bloco_consciencia_prompt(pergunta: str, max_chars: int = 620) -> str:
 
     try:
         from scripts.aprendizado_kael import listar_aprendizados
-        regras = listar_aprendizados(limite=4)
-        if regras:
-            r_txt = "; ".join(r["valor"][:85] for r in regras)
+        brutas = listar_aprendizados(limite=25)
+        filtradas = [
+            r for r in brutas
+            if not str(r.get("chave", "")).startswith(("codigo:", "voz:", "ctx:", "player_musica"))
+        ][:4]
+        if filtradas:
+            r_txt = "; ".join(r["valor"][:90] for r in filtradas)
             partes.append("Regras do usuario: " + r_txt)
     except Exception:
         pass
