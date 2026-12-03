@@ -646,7 +646,7 @@ def _coletar_diagnostico_kael(texto_usuario: str) -> str:
     partes = []
     try:
         import subprocess
-        out = subprocess.check_output(["ps", "-ef"], text=True, stderr=subprocess.DEVNULL)
+        out = subprocess.check_output(["ps", "-ef"], text=True, stderr=subprocess.DEVNULL, timeout=5)
         linhas = [ln.strip() for ln in out.splitlines() if any(w in ln.lower() for w in ("llama-server", "kael_app.py", "api_server.py"))]
         if linhas:
             partes.append("Processos reais em execução:\n" + "\n".join(linhas[:6]))

@@ -129,7 +129,7 @@ def _matar_processo(pid_file: Path, padrao_pkill: str):
             pass
         pid_file.unlink(missing_ok=True)
 
-    subprocess.run(["pkill", "-f", padrao_pkill], capture_output=True)
+    subprocess.run(["pkill", "-f", padrao_pkill], capture_output=True, timeout=5)
 
 
 def dormir_motor():
@@ -170,7 +170,7 @@ def fechar_tudo():
 
 
 def abrir_navegador():
-    subprocess.run(["termux-open-url", URL], capture_output=True)
+    subprocess.run(["termux-open-url", URL], capture_output=True, timeout=8)
 
 
 def status_servicos():

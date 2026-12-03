@@ -16,7 +16,7 @@ def auditar_codigo_kael(base_dir: str = BASE_KAEL) -> dict:
 
     for nome in sorted(os.listdir(base_dir)):
         p = os.path.join(base_dir, nome)
-        if os.path.isfile(p) and "." not in nome and nome not in ("Dockerfile", "Makefile", "LICENSE"):
+        if os.path.isfile(p) and "." not in nome and nome not in ("Dockerfile", "Makefile", "LICENSE", "Modelfile"):
             lixo_raiz.append(nome)
 
     for raiz, dirs, files in os.walk(base_dir):

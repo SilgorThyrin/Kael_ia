@@ -87,7 +87,7 @@ class KaelContext:
             import requests
             r = requests.get(f"{self.ollama_url}/api/tags", timeout=3)
             return r.status_code == 200
-        except:
+        except Exception:
             return False
     
     def generate(self, prompt, generation_settings=None):
@@ -108,7 +108,7 @@ class KaelContext:
         try:
             with open(self.historico_file, 'r', encoding='utf-8') as f:
                 return json.load(f)
-        except:
+        except Exception:
             return []
     
     def save_historico(self, historico):

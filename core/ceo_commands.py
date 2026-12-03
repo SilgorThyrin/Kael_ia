@@ -12,7 +12,7 @@ class CEOCommands:
             try:
                 rules = ctx.memory.get_learned_rules(5)
                 mem_info += f"- Regras aprendidas: {len(rules)}\n"
-            except: pass
+            except Exception: pass
         
         project_info = ""
         if hasattr(ctx, 'project_path') and ctx.project_path:
@@ -110,7 +110,7 @@ class CEOCommands:
                     parts.append(f"- {r[:100]}...")
                 if len(rules) > 5:
                     parts.append(f"- ... e mais {len(rules)-5} regras")
-            except: parts.append("- Erro ao carregar regras")
+            except Exception: parts.append("- Erro ao carregar regras")
         
         if hasattr(ctx, 'episodic_memory') and ctx.episodic_memory:
             try:
@@ -118,7 +118,7 @@ class CEOCommands:
                 parts.append(f"**📅 Episódios Recentes ({len(episodes)}):**")
                 for e in episodes[:3]:
                     parts.append(f"- {e[:80]}...")
-            except: parts.append("- Erro ao carregar episódios")
+            except Exception: parts.append("- Erro ao carregar episódios")
         
         if hasattr(ctx, 'semantic_memory') and ctx.semantic_memory:
             parts.append("**🔍 Memória Semântica:** Ativa")
