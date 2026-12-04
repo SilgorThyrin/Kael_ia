@@ -1,4 +1,5 @@
 """Gerador e validador modular de scripts Luau para Ecos de Aethelgard."""
+# Copyright (c) 2024 Ecos de Aethelgard. Todos os direitos reservados.
 from __future__ import annotations
 import re
 import sys
@@ -9,6 +10,8 @@ if RAIZ_PROJETO not in sys.path:
     sys.path.insert(0, RAIZ_PROJETO)
 
 PROJ_AETHELGARD = Path.home() / "Projetos" / "Ecos_de_Aethelgard"
+
+print("[INFO] Módulo gerador_luau_aethelgard carregado com sucesso.")
 
 TEMPLATES_LUAU = {
     "MountData": '''--!strict
