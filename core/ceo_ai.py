@@ -1,3 +1,4 @@
+from scripts.contexto_higiene import aplicar_headroom_contexto, comprimir_saida_terminal, sanitizar_retorno_ferramenta
 """Orquestrador Local (Ollama leve) que coordena o Especialista (Gemini) e guarda o cofre."""
 import json
 import os
@@ -121,7 +122,7 @@ class CEOOrchestrator:
                         live_thk.append(piece)
 
                 res = generate_response(
-                    prompt=f"{contexto_extra}\n\n{prompt}".strip() if contexto_extra else prompt,
+                    prompt=(f"{aplicar_headroom_contexto(contexto_extra, prompt, limite_total_chars=3600, headroom_chars=900)}\n\n{prompt}".strip() if contexto_extra else prompt),
                     system_prompt=sys_local,
                     history=history,
                     think=True,
@@ -147,7 +148,7 @@ class CEOOrchestrator:
             mensagem=self._proteger_texto(prompt),
             system_prompt=self._proteger_texto(system_prompt) if system_prompt else "",
             history=hist_limpo,
-            contexto_extra=self._proteger_texto(contexto_extra) if contexto_extra else "",
+            contexto_extra=(aplicar_headroom_contexto(self._proteger_texto(contexto_extra), self._proteger_texto(prompt), limite_total_chars=6400, headroom_chars=1200) if contexto_extra else ""),
         )
         ferramentas = res_nuvem.get("tools_used") or []
         thinking = ""
