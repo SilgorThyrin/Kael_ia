@@ -74,6 +74,30 @@ def _resolver_com_ia_android(raw_msg: str) -> str:
     """Executa ações diretas no Android/Termux e usa IA para planejar comandos quando necessário."""
     low = (raw_msg or "").strip().lower()
 
+    saudacoes = {"oi", "oi kael", "ola", "olá", "ola kael", "olá kael", "e ai", "e aí", "e ai kael", "e aí kael", "bom dia", "boa tarde", "boa noite"}
+    if low.strip(" !.,?") in saudacoes:
+        from scripts.pulso_vivo import ler_aviso_online
+        aviso = ler_aviso_online()
+        if aviso:
+            return f"Oi! Estou online e pronto.\n{aviso}"
+        return "Oi! Estou online e pronto. O que vamos fazer agora?"
+
+    if any(k in low for k in ("heartbeat", "o que voce viu", "o que você viu", "pulso do kael", "novidades do kael")):
+        from scripts.heartbeat_kael import executar_heartbeat
+        return executar_heartbeat()
+
+    if any(k in low for k in ("auditoria enxuta", "limpar backups", "rotacionar backups")):
+        from scripts.auditoria_enxuta import rotacionar_backups_e_logs
+        return rotacionar_backups_e_logs()
+
+    if any(k in low for k in ("gerar mountdata", "criar mountdata")):
+        from scripts.gerador_luau_aethelgard import criar_modulo_luau
+        return criar_modulo_luau("MountData", sobrescrever=True)
+
+    if any(k in low for k in ("gerar fasttravel", "criar fasttravel", "gerar fasttravelservice")):
+        from scripts.gerador_luau_aethelgard import criar_modulo_luau
+        return criar_modulo_luau("FastTravelService", sobrescrever=True)
+
     # Execução direta de despertador/alarme no Android (segundo plano por padrão; abre UI só se pedido)
     if any(w in low for w in ("despertador", "alarme")):
         from scripts.memoria_feedback import registrar_execucao as _reg_fb, sugerir_proximo_passo as _sug_passo
