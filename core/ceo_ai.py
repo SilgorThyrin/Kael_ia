@@ -107,6 +107,14 @@ class CEOOrchestrator:
     ) -> dict:
         """Conversa natural unificada: triagem local + execução com ferramentas sanitizada."""
         rota = self._decidir_rota(prompt, has_attachments=has_attachments)
+        low_p = prompt.lower()
+        if any(k in low_p for k in ("revisar", "arquitetura", "padrao", "padrão", "refatorar", "corrigir", "diagnostico", "diagnóstico")):
+            try:
+                from scripts.extrair_padroes import formatar_padroes_kael
+                bloco_padroes = formatar_padroes_kael(compacto=True)
+                contexto_extra = f"{contexto_extra}\n\n{bloco_padroes}".strip() if contexto_extra else bloco_padroes
+            except Exception:
+                pass
 
         if rota == "LOCAL":
             try:

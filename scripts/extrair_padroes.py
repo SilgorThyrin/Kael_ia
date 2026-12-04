@@ -82,6 +82,24 @@ def extrair_padroes() -> dict:
     return documento
 
 
+
+
+def formatar_padroes_kael(compacto: bool = False) -> str:
+    """Retorna os padrões validados de data/padroes_extraidos.json em formato leve."""
+    doc = _ler_json_seguro(SAIDA_PADROES, None)
+    if not isinstance(doc, dict) or not doc.get("padroes"):
+        doc = extrair_padroes()
+    padroes = doc.get("padroes", [])
+    if compacto:
+        linhas = [f"- [{p.get('id')}]: {p.get('regra')}" for p in padroes[:6]]
+        return "Padrões técnicos validados do Kael:\n" + "\n".join(linhas)
+    linhas = ["**Padrões Técnicos Extraídos do Kael:**"]
+    for p in padroes:
+        arqs = ", ".join(f"`{a}`" for a in p.get("arquivos", []))
+        linhas.append(f"- **{p.get('id')}** ({p.get('area')}): {p.get('regra')} [{arqs}]")
+    return "\n".join(linhas)
+
+
 if __name__ == "__main__":
     doc = extrair_padroes()
     print(f"PADROES_EXTRAIDOS_OK: {len(doc['padroes'])} padrões salvos em {SAIDA_PADROES}")
