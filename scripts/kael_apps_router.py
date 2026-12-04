@@ -382,6 +382,10 @@ def _processar_unico_comando(raw: str, permitir_estado: bool = True) -> str:
         from scripts.consciencia_kael import formatar_estado_consciencia
         return formatar_estado_consciencia()
 
+    if any(k in low for k in ("rodar automacao", "rodar automação", "automacao kael", "automação kael", "manutencao automatica", "manutenção automática")):
+        from scripts.automacao_kael import executar_automacao_kael
+        return executar_automacao_kael(garantir_api=True)
+
     if any(k in low for k in ("padroes do kael", "padrões do kael", "padroes extraidos", "padrões extraídos", "listar padroes", "listar padrões")):
         from scripts.extrair_padroes import formatar_padroes_kael
         return formatar_padroes_kael(compacto=False)
