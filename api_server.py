@@ -599,6 +599,12 @@ def _coletar_diagnostico_kael(texto_usuario: str) -> str:
 
 app = Flask(__name__)
 
+try:
+    from scripts.pulso_vivo import registrar_pulso_online as _registrar_pulso_online
+    _registrar_pulso_online(notificar_android=True)
+except Exception:
+    pass
+
 CHAT_HISTORY_JSON_PATH = BASE_DIR / "data" / "chat_historico.json"
 
 def _extrair_mensagem_e_historico(body: dict):
@@ -1015,9 +1021,3 @@ register_media_routes(app)
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=api_port, debug=False, threaded=True)
 
-
-try:
-    from scripts.pulso_vivo import registrar_pulso_online as _registrar_pulso_online
-    _registrar_pulso_online(notificar_android=True)
-except Exception:
-    pass
