@@ -1,4 +1,5 @@
 
+from scripts.pulso_proativo import monitor
 def _kael_explorar_pastas_local(msg: str) -> tuple[str, str]:
     import re as _re
     m = _re.search(r"(/[A-Za-z0-9_./-]+)", msg)
@@ -1020,4 +1021,12 @@ register_media_routes(app)
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=api_port, debug=False, threaded=True)
+
+# --- Iniciar Pulso Proativo em Background ---
+try:
+    monitor.iniciar()
+    print('✅ Pulso Proativo (Background) ativado com sucesso.')
+except Exception as e:
+    print(f'⚠️ Falha ao iniciar Pulso Proativo: {e}')
+
 
