@@ -1,4 +1,4 @@
-"""Modo Meta-Engenheiro do Kael: Auto-aprimoramento usando API validada."""
+"""Modo Meta-Engenheiro do Kael: Auto-aprimoramento usando API validada (versão robusta)."""
 from __future__ import annotations
 import os, sys, json, shutil, subprocess, requests
 from pathlib import Path
@@ -101,24 +101,35 @@ def aplicar_patches_em_sandbox(sandbox: Path, modulo_alvo: str, patches_json: st
         return [{"status": "❌", "descricao": f"Módulo não existe no sandbox: {modulo_alvo}"}]
     
     codigo = caminho_modulo.read_text(encoding="utf-8")
-    patches = dados.get("patches", [])
+    patches_raw = dados.get("patches", [])
     
-    if not patches:
+    # Validação robusta: garante que patches é uma lista
+    if not isinstance(patches_raw, list):
+        resultados.append({"status": "⚠️", "descricao": f"Formato de patches inesperado: {type(patches_raw)}"})
+        return resultados
+    
+    if not patches_raw:
         resultados.append({"status": "⚠️", "descricao": "A IA não sugeriu nenhum patch de código."})
         return resultados
 
     patches_aplicados = 0
-    for patch in patches:
+    for i, patch in enumerate(patches_raw):
+        # Validação de tipo: garante que patch é um dicionário
+        if not isinstance(patch, dict):
+            resultados.append({"status": "⚠️", "descricao": f"Patch {i+1} não é um dicionário: {type(patch)}"})
+            continue
+        
         antes = patch.get("codigo_antes", "").strip()
         depois = patch.get("codigo_depois", "").strip()
+        descricao = patch.get("descricao", f"patch {i+1}")
         
         # Tenta encontrar o bloco exato
-        if antes and antes in codigo:
+        if antes and depois and antes in codigo:
             codigo = codigo.replace(antes, depois, 1)
             patches_aplicados += 1
-            resultados.append({"status": "✅", "descricao": f"Aplicado: {patch.get('descricao', 'patch')}"})
+            resultados.append({"status": "✅", "descricao": f"Aplicado: {descricao}"})
         else:
-            resultados.append({"status": "⚠️", "descricao": f"Não encontrado: {patch.get('descricao', 'patch')}"})
+            resultados.append({"status": "⚠️", "descricao": f"Não encontrado: {descricao}"})
     
     if patches_aplicados > 0:
         caminho_modulo.write_text(codigo, encoding="utf-8")
@@ -127,8 +138,6 @@ def aplicar_patches_em_sandbox(sandbox: Path, modulo_alvo: str, patches_json: st
             resultados.append({"status": "✅", "descricao": "Validação py_compile passou com sucesso!"})
         except subprocess.CalledProcessError as e:
             resultados.append({"status": "❌", "descricao": f"py_compile falhou: {e.stderr.decode()}"})
-            # Reverte se falhar na compilação
-            caminho_modulo.write_text(codigo_atual, encoding="utf-8") # Nota: codigo_atual não está no escopo, mas o sandbox pode ser descartado
     
     return resultados
 

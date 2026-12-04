@@ -1,4 +1,4 @@
-"""Diagnóstico Inteligente: Descobre, testa e agenda re-testes de modelos de API com filtros avançados."""
+"""Diagnóstico Inteligente: Teste abrangente de modelos disponíveis na API."""
 from __future__ import annotations
 import os, sys, json, requests
 from pathlib import Path
@@ -7,6 +7,17 @@ from datetime import datetime, timedelta
 BASE_DIR = Path(__file__).resolve().parent.parent
 ARQUIVO_FUNCIONAL = BASE_DIR / "data" / "api_funcional.json"
 DIAS_PARA_RETESTE = 7
+MAX_MODELOS_PARA_TESTAR = 20  # Aumente este número se quiser testar ainda mais
+
+MODELOS_CONHECIDOS = {
+    "openai": ["gpt-4o-mini", "gpt-4o", "gpt-3.5-turbo"],
+    "groq": ["llama-3.3-70b-versatile", "llama-3.1-8b-instant", "mixtral-8x7b-32768", "gemma2-9b-it"],
+    "deepseek": ["deepseek-chat", "deepseek-coder"],
+    "openrouter": ["meta-llama/llama-3.3-70b-instruct:free", "google/gemini-2.0-flash-exp:free", "mistralai/mistral-7b-instruct:free"],
+    "gemini": ["gemini-1.5-flash", "gemini-1.5-pro", "gemini-2.0-flash-exp"],
+    "mistral": ["mistral-small-latest", "open-mistral-nemo", "mistral-large-latest"],
+    "nvidia": ["meta/llama-3.3-70b-instruct", "google/gemma-2b", "mistralai/mixtral-8x7b-instruct-v0.1"]
+}
 
 def mascarar_chave(chave: str) -> str:
     return chave[:4] + "..." + chave[-4:] if chave and len(chave) >= 8 else "***"
@@ -42,10 +53,13 @@ def buscar_modelos_da_api(provedor: str, api_key: str, base_url: str) -> list:
         resp = requests.get(url_modelos, headers=headers, timeout=15)
         if resp.status_code == 200:
             dados = resp.json()
+            # Retorna TODOS os modelos, apenas filtrando os obviamente inúteis para chat
             modelos = [m.get("id") for m in dados.get("data", []) if m.get("id")]
-            # Filtra modelos de fine-tuning, deprecated, teste, tuning, embedding ou vision puro
-            modelos_filtrados = [m for m in modelos if not any(x in m.lower() for x in ["ft:", "deprecated", "test", "tuning", "embedding", "vision-only"])]
-            return modelos_filtrados
+            return [m for m in modelos if not any(x in m.lower() for x in ["embedding", "whisper", "tts", "dall-e"])]
+        elif resp.status_code == 401:
+            return ["ERRO_401"]
+        elif resp.status_code == 404:
+            return ["ERRO_404"]
     except Exception:
         pass
     return []
@@ -93,18 +107,22 @@ def descobrir_e_testar():
         print("      📡 Consultando lista de modelos ao vivo da API...")
         modelos_disponiveis = buscar_modelos_da_api(provedor, api_key, base_url)
         
-        # Filtra modelos que são claramente apenas TTS para focar em chat de texto
-        modelos_chat = [m for m in modelos_disponiveis if "tts" not in m.lower() or m == modelo_config]
-        
-        # Adiciona até 10 modelos adicionais da lista real (excluindo o já testado)
-        candidatos = [m for m in modelos_chat if m != modelo_config][:10]
+        if "ERRO_401" in modelos_disponiveis:
+            print("      ❌ Chave de API inválida ou expirada (HTTP 401). Atualize o config_apis.json.")
+            continue
+        elif "ERRO_404" in modelos_disponiveis or not modelos_disponiveis:
+            print("      ⚠️ API recusou a lista. Ativando Catálogo de Resgate...")
+            modelos_disponiveis = MODELOS_CONHECIDOS.get(provedor, [])
+            
+        # Pega o modelo config + os próximos N modelos da lista (sem limitar a 5)
+        candidatos = [m for m in modelos_disponiveis if m != modelo_config][:MAX_MODELOS_PARA_TESTAR]
         modelos_para_testar.extend(candidatos)
         
         if not modelos_para_testar:
             print("      ⚠️ Nenhum modelo encontrado para testar.")
             continue
 
-        print(f"      🧪 Testando {len(modelos_para_testar)} modelo(s) de chat...")
+        print(f"      🧪 Testando {len(modelos_para_testar)} modelo(s) de chat (Limite: {MAX_MODELOS_PARA_TESTAR})...")
         encontrou = False
         for modelo in modelos_para_testar:
             sys.stdout.write(f"         • {modelo}... ")
@@ -120,7 +138,7 @@ def descobrir_e_testar():
                     "testado_em": datetime.now().isoformat()
                 })
                 encontrou = True
-                break
+                break # Achou um que funciona, pula para o próximo provedor
             else:
                 print(f"❌ ({motivo})")
                 
@@ -162,40 +180,31 @@ def salvar_resultados(funcionais: list):
         json.dump(dados_finais, f, indent=2, ensure_ascii=False)
 
     print(f"\n   💾 Resultados salvos em: {ARQUIVO_FUNCIONAL}")
-    print(f"   🏆 MELHOR COMBINAÇÃO: {funcionais[0]['provedor'].upper()} / {funcionais[0]['modelo']}")
+    if funcionais:
+        print(f"   🏆 MELHOR COMBINAÇÃO: {funcionais[0]['provedor'].upper()} / {funcionais[0]['modelo']}")
 
 def verificar_reteste_necessario() -> bool:
-    if not ARQUIVO_FUNCIONAL.exists():
-        return True
+    if not ARQUIVO_FUNCIONAL.exists(): return True
     try:
         with open(ARQUIVO_FUNCIONAL, "r", encoding="utf-8") as f:
             dados = json.load(f)
-        ultimo_teste_str = dados.get("ultimo_teste_em")
-        if not ultimo_teste_str:
-            return True
-        ultimo_teste = datetime.fromisoformat(ultimo_teste_str)
-        dias_desde_teste = (datetime.now() - ultimo_teste).days
-        return dias_desde_teste >= DIAS_PARA_RETESTE
+        ultimo_teste = datetime.fromisoformat(dados.get("ultimo_teste_em", ""))
+        return (datetime.now() - ultimo_teste).days >= DIAS_PARA_RETESTE
     except Exception:
         return True
 
 def main():
     print("="*70)
-    print(" 🩺 DIAGNÓSTICO INTELIGENTE DE APIs E MODELOS (Auto-Atualizável)")
+    print(" 🩺 DIAGNÓSTICO INTELIGENTE: TESTE ABRANGENTE DE MODELOS")
     print("="*70)
     
     if not verificar_reteste_necessario():
-        print("\n   ℹ️ O último teste foi realizado recentemente. Nenhuma ação necessária.")
-        print("   (Para forçar um novo teste, delete o arquivo data/api_funcional.json)")
+        print("\n   ℹ️ Teste recente. Delete data/api_funcional.json para forçar.")
         return
 
-    print("\n   ⚠️ Reteste periódico necessário ou primeira execução.")
     funcionais = descobrir_e_testar()
     salvar_resultados(funcionais)
-    
-    print("\n" + "="*70)
-    print(" 📊 PROCESSO CONCLUÍDO")
-    print("="*70 + "\n")
+    print("\n" + "="*70 + "\n")
 
 if __name__ == "__main__":
     main()
