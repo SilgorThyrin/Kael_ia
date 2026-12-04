@@ -51,5 +51,26 @@ def formatar_skills_kael(filtro_texto: str = "", compacto: bool = False) -> str:
     return "\n".join(linhas)
 
 
+
+
+def skills_para_prompt(texto: str, max_skills: int = 2) -> str:
+    """Retorna resumo curto apenas das skills cujos gatilhos aparecem em texto."""
+    low = (texto or "").lower()
+    if not low.strip():
+        return ""
+    casadas = []
+    for s in carregar_skills():
+        gatilhos = [str(g).lower() for g in s.get("gatilhos", [])]
+        if any(g and g in low for g in gatilhos):
+            casadas.append(s)
+    if not casadas:
+        return ""
+    linhas = ["Skills aplicáveis:"]
+    for s in casadas[:max_skills]:
+        resumo = " | ".join(s.get("passos", [])[:2])
+        linhas.append(f"- {s.get('id')}: {resumo}")
+    return "\n".join(linhas)
+
+
 if __name__ == "__main__":
     print(formatar_skills_kael())

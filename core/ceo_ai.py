@@ -112,6 +112,10 @@ class CEOOrchestrator:
             try:
                 from scripts.extrair_padroes import formatar_padroes_kael
                 bloco_padroes = formatar_padroes_kael(compacto=True)
+                from scripts.skills_kael import skills_para_prompt
+                bloco_skills = skills_para_prompt(prompt, max_skills=2)
+                if bloco_skills:
+                    bloco_padroes = f"{bloco_padroes}\n{bloco_skills}"
                 contexto_extra = f"{contexto_extra}\n\n{bloco_padroes}".strip() if contexto_extra else bloco_padroes
             except Exception:
                 pass
