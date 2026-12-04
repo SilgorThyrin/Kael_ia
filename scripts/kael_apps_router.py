@@ -382,6 +382,18 @@ def _processar_unico_comando(raw: str, permitir_estado: bool = True) -> str:
         from scripts.consciencia_kael import formatar_estado_consciencia
         return formatar_estado_consciencia()
 
+    if any(k in low for k in ("auditoria enxuta", "limpar backups", "rotacionar backups")):
+        from scripts.auditoria_enxuta import rotacionar_backups_e_logs
+        return rotacionar_backups_e_logs()
+
+    if any(k in low for k in ("gerar mountdata", "criar mountdata")):
+        from scripts.gerador_luau_aethelgard import criar_modulo_luau
+        return criar_modulo_luau("MountData", sobrescrever=True)
+
+    if any(k in low for k in ("gerar fasttravel", "criar fasttravel", "gerar fasttravelservice")):
+        from scripts.gerador_luau_aethelgard import criar_modulo_luau
+        return criar_modulo_luau("FastTravelService", sobrescrever=True)
+
     if any(k in low for k in ("skills do kael", "listar skills", "minhas skills", "ver skills")):
         from scripts.skills_kael import formatar_skills_kael
         return formatar_skills_kael(compacto=False)

@@ -4,7 +4,13 @@
     {
       "id": "verificacao_antes_de_fechar",
       "nome": "Verificação Antes de Fechar",
-      "gatilhos": ["fechar", "validar", "compilar", "testar", "entrega"],
+      "gatilhos": [
+        "fechar",
+        "validar",
+        "compilar",
+        "testar",
+        "entrega"
+      ],
       "passos": [
         "Rodar py_compile nos arquivos Python alterados ou validador de scripts do projeto.",
         "Confirmar saúde da API na porta 8000 (/health) quando houver mudança no servidor ou rotas.",
@@ -14,7 +20,15 @@
     {
       "id": "diagnostico_contexto_e_ram",
       "nome": "Higiene de Contexto e RAM",
-      "gatilhos": ["contexto", "ram", "memoria", "memória", "8080", "2048", "lento"],
+      "gatilhos": [
+        "contexto",
+        "ram",
+        "memoria",
+        "memória",
+        "8080",
+        "2048",
+        "lento"
+      ],
       "passos": [
         "Manter margem livre (Headroom) nos prompts enviados ao motor local (-c 2048) e à API.",
         "Comprimir logs/saídas longas (RTK) e sanear retornos de ferramentas (context-mode).",
@@ -24,7 +38,14 @@
     {
       "id": "aethelgard_luau_seguro",
       "nome": "Ecos de Aethelgard (Luau Seguro)",
-      "gatilhos": ["aethelgard", "luau", "roblox", "mountservice", "fasttravelservice", "knit"],
+      "gatilhos": [
+        "aethelgard",
+        "luau",
+        "roblox",
+        "mountservice",
+        "fasttravelservice",
+        "knit"
+      ],
       "passos": [
         "Trabalhar os arquivos do jogo em ~/Projetos/Ecos_de_Aethelgard, separado de ~/Kael_ia.",
         "Validar sintaxe e estrutura dos scripts antes de espelhar ou enfileirar para o PC.",
@@ -34,11 +55,68 @@
     {
       "id": "midia_sem_travar_ui",
       "nome": "Mídia Direta e UI Leve",
-      "gatilhos": ["imagem", "vídeo", "video", "midia", "mídia", "kaelassist", "galeria"],
+      "gatilhos": [
+        "imagem",
+        "vídeo",
+        "video",
+        "midia",
+        "mídia",
+        "kaelassist",
+        "galeria"
+      ],
       "passos": [
         "Encaminhar pedidos naturais de imagem e vídeo direto no roteador para ferramenta_midia.",
         "Salvar arquivos em data/media/ e espelhar em /sdcard/DCIM/KaelMidia/.",
         "Abrir mídia via atalho/visualizador externo sem decodificar bitmaps pesados dentro da lista."
+      ]
+    },
+    {
+      "id": "concisao_sob_medida",
+      "nome": "Concisão e Camadas Ativas",
+      "gatilhos": [
+        "resume",
+        "resuma",
+        "linhas",
+        "curto",
+        "arquitetura",
+        "padrao",
+        "padrão"
+      ],
+      "passos": [
+        "Respeitar estritamente o limite de linhas ou itens quando o usuário pedir formato curto.",
+        "Reconhecer que RTK, context-mode e Headroom já estão ativos em scripts/contexto_higiene.py."
+      ]
+    },
+    {
+      "id": "ponte_pc_windows",
+      "nome": "Sincronização com PC Windows",
+      "gatilhos": [
+        "pc",
+        "windows",
+        "roblox_studio",
+        "vscode",
+        "sincronizar_aethelgard",
+        "fila"
+      ],
+      "passos": [
+        "Validar scripts locais antes de enfileirar tarefas para o PC Windows.",
+        "Usar payloads curtos e objetivos na fila de controle do PC."
+      ]
+    },
+    {
+      "id": "auto_manutencao_segura",
+      "nome": "Auto-Manutenção e Rotação Segura",
+      "gatilhos": [
+        "backup",
+        "limpar",
+        "auditoria",
+        "manutencao",
+        "manutenção",
+        "logs"
+      ],
+      "passos": [
+        "Salvar backup datado em ~/Kael_ia_backups antes de editar core/ ou routes/.",
+        "Rotacionar backups antigos e compactar logs com scripts/auditoria_enxuta.py."
       ]
     }
   ]

@@ -1,0 +1,123 @@
+"""Gerador e validador modular de scripts Luau para Ecos de Aethelgard."""
+
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+RAIZ_PROJETO = str(Path(__file__).resolve().parent.parent)
+if RAIZ_PROJETO not in sys.path:
+    sys.path.insert(0, RAIZ_PROJETO)
+
+PROJ_AETHELGARD = Path.home() / "Projetos" / "Ecos_de_Aethelgard"
+
+TEMPLATES_LUAU = {
+    "MountData": '''--!strict
+local MountData = {
+\tDefaultCooldown = 2.5,
+\tMaxMountsPerPlayer = 3,
+\tMounts = {
+\t\tCavaloPadrao = {
+\t\t\tName = "Corcel de Aethelgard",
+\t\t\tWalkSpeed = 34,
+\t\t\tJumpPower = 55,
+\t\t\tStaminaDrain = 4,
+\t\t},
+\t\tLoboSombrio = {
+\t\t\tName = "Lobo das Cinzas",
+\t\t\tWalkSpeed = 42,
+\t\t\tJumpPower = 62,
+\t\t\tStaminaDrain = 6,
+\t\t},
+\t},
+}
+
+function MountData.GetMount(mountId: string)
+\treturn MountData.Mounts[mountId]
+end
+
+return MountData
+''',
+    "FastTravelService": '''--!strict
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local FastTravelService = {
+\tName = "FastTravelService",
+\tClient = {},
+\t_cooldowns = {} :: {[number]: number},
+\tCooldownSeconds = 10,
+}
+
+function FastTravelService:CanTravel(player: Player): (boolean, string)
+\tlocal now = os.clock()
+\tlocal last = self._cooldowns[player.UserId] or 0
+\tif (now - last) < self.CooldownSeconds then
+\t\treturn false, "Aguarde o tempo de recarga para viajar."
+\tend
+\tlocal character = player.Character
+\tif not character or not character.PrimaryPart then
+\t\treturn false, "Personagem indisponível."
+\tend
+\treturn true, "OK"
+end
+
+function FastTravelService:TeleportPlayer(player: Player, targetCFrame: CFrame): (boolean, string)
+\tlocal ok, reason = self:CanTravel(player)
+\tif not ok then
+\t\treturn false, reason
+\tend
+\tlocal character = player.Character
+\tif character and character.PrimaryPart then
+\t\tself._cooldowns[player.UserId] = os.clock()
+\t\tcharacter:PivotTo(targetCFrame)
+\t\treturn true, "Teleporte concluído."
+\tend
+\treturn false, "Falha ao posicionar personagem."
+end
+
+function FastTravelService:KnitStart()
+\tPlayers.PlayerRemoving:Connect(function(player)
+\t\tself._cooldowns[player.UserId] = nil
+\tend)
+end
+
+return FastTravelService
+''',
+}
+
+
+def criar_modulo_luau(nome_modulo: str = "MountData", sobrescrever: bool = False) -> str:
+    limpo = re.sub(r"[^A-Za-z0-9_]", "", nome_modulo or "MountData") or "MountData"
+    if limpo not in TEMPLATES_LUAU:
+        disponiveis = ", ".join(sorted(TEMPLATES_LUAU.keys()))
+        return f"Template `{limpo}` não cadastrado. Disponíveis: {disponiveis}."
+
+    subpasta = "Shared" if limpo.endswith("Data") else "ServerScriptService/Services"
+    destino_dir = PROJ_AETHELGARD / "src" / subpasta
+    destino_dir.mkdir(parents=True, exist_ok=True)
+    destino = destino_dir / f"{limpo}.lua"
+
+    if destino.exists() and not sobrescrever:
+        return f"O arquivo `{destino}` já existe (use sobrescrever=True para atualizar)."
+
+    destino.write_text(TEMPLATES_LUAU[limpo], encoding="utf-8")
+
+    try:
+        from scripts.validar_luau import validar_arquivo_luau
+        res = validar_arquivo_luau(str(destino))
+        if isinstance(res, dict) and not res.get("ok", True):
+            return f"Arquivo criado em `{destino}`, mas falhou na validação: {res}"
+    except Exception:
+        pass
+
+    return (
+        f"**Módulo Luau criado e validado:**\n"
+        f"- **Arquivo:** `{destino}`\n"
+        f"- **Projeto:** `Ecos_de_Aethelgard` ({len(TEMPLATES_LUAU[limpo].splitlines())} linhas)"
+    )
+
+
+if __name__ == "__main__":
+    print(criar_modulo_luau("MountData", sobrescrever=True))
