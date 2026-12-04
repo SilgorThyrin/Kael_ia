@@ -49,6 +49,36 @@ def register_chat_routes(app, ns: dict):
             _res_scan = _varrer_arquivos_locais_seguro()
             _kael_finalizar_turno()
             return jsonify({"reply": _res_scan, "response": _res_scan, "pending_approvals": 0})
+        _saud_limpa = _msg_pre.strip(" !.,?")
+        if _saud_limpa in {"oi", "oi kael", "ola", "olá", "ola kael", "olá kael", "e ai", "e aí", "e ai kael", "e aí kael", "bom dia", "boa tarde", "boa noite"}:
+            try:
+                from scripts.pulso_vivo import ler_aviso_online
+                _aviso = ler_aviso_online()
+            except Exception:
+                _aviso = ""
+            _res_oi = f"Oi! Estou online e pronto.\n{_aviso}" if _aviso else "Oi! Estou online e pronto. O que vamos fazer agora?"
+            _kael_finalizar_turno()
+            return jsonify({"reply": _res_oi, "response": _res_oi, "pending_approvals": 0})
+        if any(k in _msg_pre for k in ("heartbeat", "o que voce viu", "o que você viu", "pulso do kael", "novidades do kael")):
+            from scripts.heartbeat_kael import executar_heartbeat
+            _res_hb = executar_heartbeat()
+            _kael_finalizar_turno()
+            return jsonify({"reply": _res_hb, "response": _res_hb, "pending_approvals": 0})
+        if any(k in _msg_pre for k in ("auditoria enxuta", "limpar backups", "rotacionar backups")):
+            from scripts.auditoria_enxuta import rotacionar_backups_e_logs
+            _res_aud = rotacionar_backups_e_logs()
+            _kael_finalizar_turno()
+            return jsonify({"reply": _res_aud, "response": _res_aud, "pending_approvals": 0})
+        if any(k in _msg_pre for k in ("gerar mountdata", "criar mountdata")):
+            from scripts.gerador_luau_aethelgard import criar_modulo_luau
+            _res_md = criar_modulo_luau("MountData", sobrescrever=True)
+            _kael_finalizar_turno()
+            return jsonify({"reply": _res_md, "response": _res_md, "pending_approvals": 0})
+        if any(k in _msg_pre for k in ("gerar fasttravel", "criar fasttravel", "gerar fasttravelservice")):
+            from scripts.gerador_luau_aethelgard import criar_modulo_luau
+            _res_ft = criar_modulo_luau("FastTravelService", sobrescrever=True)
+            _kael_finalizar_turno()
+            return jsonify({"reply": _res_ft, "response": _res_ft, "pending_approvals": 0})
         _kael_set_etapa("processando /chat")
         body = request.get_json(silent=True) or {}
         user_message, history = _extrair_mensagem_e_historico(body)
