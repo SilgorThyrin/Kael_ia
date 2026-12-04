@@ -12,6 +12,16 @@
 
 ---
 
+### ⚠️ Aviso Importante sobre Dependências e Arquitetura
+
+O **Kael AI** foi projetado para ser leve e 100% funcional no **Android (Termux)** e no **Windows**.
+- Ele utiliza o **llama.cpp** (binário) ou o **Ollama** (CLI) para inferência local.
+- A comunicação com o modelo é feita via HTTP local (`requests`) ou `subprocess`.
+- **NÃO tente instalar** pacotes Python como `ollama` (wrapper) ou `duckduckgo-search` manualmente no Termux, pois eles exigem compilação de código Rust e falharão no Android.
+- O arquivo `requirements.txt` já contém apenas as bibliotecas puras de Python necessárias. Use o `scripts/installador_inteligente_kael.py` para configurar tudo com segurança.
+
+---
+
 ## Visão Geral
 
 O **Kael AI** é um assistente de engenharia, automação e criação de jogos projetado para operar diretamente no smartphone Android via **Termux**, sem depender da nuvem para raciocinar, ler projetos ou validar código. Ele combina inferência local leve com economia de bateria (**wake-on-demand + auto-sleep**), exploração controlada do armazenamento do aparelho e comunicação em rede local (LAN) com **PC Windows**, **Roblox Studio** e **Godot 4**.

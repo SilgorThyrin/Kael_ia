@@ -32,7 +32,6 @@ def obter_ram_gb() -> float:
         import psutil
         return psutil.virtual_memory().total / (1024**3)
     except ImportError:
-        # Fallback simples para Termux/Windows sem psutil instalado ainda
         return 4.0 
 
 def detectar_gpu_windows() -> bool:
@@ -66,9 +65,16 @@ def baixar_arquivo(url: str, destino: Path):
         sys.exit(1)
 
 def main():
-    print("="*60)
+    print("="*70)
     print(" 🤖 KAEL: INSTALADOR INTELIGENTE DE AMBIENTE E MODELO")
-    print("="*60)
+    print("="*70)
+    print("\n⚠️  AVISO IMPORTANTE SOBRE ARQUITETURA:")
+    print("   O Kael foi projetado para rodar com llama.cpp (binário) ou Ollama (CLI).")
+    print("   Ele se comunica via HTTP local (subprocess/requests).")
+    print("   NÃO instale pacotes Python como 'ollama' ou 'duckduckgo-search' manualmente,")
+    print("   pois eles exigem compilação Rust e falham no Android/Termux.")
+    print("   Este instalador já configura tudo o que é necessário de forma segura.\n")
+    print("="*70)
 
     # 1. Detecção de Ambiente
     is_android = 'ANDROID_ROOT' in os.environ or 'termux' in os.environ.get('PREFIX', '').lower()
@@ -92,7 +98,6 @@ def main():
     elif is_windows and tem_gpu and ram_gb >= 6:
         modelo_escolhido = MODELOS["windows_pesado"]
     else:
-        # Fallback seguro
         modelo_escolhido = MODELOS["android_leve"] if ram_gb < 6 else MODELOS["windows_pesado"]
 
     print(f"\n💡 Recomendação do Kael: {modelo_escolhido['nome']}")
@@ -130,15 +135,15 @@ def main():
             subprocess.check_call([sys.executable, "-m", "pip", "install", "-r", str(req_file)])
             print("✅ Dependências instaladas com sucesso.")
         except subprocess.CalledProcessError:
-            print("⚠️  Aviso: Falha ao instalar algumas dependências. Verifique sua conexão ou execute 'pip install -r requirements.txt' manualmente.")
+            print("⚠️  Aviso: Falha ao instalar algumas dependências. Verifique sua conexão.")
     else:
         print("⚠️  Arquivo requirements.txt não encontrado.")
 
-    print("\n" + "="*60)
+    print("\n" + "="*70)
     print(" 🎉 INSTALAÇÃO DO KAEL CONCLUÍDA!")
     print(f" 📂 Modelo salvo em: {destino_modelo}")
     print(" 🚀 Para iniciar o Kael, execute: python3 kael_app.py start")
-    print("="*60 + "\n")
+    print("="*70 + "\n")
 
 if __name__ == "__main__":
     main()
