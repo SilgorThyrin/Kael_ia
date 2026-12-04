@@ -555,7 +555,7 @@ class KaelAssistActivity : Activity() {
                 anexarMensagemChat("Kael", resp)
                 if (ttsPronto) {
                     tts?.speak(
-                        resp.replace(Regex("[*#`]+"), "").take(500),
+                        resp.replace(Regex("[*#`_]+"), "").replace(Regex("\\n+"), ". ").take(400),
                         TextToSpeech.QUEUE_FLUSH,
                         null,
                         "kael_reply"
@@ -604,4 +604,22 @@ class KaelAssistActivity : Activity() {
         }
     }
 
+
+    private fun executarEvolucaoTermux(topico: String) {
+        Thread {
+            try {
+                val cmd = "python3 ~/Kael_ia/scripts/auto_evolucao.py \"\$topico\""
+                val process = Runtime.getRuntime().exec(arrayOf("sh", "-c", cmd))
+                val result = process.inputStream.bufferedReader().readText()
+                mainHandler.post {
+                    anexarMensagemChat("Kael", "Evolução registrada: \$result")
+                    if (ttsPronto) tts?.speak("Pesquisa concluída e aprendizados salvos.", TextToSpeech.QUEUE_FLUSH, null, "kael_evolucao")
+                }
+            } catch (e: Exception) {
+                mainHandler.post {
+                    anexarMensagemChat("Kael", "Falha ao executar evolução: \${e.message}")
+                }
+            }
+        }.start()
+    }
 }
