@@ -7,7 +7,12 @@ import py_compile
 import subprocess
 import urllib.request
 from datetime import datetime
+import sys
 from pathlib import Path
+
+RAIZ_PROJETO = str(Path(__file__).resolve().parent.parent)
+if RAIZ_PROJETO not in sys.path:
+    sys.path.insert(0, RAIZ_PROJETO)
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 LOGS_DIR = BASE_DIR / "logs"
