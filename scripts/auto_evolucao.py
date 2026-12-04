@@ -15,7 +15,9 @@ def pesquisar_duckduckgo(query: str, max_resultados: int = 3) -> list:
     # User-Agent para evitar bloqueios simples
     req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'})
     try:
+        print(f"[DEBUG] Iniciando requisição para: {url}")
         html = urllib.request.urlopen(req, timeout=10).read().decode('utf-8')
+        print(f"[DEBUG] Requisição concluída. Tamanho do HTML: {len(html)} bytes")
         # Extrai snippets de resultado
         snippets = re.findall(r'<a class="result__snippet[^>]*>(.*?)</a>', html, re.IGNORECASE | re.DOTALL)
         # Limpa tags HTML restantes
