@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-04T01:41:32.296876+00:00",
+  "atualizado_em": "2026-12-04T02:31:26.851858+00:00",
   "padroes": [
     {
       "id": "midia_roteador_direto",
@@ -30,14 +30,14 @@
     }
   ],
   "commits_recentes": [
-    "77fab6f feat(contexto): integra RTK, context-mode e headroom no core do Kael",
-    "0ae7cdd fix(router): captura pedidos naturais de imagem e video em kael_apps_router.py",
-    "1c9f4c8 feat(KaelAssist): adiciona atalhos de midia externa sem sobrecarregar a UI",
-    "d1e85ed fix: registra rotas /kael/media antes do app.run em api_server.py",
-    "e492936 feat: rota de midia e renderizacao de imagens e videos na interface web do Kael",
-    "51babc5 feat: ferramentas de criacao de imagem e video integradas ao Kael",
-    "017f962 fix: compacta caminhos no indice semantico para preservar regras completas no prompt",
-    "d691f82 fix: prioriza arquivos do projeto ativo no ranqueamento semantico do prompt"
+    "e73aa88 fix(resumo_status): usa importacao qualificada scripts.diagnostico_kael",
+    "8cfdaef feat(skills): injeta skills relevantes sob demanda no ceo_ai em formato compacto",
+    "c8f6211 feat(skills): adiciona catalogo de skills leves em data/skills_kael.json e consulta no roteador",
+    "13a9b02 fix(automacao): garante raiz do projeto no sys.path ao executar direto",
+    "5140453 feat(automacao): adiciona rotina unificada automacao_kael, widget Kael_Auto.sh e gatilho no roteador",
+    "9e004c4 feat(padroes): conecta catalogo de padroes no roteador e no ceo_ai sob demanda",
+    "934fa49 feat(padroes): adiciona extrator de padroes e catalogo em data/padroes_extraidos.json",
+    "77fab6f feat(contexto): integra RTK, context-mode e headroom no core do Kael"
   ],
   "aprendizados_locais": [
     {

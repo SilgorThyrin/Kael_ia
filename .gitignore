@@ -11,6 +11,8 @@
 *.sqlite
 *.sqlite3
 kael_memoria_longo_prazo.db
+kael_server.log
+kael_memory.db
 
 # Cache e Ambientes Virtuais
 __pycache__/
@@ -28,17 +30,13 @@ Thumbs.db
 *.swp
 *.swo
 
-# Chaves de API e Dados Sensíveis (se houver)
+# Chaves de API e Dados Sensíveis
 .env
 *.key
 arquivos-de-inteligencia/
 
 # Diretórios de Sandbox e Testes Temporários
 sandbox_testes/temp_*
-config_apis.json
-config_apis.template.json
-config_apis.json
-config_apis.template.json
 config_apis.json
 config_apis.template.json
 
@@ -48,7 +46,6 @@ config_apis.template.json
 *.tmp
 *.wav
 *.m4a
-*.log
 
 # Build Android / Termux
 android_assist/build_termux/
@@ -57,21 +54,34 @@ android_assist/build_termux/
 *.dex
 *.class
 
-# Dados locais, históricos e configurações sensíveis
+# ==========================================
+# DADOS LOCAIS, VOLÁTEIS E DE ESTADO (KAEL)
+# ==========================================
 config/*.local.json
+
+# Ignorar TUDO em data/ por padrão...
+data/*
+
+# ...EXCETO as configurações base e skills que DEVEM ser versionadas:
+!data/skills_kael.json
+!data/modelos_aprovados.json
+!data/padroes_extraidos.json
+!data/tarefas.json
+!data/luau_drafts/
+
+# Reforço para arquivos de estado volátil específicos
 data/chat_historico.json
-data/ultimas_mensagens.json
+data/ultimas_mensagens*.json
 data/pending_actions.json
 data/permissoes_kael.json
 data/turn_state.json
 data/contexto_curto.json
 data/fila_pc.json
-__pycache__/
-*.pyc
-data/ultimas_mensagens*.json
-kael_server.log
-kael_memory.db
-data/ultimas_mensagens*.json
-kael_server.log
-kael_memory.db
 data/estado_conversa.json
+data/aprendizado_kael.json
+data/aviso_online.json
+data/diario_consciencia.jsonl
+data/mapa_semantico.json
+data/perfil_hardware.json
+data/diario/
+data/media/
