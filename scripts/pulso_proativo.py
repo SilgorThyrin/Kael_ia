@@ -5,8 +5,18 @@ import time
 import hashlib
 import subprocess
 import threading
+import logging
 from pathlib import Path
 from typing import Optional
+
+# Configuração do logger específico para este módulo
+logger = logging.getLogger("PulsoProativo")
+if not logger.handlers:
+    handler = logging.StreamHandler()
+    formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+    handler.setFormatter(formatter)
+    logger.addHandler(handler)
+    logger.setLevel(logging.INFO)
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 FILA_PC = BASE_DIR / "data" / "fila_pc.json"
@@ -22,21 +32,31 @@ class PulsoProativo:
 
     def _calcular_hash_arquivo(self, caminho: Path) -> str:
         if not caminho.exists():
+            logger.debug(f"Arquivo não encontrado: {caminho}")
             return "vazio"
         try:
             return hashlib.md5(caminho.read_bytes()).hexdigest()
-        except Exception:
+        except PermissionError as e:
+            logger.error(f"Permissão negada ao ler {caminho}: {e}")
+            return "erro"
+        except Exception as e:
+            logger.error(f"Erro inesperado ao calcular hash de {caminho}: {e}")
             return "erro"
 
     def _calcular_hash_diretorio(self, diretorio: Path) -> str:
         if not diretorio.exists() or not diretorio.is_dir():
+            logger.debug(f"Diretório não encontrado ou inválido: {diretorio}")
             return "vazio"
         try:
             # Hash simples baseado nos nomes e datas de modificação dos arquivos .lua
             arquivos = sorted(diretorio.rglob("*.lua"))
             info = "".join(f"{f.name}:{f.stat().st_mtime}" for f in arquivos)
             return hashlib.md5(info.encode('utf-8')).hexdigest()
-        except Exception:
+        except PermissionError as e:
+            logger.error(f"Permissão negada ao escanear {diretorio}: {e}")
+            return "erro"
+        except Exception as e:
+            logger.error(f"Erro inesperado ao calcular hash do diretório {diretorio}: {e}")
             return "erro"
 
     def _notificar(self, titulo: str, mensagem: str):
@@ -48,9 +68,14 @@ class PulsoProativo:
                 "--content", mensagem,
                 "--priority", "default",
                 "--led-color", "00FF00"  # Verde para indicar status OK/Proativo
-            ], check=False)
-        except Exception:
-            pass  # Falha silenciosa se o termux-notification não estiver disponível
+            ], check=False, timeout=10)
+            logger.info(f"Notificação enviada: {titulo}")
+        except FileNotFoundError:
+            logger.warning("termux-notification não encontrado. Verifique se o pacote está instalado.")
+        except subprocess.TimeoutExpired:
+            logger.error("Timeout ao enviar notificação termux-notification.")
+        except Exception as e:
+            logger.error(f"Falha ao enviar notificação: {e}")
 
     def _loop_de_vigilancia(self):
         """Loop principal que roda em background."""
