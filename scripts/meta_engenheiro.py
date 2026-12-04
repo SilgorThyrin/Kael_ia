@@ -1,4 +1,4 @@
-"""Modo Meta-Engenheiro do Kael: Auto-aprimoramento usando API validada (versão robusta)."""
+"""Modo Meta-Engenheiro do Kael: Auto-aprimoramento com Fallback Automático de APIs."""
 from __future__ import annotations
 import os, sys, json, shutil, subprocess, requests
 from pathlib import Path
@@ -9,30 +9,29 @@ SANDBOX_DIR = BASE_DIR / "sandbox_meta"
 APRENDIZADO_FILE = BASE_DIR / "data" / "aprendizado_kael.json"
 API_FUNCIONAL_FILE = BASE_DIR / "data" / "api_funcional.json"
 
-def obter_config_api_real() -> dict:
+def obter_lista_apis_funcionais() -> list:
+    """Retorna todas as APIs funcionais com chaves reais, ignorando case."""
+    """Retorna todas as APIs funcionais com suas chaves reais, prontas para fallback."""
     if not API_FUNCIONAL_FILE.exists():
-        return {}
+        return []
     try:
         with open(API_FUNCIONAL_FILE, "r", encoding="utf-8") as f:
             dados = json.load(f)
-            melhor = dados.get("melhor_combinacao", {})
-            provedor = melhor.get("provedor", "groq")
-            modelo = melhor.get("modelo", "llama-3.3-70b-versatile")
+            todas = dados.get("todas_funcionais", [])
             
+            # Enriquece a lista com a chave real do config_apis.json
             config_raiz = BASE_DIR / "config_apis.json"
             if config_raiz.exists():
                 with open(config_raiz, "r", encoding="utf-8") as cf:
                     config = json.load(cf)
                     providers = config.get("providers", {})
-                    if provedor in providers:
-                        return {
-                            "api_key": providers[provedor].get("api_key", ""),
-                            "base_url": providers[provedor].get("base_url", "https://api.groq.com/openai/v1/chat/completions"),
-                            "modelo": modelo
-                        }
+                    for item in todas:
+                        provedor = item.get("provedor")
+                        if provedor in providers:
+                            item["api_key"] = providers[provedor].get("api_key", "")
+            return todas
     except Exception:
-        pass
-    return {}
+        return []
 
 def criar_sandbox() -> Path:
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -48,12 +47,11 @@ def analisar_codigo_com_ia_externa(modulo_alvo: str, objetivo: str) -> str:
     if not caminho_modulo.exists():
         return json.dumps({"analise": f"Arquivo não encontrado: {modulo_alvo}", "patches": []})
     
-    api_cfg = obter_config_api_real()
-    if not api_cfg or not api_cfg.get("api_key"):
-        return json.dumps({"analise": "Nenhuma API funcional. Rode testar_ias.py.", "patches": []})
+    apis_funcionais = obter_lista_apis_funcionais()
+    if not apis_funcionais:
+        return json.dumps({"analise": "Nenhuma API funcional encontrada. Rode testar_ias.py.", "patches": []})
 
     codigo_atual = caminho_modulo.read_text(encoding="utf-8")
-    url = api_cfg["base_url"].rstrip("/") + "/chat/completions"
     
     prompt = f"""Você é um engenheiro de software sênior.
 MÓDULO: {modulo_alvo} | OBJETIVO: {objetivo}
@@ -75,19 +73,38 @@ RESPOSTA (JSON estrito, sem markdown):
     }}
   ]
 }}"""
+
+    ultimo_erro = "Nenhuma tentativa foi feita."
     
-    try:
-        resp = requests.post(url, headers={"Authorization": f"Bearer {api_cfg['api_key']}", "Content-Type": "application/json"},
-                             json={"model": api_cfg["modelo"], "messages": [{"role": "user", "content": prompt}], 
-                                   "temperature": 0.2, "max_tokens": 1500, "response_format": {"type": "json_object"}}, timeout=60)
-        resp.raise_for_status()
-        return resp.json()["choices"][0]["message"]["content"]
-    except Exception as e:
-        return json.dumps({"analise": f"Erro de conexão API: {e}", "patches": []})
+    # Tenta cada API funcional até uma dar certo (Fallback Automático)
+    for api_cfg in apis_funcionais:
+        api_key = api_cfg.get("api_key")
+        base_url = api_cfg.get("base_url", "https://api.groq.com/openai/v1/chat/completions")
+        modelo = api_cfg.get("modelo", "llama-3.3-70b-versatile")
+        provedor = api_cfg.get("provedor", "desconhecido")
+        
+        if not api_key:
+            continue
+            
+        url = base_url.rstrip("/") + "/chat/completions"
+        print(f"   🔄 Tentando com: {provedor.upper()} ({modelo})...")
+        
+        try:
+            resp = requests.post(url, headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+                                 json={"model": modelo, "messages": [{"role": "user", "content": prompt}], 
+                                       "temperature": 0.2, "max_tokens": 1500, "response_format": {"type": "json_object"}}, timeout=60)
+            resp.raise_for_status()
+            print(f"   ✅ Sucesso com {provedor.upper()}!")
+            return resp.json()["choices"][0]["message"]["content"]
+        except Exception as e:
+            ultimo_erro = f"Falha em {provedor}: {str(e)[:60]}"
+            print(f"   ⚠️ {ultimo_erro}. Tentando próximo provedor...")
+            continue
+            
+    return json.dumps({"analise": f"Todas as APIs falharam. Último erro: {ultimo_erro}", "patches": []})
 
 def aplicar_patches_em_sandbox(sandbox: Path, modulo_alvo: str, patches_json: str) -> list:
     try:
-        # Limpa markdown se a IA insistir em colocar ```json ... ```
         clean_json = patches_json.strip()
         if clean_json.startswith("```"):
             clean_json = clean_json.split("```json", 1)[-1].split("```", 1)[0].strip()
@@ -103,18 +120,15 @@ def aplicar_patches_em_sandbox(sandbox: Path, modulo_alvo: str, patches_json: st
     codigo = caminho_modulo.read_text(encoding="utf-8")
     patches_raw = dados.get("patches", [])
     
-    # Validação robusta: garante que patches é uma lista
     if not isinstance(patches_raw, list):
         resultados.append({"status": "⚠️", "descricao": f"Formato de patches inesperado: {type(patches_raw)}"})
         return resultados
-    
     if not patches_raw:
         resultados.append({"status": "⚠️", "descricao": "A IA não sugeriu nenhum patch de código."})
         return resultados
 
     patches_aplicados = 0
     for i, patch in enumerate(patches_raw):
-        # Validação de tipo: garante que patch é um dicionário
         if not isinstance(patch, dict):
             resultados.append({"status": "⚠️", "descricao": f"Patch {i+1} não é um dicionário: {type(patch)}"})
             continue
@@ -123,7 +137,6 @@ def aplicar_patches_em_sandbox(sandbox: Path, modulo_alvo: str, patches_json: st
         depois = patch.get("codigo_depois", "").strip()
         descricao = patch.get("descricao", f"patch {i+1}")
         
-        # Tenta encontrar o bloco exato
         if antes and depois and antes in codigo:
             codigo = codigo.replace(antes, depois, 1)
             patches_aplicados += 1
@@ -153,24 +166,18 @@ def registrar_aprendizado(modulo: str, objetivo: str, resultados: list, sucesso:
     APRENDIZADO_FILE.write_text(json.dumps(dados, indent=2, ensure_ascii=False), encoding="utf-8")
 
 def meta_engenheiro(modulo_alvo: str, objetivo: str, modo_autonomo: bool = False) -> str:
-    print(f"\n{'='*70}\n🧬 KAEL META-ENGENHEIRO INICIADO\n{'='*70}")
+    print(f"\n{'='*70}\n🧬 KAEL META-ENGENHEIRO INICIADO (Com Fallback Automático)\n{'='*70}")
     print(f"🎯 Módulo: {modulo_alvo}\n📋 Objetivo: {objetivo}\n🔒 Autônomo: {'SIM' if modo_autonomo else 'NÃO'}")
     
-    api_cfg = obter_config_api_real()
-    if not api_cfg:
-        print("\n⚠️ AVISO: Nenhuma API funcional encontrada. Execute: python3 scripts/testar_ias.py")
-        return "❌ Falha: Configuração de API inválida."
-
     print("\n[1/4] Criando sandbox isolado...")
     sandbox = criar_sandbox()
     
-    print("\n[2/4] IA Externa analisando o módulo...")
+    print("\n[2/4] IA Externa analisando o módulo (com fallback)...")
     sugestoes_json = analisar_codigo_com_ia_externa(modulo_alvo, objetivo)
     
     print("\n[3/4] Aplicando patches e validando...")
     resultados = aplicar_patches_em_sandbox(sandbox, modulo_alvo, sugestoes_json)
     
-    # Sucesso se houver pelo menos um ✅ e nenhum ❌ crítico de compilação
     tem_sucesso = any("✅" in r.get("status", "") for r in resultados)
     tem_falha_critica = any("❌" in r.get("status", "") and "py_compile" in r.get("descricao", "") for r in resultados)
     sucesso = tem_sucesso and not tem_falha_critica
@@ -191,7 +198,7 @@ def meta_engenheiro(modulo_alvo: str, objetivo: str, modo_autonomo: bool = False
         return f"✅ Melhoria aplicada com sucesso em {modulo_alvo}!"
     else:
         registrar_aprendizado(modulo_alvo, objetivo, resultados, "pendente")
-        return f"💡 Sugestão pronta e validada em: {sandbox / modulo_alvo}\n   Para aplicar manualmente: cp {sandbox / modulo_alvo} {BASE_DIR / modulo_alvo}"
+        return f"💡 Sugestão pronta e validada em: {sandbox / modulo_alvo}\n   Para aplicar: cp {sandbox / modulo_alvo} {BASE_DIR / modulo_alvo}"
 
 if __name__ == "__main__":
     if len(sys.argv) < 3:
