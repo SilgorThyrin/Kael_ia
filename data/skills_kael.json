@@ -1,0 +1,45 @@
+{
+  "versao": 1,
+  "skills": [
+    {
+      "id": "verificacao_antes_de_fechar",
+      "nome": "Verificação Antes de Fechar",
+      "gatilhos": ["fechar", "validar", "compilar", "testar", "entrega"],
+      "passos": [
+        "Rodar py_compile nos arquivos Python alterados ou validador de scripts do projeto.",
+        "Confirmar saúde da API na porta 8000 (/health) quando houver mudança no servidor ou rotas.",
+        "Registrar aprendizados úteis via scripts/extrair_padroes.py quando um novo padrão se consolidar."
+      ]
+    },
+    {
+      "id": "diagnostico_contexto_e_ram",
+      "nome": "Higiene de Contexto e RAM",
+      "gatilhos": ["contexto", "ram", "memoria", "memória", "8080", "2048", "lento"],
+      "passos": [
+        "Manter margem livre (Headroom) nos prompts enviados ao motor local (-c 2048) e à API.",
+        "Comprimir logs/saídas longas (RTK) e sanear retornos de ferramentas (context-mode).",
+        "Manter o motor 8080 em repouso quando não estiver em uso ativo para preservar RAM disponível."
+      ]
+    },
+    {
+      "id": "aethelgard_luau_seguro",
+      "nome": "Ecos de Aethelgard (Luau Seguro)",
+      "gatilhos": ["aethelgard", "luau", "roblox", "mountservice", "fasttravelservice", "knit"],
+      "passos": [
+        "Trabalhar os arquivos do jogo em ~/Projetos/Ecos_de_Aethelgard, separado de ~/Kael_ia.",
+        "Validar sintaxe e estrutura dos scripts antes de espelhar ou enfileirar para o PC.",
+        "Entregar código Luau modular, claro e pronto para integração."
+      ]
+    },
+    {
+      "id": "midia_sem_travar_ui",
+      "nome": "Mídia Direta e UI Leve",
+      "gatilhos": ["imagem", "vídeo", "video", "midia", "mídia", "kaelassist", "galeria"],
+      "passos": [
+        "Encaminhar pedidos naturais de imagem e vídeo direto no roteador para ferramenta_midia.",
+        "Salvar arquivos em data/media/ e espelhar em /sdcard/DCIM/KaelMidia/.",
+        "Abrir mídia via atalho/visualizador externo sem decodificar bitmaps pesados dentro da lista."
+      ]
+    }
+  ]
+}
