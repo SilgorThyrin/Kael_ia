@@ -2,7 +2,7 @@
 import json
 import sqlite3
 from pathlib import Path
-import diagnostico_kael as diag
+from scripts import diagnostico_kael as diag
 
 BASE_DIR = Path.home() / "Kael_ia"
 
