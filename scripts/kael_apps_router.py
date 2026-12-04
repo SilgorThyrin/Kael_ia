@@ -382,6 +382,10 @@ def _processar_unico_comando(raw: str, permitir_estado: bool = True) -> str:
         from scripts.consciencia_kael import formatar_estado_consciencia
         return formatar_estado_consciencia()
 
+    if any(k in low for k in ("heartbeat", "o que voce viu", "o que você viu", "pulso do kael")):
+        from scripts.heartbeat_kael import executar_heartbeat
+        return executar_heartbeat()
+
     if any(k in low for k in ("auditoria enxuta", "limpar backups", "rotacionar backups")):
         from scripts.auditoria_enxuta import rotacionar_backups_e_logs
         return rotacionar_backups_e_logs()
