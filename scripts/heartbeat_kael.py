@@ -1,10 +1,8 @@
-"""Heartbeat leve estilo OpenClaw para o Kael no Termux."""
+"""Heartbeat e identidade enxuta estilo OpenClaw para o Kael no Termux."""
 
 from __future__ import annotations
 
-import json
 import sys
-import time
 from datetime import datetime
 from pathlib import Path
 
@@ -13,8 +11,22 @@ if RAIZ_PROJETO not in sys.path:
     sys.path.insert(0, RAIZ_PROJETO)
 
 BASE_DIR = Path(RAIZ_PROJETO)
-AVISO_PATH = BASE_DIR / "data" / "aviso_online.json"
 DIARIO_DIR = BASE_DIR / "data" / "diario"
+SOUL_PATH = BASE_DIR / "SOUL.md"
+
+
+def resumo_soul_compacto(max_chars: int = 280) -> str:
+    if not SOUL_PATH.exists():
+        return ""
+    linhas = [
+        ln.strip("- ").strip()
+        for ln in SOUL_PATH.read_text(encoding="utf-8").splitlines()
+        if ln.strip().startswith("-")
+    ]
+    if not linhas:
+        return ""
+    txt = "Diretrizes Kael: " + " | ".join(linhas)
+    return txt[:max_chars]
 
 
 def executar_heartbeat() -> str:

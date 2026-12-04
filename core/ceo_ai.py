@@ -112,6 +112,10 @@ class CEOOrchestrator:
             try:
                 from scripts.extrair_padroes import formatar_padroes_kael
                 bloco_padroes = formatar_padroes_kael(compacto=True)
+                from scripts.heartbeat_kael import resumo_soul_compacto
+                soul_txt = resumo_soul_compacto()
+                if soul_txt:
+                    bloco_padroes = f"{soul_txt}\n{bloco_padroes}"
                 from scripts.skills_kael import skills_para_prompt
                 bloco_skills = skills_para_prompt(prompt, max_skills=2)
                 if bloco_skills:
