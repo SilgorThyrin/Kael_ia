@@ -104,3 +104,34 @@ Se você (IA) está lendo este arquivo para melhorar o Kael, siga este protocolo
 3. **Gere patches** que sejam compatíveis com Python 3.10+ e não quebrem a arquitetura híbrida ou as regras de sanitização.
 4. **Respeite o Sandbox**: Nunca sugira alterações diretas em arquivos de produção sem passar pelo fluxo de validação do `meta_engenheiro.py`.
 5. **Registre o Aprendizado**: Sempre atualize `data/aprendizado_kael.json` com o resultado da sua intervenção (sucesso ou falha).
+
+---
+
+## 🐘 6. OpenSet-LLM: O Cérebro de Elefante (Windows Only)
+
+O **OpenSet-LLM** é um motor de inferência que roda modelos de 27B parâmetros **apenas em CPU** (sem GPU), usando apenas 8GB de RAM. Ele é instalado automaticamente pelo instalador inteligente do Kael quando detecta um PC Windows com CPU compatível (AVX-512).
+
+### Como Funciona no Ecossistema:
+- **No Celular (Android):** Incompatível (CPU ARM não tem AVX-512). Usa `llama.cpp` com modelos 0.5B/1.5B.
+- **No PC (Windows):** O instalador detecta CPU moderna + 8GB RAM e oferece instalar o OpenSet-LLM.
+- **API:** Expõe endpoint OpenAI-compatible em `http://127.0.0.1:8000/v1`.
+- **Vantagem:** Libera 100% da GPU (GTX 1060) para o Roblox Studio enquanto a IA roda na CPU.
+
+### Configuração no `config_apis.json`:
+```json
+"openset_local_pc": {
+  "base_url": "http://127.0.0.1:8000/v1",
+  "api_key": "local-no-need",
+  "model": "qwen-27b-ternary"
+}
+```
+
+### Prioridade no Fallback:
+1. Groq (rápido, tarefas médias)
+2. OpenSet Local PC (27B, tarefas complexas de código)
+3. Gemini/NVIDIA (backup em nuvem)
+
+### Arquivos Relacionados:
+- `scripts/instalar_openset_windows.ps1`: Instala o OpenSet no Windows.
+- `scripts/installador_inteligente_kael.py`: Detecta compatibilidade e oferece instalação.
+- `iniciar_openset.bat`: Inicia o servidor OpenSet local.
