@@ -8,6 +8,42 @@ from flask import Blueprint, request, jsonify
 chat_bp = Blueprint("chat_bp", __name__)
 
 
+
+def _roteador_intencao_kael(user_msg: str) -> str:
+    """Classifica a intenção: 'acao' (executar), 'comando' (ja existe /), ou 'conversa'."""
+    if not user_msg:
+        return "conversa"
+    msg = (user_msg or "").strip()
+    # Se já começa com /, deixa o dispatcher original decidir
+    if msg.startswith("/"):
+        return "comando"
+    msg_low = msg.lower()
+    # Verbos de ação forte que indicam "faça isso"
+    verbos_acao = (
+        "crie", "cria", "implemente", "implementa", "construa", "constrói",
+        "construa", "desenvolva", "desenvolve", "faça um", "faz um", "faca um",
+        "gere", "gera", "escreva", "escreve", "monte", "monta", "codifique",
+        "programar", "programar em", "build", "automatize", "corrija o",
+        "corrija meu", "resolva o", "melhore o", "refatore", "otimize o",
+        "pesquise sobre", "crie para", "implemente para"
+    )
+    # Palavras de domínio técnico (indicam tarefa concreta, não bate-papo)
+    tecnicos = (
+        "arquivo", "script", "código", "codigo", "projeto", "sistema",
+        "módulo", "modulo", "função", "funcao", "classe", "api", "endpoint",
+        "banco de dados", "database", "jogo", "game", "aplicativo", "app",
+        "luau", "python", "godot", "roblox", "servidor", "bot", "plugin",
+        "rota", "hook", "watchdog", "teste", "testes"
+    )
+    tem_verbo = any(v in msg_low for v in verbos_acao)
+    tem_tecnico = any(t in msg_low for t in tecnicos)
+    if tem_verbo and tem_tecnico:
+        return "acao"
+    # Mensagens muito curtas provavelmente são conversa
+    if len(msg.split()) < 4:
+        return "conversa"
+    return "conversa"
+
 def register_chat_routes(app, ns: dict):
     globals().update(ns)
 
@@ -140,6 +176,24 @@ def register_chat_routes(app, ns: dict):
                 pass
         _append_chat_historico_json("user", user_message)
         # DISPATCHER: comandos de registry têm prioridade sobre apps router
+        # === ROTEADOR DE INTENÇÃO (autonomia nativa) ===
+        _int_kael = _roteador_intencao_kael(user_message)
+        if _int_kael == "acao":
+            try:
+                from agents.react_loop import executar as _react_exec
+                _res_react = _react_exec(user_message)
+                _append_chat_historico_json("assistant", _res_react)
+                return jsonify({
+                    "reply": _res_react,
+                    "response": _res_react,
+                    "pending_approvals": 0,
+                    "autonomo": True,
+                    "intencao": "acao",
+                })
+            except Exception as _e_react:
+                # Fallback silencioso: segue para o fluxo normal se ReAct falhar
+                pass
+        # === FIM ROTEADOR ===
         _cmd_reg_pre = _despachar_registry(user_message, ctx, registry)
         if _cmd_reg_pre:
             _append_chat_historico_json("assistant", _cmd_reg_pre["response"])
