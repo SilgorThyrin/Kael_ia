@@ -783,6 +783,9 @@ try:
     for _k in _AUTO_CMDS2:
         registry.commands[_k] = _AUTO_CMDS2[_k]
     print(f"[FORCE-FIX] autonomous re-registrado: {sorted(_AUTO_CMDS2.keys())}")
+    from tools.cmd_autonomo import COMMANDS as _AUTONOMO_CMDS2
+    registry.commands.update(_AUTONOMO_CMDS2)
+    print(f"[AUTONOMO] registrado: {sorted(_AUTONOMO_CMDS2.keys())}")
 except Exception as _e:
     print(f"[FORCE-FIX] falhou: {_e}")
 
