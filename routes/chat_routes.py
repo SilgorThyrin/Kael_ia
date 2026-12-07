@@ -11,7 +11,8 @@ chat_bp = Blueprint("chat_bp", __name__)
 
 
 import json as _json_aux
-from pathlib import Path as _P_aux
+from pathlib import Path
+from core.resource_dashboard import get_status_completo, formatar_para_humano as _P_aux
 
 ESTADO_AUTONOMO = _P_aux(__file__).resolve().parent.parent / "data" / "ultimo_autonomo.json"
 
@@ -200,6 +201,17 @@ def register_chat_routes(app, ns: dict):
                 pass
         _append_chat_historico_json("user", user_message)
         # DISPATCHER: comandos de registry têm prioridade sobre apps router
+
+        # Handler direto para /status (usa dashboard real)
+        if user_message.strip().lower() == "/status":
+            try:
+                status = get_status_completo()
+                texto = formatar_para_humano(status)
+                _append_chat_historico_json("assistant", texto)
+                return jsonify({"reply": texto, "response": texto, "pending_approvals": 0})
+            except Exception as e:
+                pass  # fallback para o LLM
+
         # === ROTEADOR DE INTENÇÃO (autonomia nativa) ===
         if _eh_pergunta_status(user_message):
             _est = _ler_estado_autonomo()
