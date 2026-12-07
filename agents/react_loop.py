@@ -1,70 +1,139 @@
-"""Loop ReAct do Kael: Pensar -> Agir (via executor seguro) -> Observar -> repetir.
-Usa a API funcional com fallback. Registra tudo em aprendizado_kael.json."""
-from __future__ import annotations
-import sys, json, requests, time
+"""Loop ReAct: Pensar -> Agir -> Observar -> Repetir."""
+import json
+import sys
 from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(BASE_DIR / "skills"))
-from kael_executor import despachar
+# Adiciona diretórios ao path
+sys.path.insert(0, str(Path.home() / "Kael_ia"))
+sys.path.insert(0, str(Path.home() / "Kael_ia" / "skills"))
 
-API_FUNC = BASE_DIR / "data" / "api_funcional.json"
-CONFIG = BASE_DIR / "config_apis.json"
+from kael_executor import escrever_arquivo, executar_python, executar_comando
 
-FERRAMENTAS = """Ferramentas disponíveis (responda SEMPRE em JSON):
-- {"pensamento":"...","acao":{"tool":"ler_arquivo","args":{"caminho":"..."}}}
-- {"pensamento":"...","acao":{"tool":"escrever_arquivo","args":{"caminho":"...","conteudo":"..."}}}
-- {"pensamento":"...","acao":{"tool":"executar_python","args":{"caminho":"..."}}}
-- {"pensamento":"...","acao":{"tool":"executar_comando","args":{"nome":"ls","args":["-la"]}}}
-- Quando terminar: {"pensamento":"...","resposta_final":"..."}
-Regras: só escreva dentro de ~/Projetos ou ~/Kael_ia. Nada de shell=True/eval/exec."""
+MAX_ITERACOES = 8
+DELAY = 15  # segundos entre iterações (evita rate limit)
 
-def obter_apis() -> list:
-    try:
-        apis = json.loads(API_FUNC.read_text(encoding="utf-8")).get("todas_funcionais", [])
-        providers = json.loads(CONFIG.read_text(encoding="utf-8")).get("providers", {})
-        pl = {k.lower().strip(): v for k, v in providers.items()}
-        for a in apis:
-            p = a.get("provedor","").lower().strip()
-            if p in pl: a["api_key"] = pl[p].get("api_key","")
-        return [a for a in apis if a.get("api_key")]
-    except Exception:
-        return []
+# Prompt para o LLM
+PROMPT_SISTEMA = """Você é o Kael, um agente autônomo que executa tarefas reais.
+
+FERRAMENTAS DISPONÍVEIS:
+- escrever_arquivo(caminho, conteudo): Cria/edita arquivo
+- executar_python(caminho): Executa script Python
+- executar_comando(cmd, args): Executa comando do sistema
+
+REGRAS:
+1. Use APENAS JSON válido
+2. Caminhos absolutos: /data/data/com.termux/files/home/...
+3. Se der erro, CORRIJA e tente novamente
+4. Máximo 8 iterações
+5. SEMPRE teste o código após criar
+
+FORMATO DE RESPOSTA:
+{
+  "pensamento": "O que vou fazer e por quê",
+  "acao": "escrever_arquivo|executar_python|executar_comando",
+  "args": {...},
+  "finalizar": false
+}
+
+Quando a tarefa estiver completa:
+{
+  "pensamento": "Resumo do que foi feito",
+  "finalizar": true
+}
+"""
 
 def pensar(objetivo: str, historico: list) -> dict:
-    msgs = [{"role":"system","content":"Você é o Kael, agente autônomo. "+FERRAMENTAS},
-            {"role":"user","content":f"OBJETIVO: {objetivo}\nHISTÓRICO:\n{json.dumps(historico[-6:], ensure_ascii=False)}\nPróximo passo (JSON):"}]
-    for api in obter_apis():
-        try:
-            url = api["base_url"].rstrip("/") + "/chat/completions"
-            r = requests.post(url, headers={"Authorization":f"Bearer {api['api_key']}","Content-Type":"application/json"},
-                json={"model":api["modelo"],"messages":msgs,"temperature":0.1,"max_tokens":1200,
-                      "response_format":{"type":"json_object"}}, timeout=60)
-            r.raise_for_status()
-            return json.loads(r.json()["choices"][0]["message"]["content"])
-        except Exception:
-            continue
-    return {"resposta_final":"Todas as APIs falharam."}
+    """Chama o LLM para decidir próxima ação."""
+    try:
+        from core.api_caller import chamar_llm
+        
+        messages = [
+            {"role": "system", "content": PROMPT_SISTEMA},
+            {"role": "user", "content": f"OBJETIVO: {objetivo}\n\nHISTÓRICO:\n{json.dumps(historico, indent=2)}"}
+        ]
+        
+        resposta = chamar_llm(messages, temperature=0.3)
+        
+        # Extrai JSON da resposta
+        json_match = resposta.find('{')
+        if json_match >= 0:
+            json_str = resposta[json_match:]
+            brace_count = 0
+            for i, char in enumerate(json_str):
+                if char == '{':
+                    brace_count += 1
+                elif char == '}':
+                    brace_count -= 1
+                    if brace_count == 0:
+                        json_str = json_str[:i+1]
+                        break
+            return json.loads(json_str)
+        
+        return {"erro": "Resposta não contém JSON"}
+    except Exception as e:
+        return {"erro": f"Erro ao chamar LLM: {str(e)}"}
 
-def executar(objetivo: str, max_iter: int = 8) -> str:
-    print(f"🤖 KAEL AUTÔNOMO | Objetivo: {objetivo}\n{'='*60}")
+def executar(objetivo: str) -> dict:
+    """Executa loop ReAct completo."""
+    print(f"\n🤖 KAEL AUTÔNOMO")
+    print(f"🎯 Objetivo: {objetivo}")
+    print(f"🔄 Máximo de iterações: {MAX_ITERACOES}\n")
+    
     historico = []
-    for i in range(1, max_iter+1):
-        if i > 1: time.sleep(4)
-        passo = pensar(objetivo, historico)
-        if "resposta_final" in passo:
-            print(f"\n✅ CONCLUÍDO: {passo['resposta_final']}")
-            return passo["resposta_final"]
-        pensamento = passo.get("pensamento","")
-        acao = passo.get("acao",{})
-        print(f"\n[{i}] 💭 {pensamento}")
-        print(f"    🔧 {acao.get('tool')} {str(acao.get('args',{}))[:80]}")
-        resultado = despachar(acao.get("tool",""), acao.get("args",{}))
-        print(f"    👁️ {resultado[:150]}")
-        historico.append({"pensamento":pensamento,"acao":acao,"observacao":resultado})
-    return "⚠️ Limite de iterações atingido."
+    
+    for i in range(1, MAX_ITERACOES + 1):
+        print(f"[{i}/{MAX_ITERACOES}] 🧠 Pensando...")
+        decisao = pensar(objetivo, historico)
+        
+        if "erro" in decisao:
+            print(f"❌ Erro: {decisao['erro']}")
+            return {"success": False, "error": decisao['erro'], "iteracoes": i}
+        
+        pensamento = decisao.get("pensamento", "")
+        print(f"💭 {pensamento}")
+        
+        if decisao.get("finalizar"):
+            print(f"✅ CONCLUÍDO: {pensamento}")
+            return {"success": True, "resultado": pensamento, "iteracoes": i}
+        
+        acao = decisao.get("acao", "")
+        args = decisao.get("args", {})
+        
+        print(f"🔧 {acao}({json.dumps(args, ensure_ascii=False)[:100]})")
+        
+        # Executa a ação
+        if acao == "escrever_arquivo":
+            resultado = escrever_arquivo(args.get("caminho", ""), args.get("conteudo", ""))
+        elif acao == "executar_python":
+            resultado = executar_python(args.get("caminho", ""))
+        elif acao == "executar_comando":
+            resultado = executar_comando(args.get("cmd", ""), args.get("args", []))
+        else:
+            resultado = {"success": False, "error": f"Ação desconhecida: {acao}"}
+        
+        print(f"{'✅' if resultado.get('success') else '❌'} {json.dumps(resultado, ensure_ascii=False)[:200]}")
+        
+        # Adiciona ao histórico
+        historico.append({
+            "iteracao": i,
+            "pensamento": pensamento,
+            "acao": acao,
+            "args": args,
+            "resultado": resultado
+        })
+        
+        if i < MAX_ITERACOES:
+            import time
+            time.sleep(DELAY)
+    
+    print(f"\n⚠️ Atingiu máximo de {MAX_ITERACOES} iterações")
+    return {"success": False, "error": "Limite de iterações", "iteracoes": MAX_ITERACOES}
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        print("Uso: python3 agents/react_loop.py 'objetivo'"); sys.exit(1)
-    executar(sys.argv[1])
+        print("Uso: python3 react_loop.py 'objetivo'")
+        sys.exit(1)
+    
+    objetivo = sys.argv[1]
+    resultado = executar(objetivo)
+    print(json.dumps(resultado, indent=2, ensure_ascii=False))

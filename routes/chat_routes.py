@@ -181,7 +181,12 @@ def register_chat_routes(app, ns: dict):
         if _int_kael == "acao":
             try:
                 from agents.react_loop import executar as _react_exec
-                _res_react = _react_exec(user_message)
+                _res_dict = _react_exec(user_message)
+                if isinstance(_res_dict, dict):
+                    _ok_r = _res_dict.get('success')
+                    _res_react = ('✅ ' if _ok_r else '⚠️ ') + str(_res_dict.get('resultado', _res_dict))
+                else:
+                    _res_react = str(_res_dict)
                 _append_chat_historico_json("assistant", _res_react)
                 return jsonify({
                     "reply": _res_react,

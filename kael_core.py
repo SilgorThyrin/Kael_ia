@@ -951,6 +951,29 @@ def receber_comando():
         threading.Thread(target=_worker_sistema, daemon=True).start()
         return jsonify({"status": "executando", "comando": comando})
 
+    
+    # --- INTEGRAÇÃO COMANDO /autonomo ---
+    if t.startswith("/autonomo"):
+        partes = t.split(maxsplit=1)
+        args_lista = partes[1].split() if len(partes) > 1 else []
+        try:
+            from commands.autonomo import autonomo as handler_autonomo
+            res = handler_autonomo(ctx={}, args=args_lista, flags={})
+            
+            # Envia a resposta formatada para o chat do Kael
+            engine.adicionar_mensagem_chat("🤖 Kael Autônomo", res.get("response", "Tarefa processada."))
+            
+            return jsonify({
+                "status": res.get("status", "success"),
+                "resposta": res.get("response", ""),
+                "iteracoes": res.get("iteracoes", 0),
+                "thinking": res.get("thinking", "")
+            })
+        except Exception as e:
+            engine.adicionar_mensagem_chat("Sistema", f"❌ Erro crítico no modo autônomo: {e}")
+            return jsonify({"status": "error", "erro": str(e)}), 500
+    # --- FIM INTEGRAÇÃO ---
+
     engine.adicionar_mensagem_chat("Sistema", "Comando nao reconhecido: " + t[:60] + ". Use /ajuda.")
     return jsonify({"status": "ignorado", "comando": t})
 
