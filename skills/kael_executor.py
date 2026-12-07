@@ -32,6 +32,7 @@ def _registrar(tool, args, resultado, ok):
     AUDITORIA.write_text(json.dumps(dados, indent=2, ensure_ascii=False), encoding="utf-8")
 
 def _no_sandbox(caminho: str) -> Path:
+    caminho = os.path.expanduser(str(caminho))
     p = (BASE_DIR / caminho).resolve() if not Path(caminho).is_absolute() else Path(caminho).resolve()
     if not any(str(p).startswith(str(r)) for r in RAIZES):
         raise PermissionError(f"FORA DO SANDBOX: {p} (permitido: ~/Kael_ia e ~/Projetos)")
