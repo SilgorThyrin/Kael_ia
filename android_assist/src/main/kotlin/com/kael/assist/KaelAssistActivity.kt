@@ -30,25 +30,22 @@ import java.net.URL
 import java.util.Locale
 
 class KaelAssistActivity : Activity() {
+    private var apiRespondendo = false
+
     private fun getApiStatusDireto(): String {
         return try {
-            val url = java.net.URL("http://127.0.0.1:8000/health")
-            val conn = url.openConnection() as java.net.HttpURLConnection
-            conn.connectTimeout = 2000
-            conn.readTimeout = 2000
-            val status = if (conn.responseCode == 200) "ONLINE" else "OFFLINE"
-            conn.disconnect()
-            status
-        } catch (e: Exception) {
-            "OFFLINE"
-        }
+            val c = java.net.URL("http://127.0.0.1:8000/health").openConnection() as java.net.HttpURLConnection
+            c.connectTimeout = 2000; c.readTimeout = 2000
+            val ok = c.responseCode == 200; c.disconnect()
+            if (ok) "ONLINE" else "OFFLINE"
+        } catch (e: Exception) { "OFFLINE" }
     }
-            } catch (e: Exception) {
-                apiRespondendo = false
-                runOnUiThread {
-                    motorBadgeView?.text = "API 8000: \${getApiStatusDireto()} | Motor 8080: \${getMotorStatusText()}"
-                }
-            }
+
+    override fun onResume() {
+        super.onResume()
+        Thread {
+            val s = getApiStatusDireto()
+            runOnUiThread { motorBadgeView?.text = "API 8000: $s | Motor 8080: ${if (s == "ONLINE") "ACORDADO" else "ERRO"}" }
         }.start()
     }
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -123,6 +120,7 @@ class KaelAssistActivity : Activity() {
             setPadding(padTela, (20 * d).toInt(), padTela, padTela)
             setBackgroundColor(Color.parseColor("#090D16"))
         }
+
         val headerCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = criarFundoArredondado("#111827", "#1E293B", 20f, 2)
@@ -139,7 +137,7 @@ class KaelAssistActivity : Activity() {
             textSize = 21f
         }
         motorBadgeView = TextView(this).apply {
-            text = "API 8000: ${getApiStatusDireto()} | Motor 8080: standby"
+            text = "API 8000: verificando | Motor 8080: standby"
             setTextColor(Color.parseColor("#34D399"))
             textSize = 12f
             setPadding(0, (4 * d).toInt(), 0, (4 * d).toInt())
@@ -327,9 +325,7 @@ class KaelAssistActivity : Activity() {
                 postarKaelSleep("acordar")
             }
             mainHandler.post {
-                val apiStatus = if (apiRespondendo) "ONLINE" else "OFFLINE"
-
-                motorBadgeView?.text = "API 8000: ${getApiStatusDireto()}  |  Motor 8080: $estadoMotor"
+                motorBadgeView?.text = "API 8000: ONLINE  |  Motor 8080: $estadoMotor"
                 statusView?.text = "Kael e motor prontos."
             }
         }.start()
@@ -350,7 +346,6 @@ class KaelAssistActivity : Activity() {
                         it.write(JSONObject().put("acao", "dormir").toString())
                         it.flush()
                     }
-                apiRespondendo = true
                     c.disconnect()
                 }
             } catch (_: Exception) {}
@@ -368,9 +363,7 @@ class KaelAssistActivity : Activity() {
             garantirTermuxEPorta8000()
             val novoEstado = postarKaelSleep(acao)
             mainHandler.post {
-                val apiStatus = if (apiRespondendo) "ONLINE" else "OFFLINE"
-
-                motorBadgeView?.text = "API 8000: ${getApiStatusDireto()}  |  Motor 8080: $novoEstado"
+                motorBadgeView?.text = "API 8000: ONLINE  |  Motor 8080: $novoEstado"
                 val falhou = novoEstado.equals("ERRO", ignoreCase = true) || novoEstado.isBlank()
                 val msgVoz = when {
                     falhou -> "Não consegui confirmar o estado do motor 8080 ($novoEstado). Verifique o Termux."
@@ -575,14 +568,12 @@ class KaelAssistActivity : Activity() {
             }
             val est = consultarEstadoMotor()
             mainHandler.post {
-                val apiStatus = if (apiRespondendo) "ONLINE" else "OFFLINE"
-
-                motorBadgeView?.text = "API 8000: ${getApiStatusDireto()}  |  Motor 8080: $est"
+                motorBadgeView?.text = "API 8000: ONLINE  |  Motor 8080: $est"
                 statusView?.text = "Kael respondeu."
                 anexarMensagemChat("Kael", resp)
                 if (ttsPronto) {
                     tts?.speak(
-                        resp.replace(Regex("[*#`_]+"), "").replace(Regex("\\n+"), ". ").take(400),
+                        resp.replace(Regex("[*#`]+"), "").take(500),
                         TextToSpeech.QUEUE_FLUSH,
                         null,
                         "kael_reply"
@@ -631,22 +622,4 @@ class KaelAssistActivity : Activity() {
         }
     }
 
-
-    private fun executarEvolucaoTermux(topico: String) {
-        Thread {
-            try {
-                val cmd = "python3 ~/Kael_ia/scripts/auto_evolucao.py \"\$topico\""
-                val process = Runtime.getRuntime().exec(arrayOf("sh", "-c", cmd))
-                val result = process.inputStream.bufferedReader().readText()
-                mainHandler.post {
-                    anexarMensagemChat("Kael", "Evolução registrada: \$result")
-                    if (ttsPronto) tts?.speak("Pesquisa concluída e aprendizados salvos.", TextToSpeech.QUEUE_FLUSH, null, "kael_evolucao")
-                }
-            } catch (e: Exception) {
-                mainHandler.post {
-                    anexarMensagemChat("Kael", "Falha ao executar evolução: \${e.message}")
-                }
-            }
-        }.start()
-    }
 }
