@@ -2,6 +2,10 @@ package com.kael.assist
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -16,25 +20,40 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.view.Gravity
-import android.widget.Button
-import android.widget.EditText
-import android.widget.LinearLayout
-import android.widget.ScrollView
-import android.widget.TextView
+import android.view.View
+import android.view.animation.AlphaAnimation
+import android.widget.*
 import org.json.JSONObject
 import java.io.BufferedReader
+import java.io.File
 import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 
 class KaelAssistActivity : Activity() {
-    private var apiRespondendo = false
+    private var conversaAtualId: Long = 1
+    private var db: KaelDatabase? = null
+    private var mensagensCarregadas = false
+    private val mainHandler = Handler(Looper.getMainLooper())
+
+    private var statusBadge: TextView? = null
+    private var chatContainer: LinearLayout? = null
+    private var chatScrollView: ScrollView? = null
+    private var inputPrompt: EditText? = null
+    private var recognizer: SpeechRecognizer? = null
+    private var tts: TextToSpeech? = null
+    private var ttsPronto = false
+    private var typingIndicator: TextView? = null
+
+    private val prefs by lazy { getSharedPreferences("kael_assist", Context.MODE_PRIVATE) }
 
     private fun getApiStatusDireto(): String {
         return try {
-            val c = java.net.URL("http://127.0.0.1:8000/health").openConnection() as java.net.HttpURLConnection
+            val c = URL("http://127.0.0.1:8000/health").openConnection() as HttpURLConnection
             c.connectTimeout = 2000; c.readTimeout = 2000
             val ok = c.responseCode == 200; c.disconnect()
             if (ok) "ONLINE" else "OFFLINE"
@@ -45,42 +64,27 @@ class KaelAssistActivity : Activity() {
         super.onResume()
         Thread {
             val s = getApiStatusDireto()
-            runOnUiThread { motorBadgeView?.text = "API 8000: $s | Motor 8080: ${if (s == "ONLINE") "ACORDADO" else "ERRO"}" }
+            runOnUiThread {
+                statusBadge?.text = "🟢 API ONLINE" 
+                if (!mensagensCarregadas) {
+                    carregarConversaAtual()
+                    mensagensCarregadas = true
+                }
+            }
         }.start()
     }
-    private val mainHandler = Handler(Looper.getMainLooper())
-    private var statusView: TextView? = null
-    private var motorBadgeView: TextView? = null
-    private var chatContainer: LinearLayout? = null
-    private var chatScrollView: ScrollView? = null
-    private var inputPrompt: EditText? = null
-    private var recognizer: SpeechRecognizer? = null
-    private var tts: TextToSpeech? = null
-    private var ttsPronto = false
 
-    private fun criarFundoArredondado(
-        corFundo: String,
-        corBorda: String? = null,
-        raioDp: Float = 24f,
-        bordaPx: Int = 2
-    ): GradientDrawable {
+    private fun criarFundoArredondado(corFundo: String, corBorda: String? = null, raioDp: Float = 24f, bordaPx: Int = 2): GradientDrawable {
         val densidade = resources.displayMetrics.density
         return GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = raioDp * densidade
             setColor(Color.parseColor(corFundo))
-            if (corBorda != null) {
-                setStroke(bordaPx, Color.parseColor(corBorda))
-            }
+            if (corBorda != null) setStroke(bordaPx, Color.parseColor(corBorda))
         }
     }
 
-    private fun criarBotaoEstilizado(
-        texto: String,
-        corFundo: String,
-        corTexto: String = "#F8FAFC",
-        peso: Float = 0f
-    ): Button {
+    private fun criarBotaoEstilizado(texto: String, corFundo: String, corTexto: String = "#F8FAFC", peso: Float = 0f): Button {
         val densidade = resources.displayMetrics.density
         val padH = (12 * densidade).toInt()
         val padV = (10 * densidade).toInt()
@@ -92,18 +96,11 @@ class KaelAssistActivity : Activity() {
             background = criarFundoArredondado(corFundo, "#334155", 18f, 1)
             setPadding(padH, padV, padH, padV)
             if (peso > 0f) {
-                layoutParams = LinearLayout.LayoutParams(
-                    0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    peso
-                ).apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, peso).apply {
                     marginEnd = (6 * densidade).toInt()
                 }
             } else {
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply {
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                     marginEnd = (6 * densidade).toInt()
                 }
             }
@@ -112,46 +109,47 @@ class KaelAssistActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        db = KaelDatabase(this)
+        conversaAtualId = prefs.getLong("conversa_atual", 1)
+
         val d = resources.displayMetrics.density
         val padTela = (16 * d).toInt()
-
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(padTela, (20 * d).toInt(), padTela, padTela)
+            setPadding(padTela, (12 * d).toInt(), padTela, padTela)
             setBackgroundColor(Color.parseColor("#090D16"))
         }
 
-        val headerCard = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = criarFundoArredondado("#111827", "#1E293B", 20f, 2)
-            setPadding((16 * d).toInt(), (14 * d).toInt(), (16 * d).toInt(), (14 * d).toInt())
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = (12 * d).toInt() }
+        // ===== HEADER COMPACTO (1 linha) =====
+        val headerRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = criarFundoArredondado("#111827", "#1E293B", 16f, 2)
+            setPadding((14 * d).toInt(), (10 * d).toInt(), (14 * d).toInt(), (10 * d).toInt())
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                bottomMargin = (10 * d).toInt()
+            }
         }
 
         val titulo = TextView(this).apply {
-            text = "Kael Assist"
+            text = "Kael"
             setTextColor(Color.parseColor("#F8FAFC"))
-            textSize = 21f
-        }
-        motorBadgeView = TextView(this).apply {
-            text = "API 8000: verificando | Motor 8080: standby"
-            setTextColor(Color.parseColor("#34D399"))
-            textSize = 12f
-            setPadding(0, (4 * d).toInt(), 0, (4 * d).toInt())
-        }
-        statusView = TextView(this).apply {
-            text = "Preparando ambiente..."
-            setTextColor(Color.parseColor("#93C5FD"))
-            textSize = 13f
+            textSize = 18f
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
 
-        headerCard.addView(titulo)
-        headerCard.addView(motorBadgeView)
-        headerCard.addView(statusView)
+        statusBadge = TextView(this).apply {
+            text = "🟡 Conectando..."
+            setTextColor(Color.parseColor("#FBBF24"))
+            textSize = 11f
+            setPadding((8 * d).toInt(), (4 * d).toInt(), (8 * d).toInt(), (4 * d).toInt())
+            background = criarFundoArredondado("#1E293B", "#475569", 12f, 1)
+        }
 
+        headerRow.addView(titulo)
+        headerRow.addView(statusBadge)
+
+        // ===== CHAT =====
         chatContainer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding((10 * d).toInt(), (10 * d).toInt(), (10 * d).toInt(), (10 * d).toInt())
@@ -159,35 +157,38 @@ class KaelAssistActivity : Activity() {
         chatScrollView = ScrollView(this).apply {
             background = criarFundoArredondado("#0F172A", "#1E293B", 20f, 2)
             addView(chatContainer)
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                0,
-                1f
-            ).apply { bottomMargin = (10 * d).toInt() }
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f).apply {
+                bottomMargin = (10 * d).toInt()
+            }
         }
 
+        typingIndicator = TextView(this).apply {
+            text = "🤖 Kael está digitando..."
+            textSize = 12f
+            setTextColor(Color.parseColor("#94A3B8"))
+            setPadding((14 * d).toInt(), (8 * d).toInt(), (14 * d).toInt(), (8 * d).toInt())
+            visibility = View.GONE
+        }
+
+        // ===== INPUT + MENU =====
         val inputRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = (10 * d).toInt() }
         }
         inputPrompt = EditText(this).apply {
-            hint = "Digite uma mensagem ou comando..."
+            hint = "Mensagem ou comando..."
             setHintTextColor(Color.parseColor("#64748B"))
             setTextColor(Color.parseColor("#F8FAFC"))
             textSize = 14f
             background = criarFundoArredondado("#111827", "#334155", 18f, 2)
             setPadding((14 * d).toInt(), (11 * d).toInt(), (14 * d).toInt(), (11 * d).toInt())
-            layoutParams = LinearLayout.LayoutParams(
-                0,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                1f
-            ).apply {
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
                 marginEnd = (8 * d).toInt()
             }
+        }
+        val btnMenu = criarBotaoEstilizado("☰", "#1E293B", "#93C5FD").apply {
+            textSize = 16f
+            setOnClickListener { abrirMenuPrincipal() }
         }
         val btnEnviar = criarBotaoEstilizado("Enviar", "#2563EB", "#FFFFFF").apply {
             setOnClickListener {
@@ -199,58 +200,13 @@ class KaelAssistActivity : Activity() {
             }
         }
         inputRow.addView(inputPrompt)
+        inputRow.addView(btnMenu)
         inputRow.addView(btnEnviar)
 
-        val btns1 = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = (8 * d).toInt() }
-        }
-        val btnFalar = criarBotaoEstilizado("Falar", "#1E293B", "#E2E8F0", 1f).apply {
-            setOnClickListener { verificarPermissaoEEscutar() }
-        }
-        val btnChat = criarBotaoEstilizado("Abrir Web", "#1E293B", "#E2E8F0", 1f).apply {
-            setOnClickListener {
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("http://127.0.0.1:8000")))
-                finish()
-            }
-        }
-        val btnFechar = criarBotaoEstilizado("Fechar", "#1E293B", "#FCA5A5", 1f).apply {
-            layoutParams = (layoutParams as LinearLayout.LayoutParams).apply { marginEnd = 0 }
-            setOnClickListener { encerrarTudoAoFechar(); finish() }
-        }
-        btns1.addView(btnFalar)
-        val btnMidia = criarBotaoEstilizado("Mídia", "#1E3A8A", "#EFF6FF", 1f).apply {
-            setOnClickListener { abrirMidiaNoVisualizador("http://127.0.0.1:8000/kael/media/listar") }
-        }
-        btns1.addView(btnMidia)
-        btns1.addView(btnChat)
-        btns1.addView(btnFechar)
-
-        val btns2 = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-        }
-        val btnAcordarMotor = criarBotaoEstilizado("Acordar IA (8080)", "#065F46", "#ECFDF5", 1f).apply {
-            setOnClickListener { controlarSono("acordar") }
-        }
-        val btnDormirMotor = criarBotaoEstilizado("Dormir (0 RAM)", "#1F2937", "#CBD5E1", 1f).apply {
-            layoutParams = (layoutParams as LinearLayout.LayoutParams).apply { marginEnd = 0 }
-            setOnClickListener { controlarSono("dormir") }
-        }
-        btns2.addView(btnAcordarMotor)
-        btns2.addView(btnDormirMotor)
-
-        root.addView(headerCard)
+        root.addView(headerRow)
         root.addView(chatScrollView)
+        root.addView(typingIndicator)
         root.addView(inputRow)
-        root.addView(btns1)
-        root.addView(btns2)
         setContentView(root)
 
         tts = TextToSpeech(this) { st ->
@@ -262,7 +218,156 @@ class KaelAssistActivity : Activity() {
         acordarEIniciar()
     }
 
-    private fun anexarMensagemChat(autor: String, texto: String) {
+    // ============ MENU PRINCIPAL ============
+    private fun abrirMenuPrincipal() {
+        val estadoMotor = consultarEstadoMotor()
+        val itens = arrayOf(
+            "➕ Nova conversa",
+            "📜 Conversas antigas",
+            "💾 Exportar conversa atual",
+            "🗑 Apagar conversa atual",
+            "──────── Comandos ────────",
+            "📊 Status do sistema",
+            "❓ Ajuda",
+            "🤖 Modo Autônomo",
+            "──────── Motor IA ────────",
+            "🟢 Acordar IA (8080) [$estadoMotor]",
+            "💤 Dormir (0 RAM)",
+            "──────── Utilidades ────────",
+            "🎤 Falar (voz)",
+            "🌐 Abrir Web",
+            "🖼 Mídia",
+            "──────── Sistema ────────",
+            "❌ Fechar app"
+        )
+        AlertDialog.Builder(this)
+            .setTitle("☰ Menu Kael")
+            .setItems(itens) { dialog, idx ->
+                dialog.dismiss()
+                aoClicarMenu(idx)
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
+    private fun aoClicarMenu(idx: Int) {
+        when (idx) {
+            0 -> novaConversa()
+            1 -> listarConversasAntigas()
+            2 -> exportarConversaAtual()
+            3 -> apagarConversaAtual()
+            5 -> despacharTextoOuComando("/status")
+            6 -> despacharTextoOuComando("/ajuda")
+            7 -> { inputPrompt?.setText("/autonomo "); inputPrompt?.requestFocus() }
+            9 -> controlarSono("acordar")
+            10 -> controlarSono("dormir")
+            12 -> verificarPermissaoEEscutar()
+            13 -> { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("http://127.0.0.1:8000"))); finish() }
+            14 -> abrirMidiaNoVisualizador("http://127.0.0.1:8000/kael/media/listar")
+            16 -> { finishAffinity() }
+        }
+    }
+
+    // ============ CONVERSAS ============
+    private fun novaConversa() {
+        val input = EditText(this).apply {
+            hint = "Nome da conversa"
+            setText("Conversa ${SimpleDateFormat("dd/MM HH:mm", Locale.getDefault()).format(Date())}")
+        }
+        AlertDialog.Builder(this)
+            .setTitle("➕ Nova conversa")
+            .setView(input)
+            .setPositiveButton("Criar") { _, _ ->
+                val titulo = input.text.toString().trim().ifBlank { "Conversa sem nome" }
+                val id = db?.criarConversa(titulo) ?: 1L
+                conversaAtualId = id
+                prefs.edit().putLong("conversa_atual", id).apply()
+                chatContainer?.removeAllViews()
+                Toast.makeText(this, "✅ Nova conversa: $titulo", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
+    private fun listarConversasAntigas() {
+        val conversas = db?.listarConversas() ?: return
+        if (conversas.length() == 0) {
+            Toast.makeText(this, "Nenhuma conversa salva", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val fmt = SimpleDateFormat("dd/MM HH:mm", Locale.getDefault())
+        val itens = Array(conversas.length()) { i ->
+            val c = conversas.getJSONObject(i)
+            val ts = c.optString("atualizada_em", "0").toLongOrNull() ?: System.currentTimeMillis()
+            val atual = if (c.getLong("id") == conversaAtualId) " ▶" else ""
+            "💬 ${c.getString("titulo")} (${"${fmt.format(Date(ts))}"})$atual"
+        }
+        AlertDialog.Builder(this)
+            .setTitle("📜 Conversas antigas")
+            .setItems(itens) { dialog, idx ->
+                dialog.dismiss()
+                val c = conversas.getJSONObject(idx)
+                conversaAtualId = c.getLong("id")
+                prefs.edit().putLong("conversa_atual", conversaAtualId).apply()
+                carregarConversaAtual()
+                Toast.makeText(this, "📂 Aberta: ${c.getString("titulo")}", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
+    private fun exportarConversaAtual() {
+        val json = db?.exportarConversa(conversaAtualId) ?: return
+        try {
+            val dir = getExternalFilesDir(null)
+            val arquivo = File(dir, "conversa_${conversaAtualId}.json")
+            arquivo.writeText(json, Charsets.UTF_8)
+            Toast.makeText(this, "💾 Salvo em: ${arquivo.absolutePath}", Toast.LENGTH_LONG).show()
+        } catch (e: Exception) {
+            Toast.makeText(this, "❌ Falha ao exportar: ${e.message}", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun apagarConversaAtual() {
+        AlertDialog.Builder(this)
+            .setTitle("🗑 Apagar conversa?")
+            .setMessage("Esta conversa e todas as mensagens serão removidas.")
+            .setPositiveButton("Apagar") { _, _ ->
+                db?.deletarConversa(conversaAtualId)
+                val restantes = db?.listarConversas()
+                if (restantes != null && restantes.length() > 0) {
+                    conversaAtualId = restantes.getJSONObject(0).getLong("id")
+                } else {
+                    conversaAtualId = db?.criarConversa("Conversa Principal") ?: 1L
+                }
+                prefs.edit().putLong("conversa_atual", conversaAtualId).apply()
+                carregarConversaAtual()
+                Toast.makeText(this, "✅ Conversa apagada", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
+    // ============ CHAT ============
+    private fun carregarConversaAtual() {
+        db?.let { database ->
+            val mensagens = database.carregarMensagens(conversaAtualId)
+            chatContainer?.removeAllViews()
+            for (i in 0 until mensagens.length()) {
+                val msg = mensagens.getJSONObject(i)
+                anexarMensagemChat(msg.getString("autor"), msg.getString("texto"), salvar = false)
+            }
+        }
+    }
+
+    private fun copiarParaClipboard(texto: String) {
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val clip = ClipData.newPlainText("Kael", texto)
+        clipboard.setPrimaryClip(clip)
+        Toast.makeText(this, "📋 Copiado!", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun anexarMensagemChat(autor: String, texto: String, salvar: Boolean = true) {
         val d = resources.displayMetrics.density
         val ehUsuario = autor == "Tu"
         val limpo = texto.replace(Regex("[*`]+"), "").trim()
@@ -273,33 +378,41 @@ class KaelAssistActivity : Activity() {
             background = criarFundoArredondado(
                 if (ehUsuario) "#1D4ED8" else "#1E293B",
                 if (ehUsuario) "#3B82F6" else "#334155",
-                16f,
-                1
+                16f, 1
             )
             setPadding((14 * d).toInt(), (10 * d).toInt(), (14 * d).toInt(), (10 * d).toInt())
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                 bottomMargin = (8 * d).toInt()
             }
+            setTextIsSelectable(true)
+            setOnLongClickListener {
+                copiarParaClipboard(texto)
+                true
+            }
         }
+        val anim = AlphaAnimation(0f, 1f).apply { duration = 300 }
+        bolha.startAnimation(anim)
         chatContainer?.addView(bolha)
+        if (salvar) db?.salvarMensagem(conversaAtualId, autor, texto)
         if (!ehUsuario) {
             extrairReferenciasMidia(texto).forEach { ref ->
                 val nome = ref.substringAfterLast("/")
-                val rotulo = if (nome.lowercase(Locale.ROOT).endsWith(".mp4")) "Abrir Vídeo: $nome" else "Abrir Imagem: $nome"
+                val rotulo = if (nome.lowercase(Locale.ROOT).endsWith(".mp4")) "▶ Vídeo: $nome" else "🖼 Imagem: $nome"
                 val btnAbrir = criarBotaoEstilizado(rotulo, "#0F172A", "#93C5FD").apply {
-                    layoutParams = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                    ).apply { bottomMargin = (8 * d).toInt() }
+                    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+                        bottomMargin = (8 * d).toInt()
+                    }
                     setOnClickListener { abrirMidiaNoVisualizador(ref) }
                 }
                 chatContainer?.addView(btnAbrir)
             }
         }
         chatScrollView?.post { chatScrollView?.fullScroll(ScrollView.FOCUS_DOWN) }
+    }
+
+    private fun mostrarTypingIndicator(mostrar: Boolean) {
+        typingIndicator?.visibility = if (mostrar) View.VISIBLE else View.GONE
+        if (mostrar) chatScrollView?.post { chatScrollView?.fullScroll(ScrollView.FOCUS_DOWN) }
     }
 
     private fun despacharTextoOuComando(txt: String) {
@@ -314,8 +427,8 @@ class KaelAssistActivity : Activity() {
         }
     }
 
+    // ============ MOTOR / BACKEND ============
     private fun acordarEIniciar() {
-        statusView?.text = "Acordando Kael e motor 8080..."
         Thread {
             garantirTermuxEPorta8000()
             val estadoAtual = consultarEstadoMotor()
@@ -325,52 +438,21 @@ class KaelAssistActivity : Activity() {
                 postarKaelSleep("acordar")
             }
             mainHandler.post {
-                motorBadgeView?.text = "API 8000: ONLINE  |  Motor 8080: $estadoMotor"
-                statusView?.text = "Kael e motor prontos."
+                statusBadge?.text = if (estadoMotor.equals("ACORDADO", ignoreCase = true)) "🟢 API ONLINE" else "🟡 API OFFLINE"
             }
         }.start()
     }
 
-    private fun encerrarTudoAoFechar() {
-        Thread {
-            try {
-                if (porta8000Ativa()) {
-                    val c = (URL("http://127.0.0.1:8000/kael-sleep").openConnection() as HttpURLConnection).apply {
-                        connectTimeout = 1500
-                        readTimeout = 3000
-                        requestMethod = "POST"
-                        doOutput = true
-                        setRequestProperty("Content-Type", "application/json; charset=utf-8")
-                    }
-                    OutputStreamWriter(c.outputStream, "UTF-8").use {
-                        it.write(JSONObject().put("acao", "dormir").toString())
-                        it.flush()
-                    }
-                    c.disconnect()
-                }
-            } catch (_: Exception) {}
-            dispararKaelShNoTermux("fechar")
-        }.start()
-    }
-
     private fun controlarSono(acao: String) {
-        statusView?.text = if (acao == "dormir") {
-            "Colocando motor em repouso..."
-        } else {
-            "Acordando motor local (aguarde o carregamento)..."
-        }
         Thread {
             garantirTermuxEPorta8000()
             val novoEstado = postarKaelSleep(acao)
             mainHandler.post {
-                motorBadgeView?.text = "API 8000: ONLINE  |  Motor 8080: $novoEstado"
-                val falhou = novoEstado.equals("ERRO", ignoreCase = true) || novoEstado.isBlank()
+                statusBadge?.text = if (novoEstado.equals("ACORDADO", ignoreCase = true)) "🟢 API ONLINE" else "🟡 API OFFLINE"
                 val msgVoz = when {
-                    falhou -> "Não consegui confirmar o estado do motor 8080 ($novoEstado). Verifique o Termux."
-                    acao == "dormir" -> "Motor em repouso. Memória RAM liberada."
-                    else -> "Motor local acordado e pronto."
+                    acao == "dormir" -> "Motor em repouso."
+                    else -> "Motor acordado."
                 }
-                statusView?.text = msgVoz
                 anexarMensagemChat("Kael", msgVoz)
                 if (ttsPronto) tts?.speak(msgVoz, TextToSpeech.QUEUE_FLUSH, null, "kael_sleep")
             }
@@ -379,67 +461,30 @@ class KaelAssistActivity : Activity() {
 
     private fun consultarEstadoMotor(): String = try {
         val c = URL("http://127.0.0.1:8000/kael-sleep").openConnection() as HttpURLConnection
-        c.connectTimeout = 1000
-        c.readTimeout = 1500
-        c.requestMethod = "GET"
+        c.connectTimeout = 1000; c.readTimeout = 1500; c.requestMethod = "GET"
         val raw = BufferedReader(InputStreamReader(c.inputStream, "UTF-8")).use { it.readText() }
         c.disconnect()
         JSONObject(raw).optString("estado", "DORMINDO")
-    } catch (_: Exception) {
-        "DORMINDO"
-    }
+    } catch (_: Exception) { "DORMINDO" }
 
     private fun postarKaelSleep(acao: String): String = try {
         val c = (URL("http://127.0.0.1:8000/kael-sleep").openConnection() as HttpURLConnection).apply {
-            connectTimeout = 4000
-            readTimeout = 120000
-            requestMethod = "POST"
-            doOutput = true
+            connectTimeout = 4000; readTimeout = 120000; requestMethod = "POST"; doOutput = true
             setRequestProperty("Content-Type", "application/json; charset=utf-8")
         }
         OutputStreamWriter(c.outputStream, "UTF-8").use {
-            it.write(JSONObject().put("acao", acao).toString())
-            it.flush()
+            it.write(JSONObject().put("acao", acao).toString()); it.flush()
         }
         val raw = BufferedReader(InputStreamReader(c.inputStream, "UTF-8")).use { it.readText() }
         c.disconnect()
         JSONObject(raw).optString("estado", if (acao == "dormir") "DORMINDO" else "ACORDADO")
-    } catch (_: Exception) {
-        "ERRO"
-    }
-
-    private fun verificarPermissaoEEscutar() {
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 101)
-            return
-        }
-        iniciarEscuta()
-    }
-
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<out String>,
-        grantResults: IntArray
-    ) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == 101 && grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-            iniciarEscuta()
-        } else {
-            statusView?.text = "Permissão de microfone negada."
-        }
-    }
+    } catch (_: Exception) { "ERRO" }
 
     private fun porta8000Ativa(): Boolean = try {
         val c = URL("http://127.0.0.1:8000/health").openConnection() as HttpURLConnection
-        c.connectTimeout = 800
-        c.readTimeout = 800
-        c.requestMethod = "GET"
-        val ok = c.responseCode in 200..299
-        c.disconnect()
-        ok
-    } catch (_: Exception) {
-        false
-    }
+        c.connectTimeout = 800; c.readTimeout = 800; c.requestMethod = "GET"
+        val ok = c.responseCode in 200..299; c.disconnect(); ok
+    } catch (_: Exception) { false }
 
     private fun dispararKaelShNoTermux(modo: String = "acordar") {
         val intentCmd = Intent("com.termux.RUN_COMMAND").apply {
@@ -449,34 +494,23 @@ class KaelAssistActivity : Activity() {
             putExtra("com.termux.RUN_COMMAND_BACKGROUND", true)
         }
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                startForegroundService(intentCmd)
-            } else {
-                startService(intentCmd)
-            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(intentCmd) else startService(intentCmd)
         } catch (_: Exception) {
-            try {
-                startService(intentCmd)
-            } catch (_: Exception) {
-            }
+            try { startService(intentCmd) } catch (_: Exception) {}
         }
     }
 
     private fun garantirTermuxEPorta8000(): Boolean {
         if (porta8000Ativa()) return true
         dispararKaelShNoTermux("acordar")
-        for (i in 1..8) {
-            Thread.sleep(350)
-            if (porta8000Ativa()) return true
-        }
+        for (i in 1..8) { Thread.sleep(350); if (porta8000Ativa()) return true }
         mainHandler.post {
             try {
                 val launchTermux = packageManager.getLaunchIntentForPackage("com.termux")?.apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
                 }
                 if (launchTermux != null) startActivity(launchTermux)
-            } catch (_: Exception) {
-            }
+            } catch (_: Exception) {}
         }
         Thread.sleep(1400)
         dispararKaelShNoTermux("acordar")
@@ -486,36 +520,47 @@ class KaelAssistActivity : Activity() {
                     addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 }
                 startActivity(voltarKael)
-            } catch (_: Exception) {
-            }
+            } catch (_: Exception) {}
         }
-        for (i in 1..20) {
-            Thread.sleep(400)
-            if (porta8000Ativa()) return true
-        }
+        for (i in 1..20) { Thread.sleep(400); if (porta8000Ativa()) return true }
         return false
+    }
+
+    // ============ VOZ ============
+    private fun verificarPermissaoEEscutar() {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 101)
+            return
+        }
+        iniciarEscuta()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 101 && grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            iniciarEscuta()
+        } else {
+            Toast.makeText(this, "Permissão de microfone negada.", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun iniciarEscuta() {
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-            statusView?.text = "Voz indisponível. Digite na caixa."
+            Toast.makeText(this, "Voz indisponível.", Toast.LENGTH_SHORT).show()
             return
         }
         recognizer?.destroy()
         recognizer = SpeechRecognizer.createSpeechRecognizer(this).apply {
             setRecognitionListener(object : RecognitionListener {
-                override fun onReadyForSpeech(p: Bundle?) { statusView?.text = "Ouvindo... fale agora" }
+                override fun onReadyForSpeech(p: Bundle?) { Toast.makeText(this@KaelAssistActivity, "Ouvindo...", Toast.LENGTH_SHORT).show() }
                 override fun onBeginningOfSpeech() {}
                 override fun onRmsChanged(v: Float) {}
                 override fun onBufferReceived(b: ByteArray?) {}
-                override fun onEndOfSpeech() { statusView?.text = "Processando..." }
-                override fun onError(err: Int) { statusView?.text = "Não captei ($err). Toque em Falar ou digite." }
+                override fun onEndOfSpeech() {}
+                override fun onError(err: Int) { Toast.makeText(this@KaelAssistActivity, "Não captei ($err).", Toast.LENGTH_SHORT).show() }
                 override fun onResults(res: Bundle?) {
                     val txt = res?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.trim().orEmpty()
-                    if (txt.isEmpty()) {
-                        statusView?.text = "Sem fala. Toque em Falar."
-                        return
-                    }
+                    if (txt.isEmpty()) { Toast.makeText(this@KaelAssistActivity, "Sem fala.", Toast.LENGTH_SHORT).show(); return }
                     despacharTextoOuComando(txt)
                 }
                 override fun onPartialResults(p: Bundle?) {}
@@ -529,75 +574,50 @@ class KaelAssistActivity : Activity() {
         })
     }
 
+    // ============ ENVIO ============
     private fun enviarParaKael(msg: String) {
-        statusView?.text = "Consultando Kael..."
+        mostrarTypingIndicator(true)
         Thread {
             val pronta = garantirTermuxEPorta8000()
             if (!pronta) {
                 mainHandler.post {
-                    statusView?.text = "API 8000 offline."
-                    anexarMensagemChat(
-                        "Kael",
-                        "A API na porta 8000 não respondeu em segundo plano. Abra o Termux ou rode 'python3 kael_app.py acordar' e tente novamente."
-                    )
+                    mostrarTypingIndicator(false)
+                    anexarMensagemChat("Kael", "API 8000 offline. Abra o Termux e rode 'python3 kael_app.py start'.")
                 }
                 return@Thread
             }
             val resp = try {
                 val c = (URL("http://127.0.0.1:8000/chat").openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 5000
-                    readTimeout = 60000
-                    requestMethod = "POST"
-                    doOutput = true
+                    connectTimeout = 5000; readTimeout = 60000; requestMethod = "POST"; doOutput = true
                     setRequestProperty("Content-Type", "application/json; charset=utf-8")
                 }
                 OutputStreamWriter(c.outputStream, "UTF-8").use {
-                    it.write(JSONObject().put("message", msg).toString())
-                    it.flush()
+                    it.write(JSONObject().put("message", msg).toString()); it.flush()
                 }
-                val raw = BufferedReader(
-                    InputStreamReader(
-                        if (c.responseCode in 200..299) c.inputStream else c.errorStream,
-                        "UTF-8"
-                    )
-                ).use { it.readText() }
+                val raw = BufferedReader(InputStreamReader(if (c.responseCode in 200..299) c.inputStream else c.errorStream, "UTF-8")).use { it.readText() }
                 c.disconnect()
                 JSONObject(raw).optString("reply", raw).ifBlank { "Sem resposta do Kael." }
             } catch (e: Exception) {
-                "Falha no Kael (127.0.0.1:8000): ${e.message}"
+                "Falha no Kael: ${e.message}"
             }
-            val est = consultarEstadoMotor()
             mainHandler.post {
-                motorBadgeView?.text = "API 8000: ONLINE  |  Motor 8080: $est"
-                statusView?.text = "Kael respondeu."
+                mostrarTypingIndicator(false)
                 anexarMensagemChat("Kael", resp)
-                if (ttsPronto) {
-                    tts?.speak(
-                        resp.replace(Regex("[*#`]+"), "").take(500),
-                        TextToSpeech.QUEUE_FLUSH,
-                        null,
-                        "kael_reply"
-                    )
-                }
+                if (ttsPronto) tts?.speak(resp.replace(Regex("[*#`]+"), "").take(500), TextToSpeech.QUEUE_FLUSH, null, "kael_reply")
             }
         }.start()
     }
 
     override fun onDestroy() {
-        if (isFinishing) {
-            encerrarTudoAoFechar()
-        }
         recognizer?.destroy()
         tts?.shutdown()
+        db?.close()
         super.onDestroy()
     }
 
     private fun extrairReferenciasMidia(texto: String): List<String> {
         val regex = Regex("""(/data/data/com\.termux/files/home/Kael_ia/data/media/(?:imagens|videos)/[^\s`'"]+|/sdcard/DCIM/KaelMidia/[^\s`'"]+|/kael/media/[^\s`'"]+)""", RegexOption.IGNORE_CASE)
-        return regex.findAll(texto)
-            .map { it.value.trim().trimEnd('.', ',', ';', ':', ')', ']') }
-            .distinct()
-            .toList()
+        return regex.findAll(texto).map { it.value.trim().trimEnd('.', ',', ';', ':', ')', ']') }.distinct().toList()
     }
 
     private fun abrirMidiaNoVisualizador(ref: String) {
@@ -608,18 +628,13 @@ class KaelAssistActivity : Activity() {
             val uri = when {
                 ref.startsWith("http://") || ref.startsWith("https://") -> Uri.parse(ref)
                 ref.startsWith("/kael/media/") -> Uri.parse("http://127.0.0.1:8000$ref")
-                else -> Uri.fromFile(java.io.File(ref))
+                else -> Uri.fromFile(File(ref))
             }
             val intent = Intent(Intent.ACTION_VIEW).apply {
                 setDataAndType(uri, mime)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             startActivity(intent)
-        } catch (_: Exception) {
-            try {
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("http://127.0.0.1:8000")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            } catch (_: Exception) {}
-        }
+        } catch (_: Exception) {}
     }
-
 }

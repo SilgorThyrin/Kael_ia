@@ -3,6 +3,7 @@ import json
 import time
 import requests
 from pathlib import Path
+from .cache_llm import buscar_cache, salvar_cache
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -50,6 +51,12 @@ def _carregar_candidatos():
 
 def chamar_llm(messages, temperature=0.3, max_tokens=1500, timeout=60):
     """Chama o LLM na primeira API que responder. Retorna texto."""
+    # === CACHE: verifica antes de chamar API ===
+    cached = buscar_cache(messages, "groq")
+    if cached:
+        print("✅ Cache hit (resposta em cache)")
+        return cached
+    # === FIM CACHE ===
     candidatos = _carregar_candidatos()
     if not candidatos:
         raise RuntimeError("Nenhuma API configurada (config_apis.json / api_funcional.json)")
@@ -77,6 +84,7 @@ def chamar_llm(messages, temperature=0.3, max_tokens=1500, timeout=60):
                 r.raise_for_status()
                 content = r.json()["choices"][0]["message"]["content"]
                 if content:
+                    salvar_cache(messages, cand["model"], content)
                     return content
             except Exception as e:
                 erros.append(f"{cand['provedor']}: {type(e).__name__} {str(e)[:60]}")

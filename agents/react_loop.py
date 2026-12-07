@@ -9,6 +9,20 @@ sys.path.insert(0, str(Path.home() / "Kael_ia" / "skills"))
 
 from kael_executor import escrever_arquivo, executar_python, executar_comando
 
+
+# Integração com skills de autonomia
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "skills"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "core"))
+try:
+    from skill_watchdog import pode_executar_tarefa_pesada
+    from skill_reinforcement import QTable, classificar_tarefa
+    from cache_llm import buscar_cache, salvar_cache
+    AUTONOMIA_OK = True
+except Exception as e:
+    AUTONOMIA_OK = False
+    print(f"⚠️ Skills de autonomia não carregaram: {e}")
+
 MAX_ITERACOES = 8
 DELAY = 15  # segundos entre iterações (evita rate limit)
 
@@ -82,6 +96,13 @@ def executar(objetivo: str) -> dict:
     historico = []
     
     for i in range(1, MAX_ITERACOES + 1):
+        
+        # Verifica recursos antes de chamar LLM
+        if AUTONOMIA_OK:
+            pode, motivo = pode_executar_tarefa_pesada()
+            if not pode:
+                print(f"⚠️ Recursos insuficientes: {motivo}")
+                return {"sucesso": False, "erro": f"Recursos insuficientes: {motivo}", "iteracoes": i}
         print(f"[{i}/{MAX_ITERACOES}] 🧠 Pensando...")
         decisao = pensar(objetivo, historico)
         
@@ -114,6 +135,12 @@ def executar(objetivo: str) -> dict:
         print(f"{'✅' if resultado.get('success') else '❌'} {json.dumps(resultado, ensure_ascii=False)[:200]}")
         
         # Adiciona ao histórico
+        
+        # Registra aprendizado
+        if AUTONOMIA_OK and resultado.get("success"):
+            tipo = classificar_tarefa(objetivo)
+            q_table = QTable()
+            q_table.registrar_sucesso(tipo, acao)
         historico.append({
             "iteracao": i,
             "pensamento": pensamento,

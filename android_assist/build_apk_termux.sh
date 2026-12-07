@@ -18,7 +18,13 @@ aapt2 compile --dir "$PROJ/res" -o "$BUILD/res_flat/res.zip"
 aapt2 link -o "$BUILD/apk/unsigned.apk" -I "$ANDROID_JAR" --manifest "$PROJ/AndroidManifest.xml" --java "$BUILD/gen" "$BUILD/res_flat/res.zip"
 
 echo "[2/5] Compilando Kotlin + Java (kotlinc)..."
-"$KOTLINC" -classpath "$ANDROID_JAR" -d "$BUILD/classes" "$PROJ/src/main/kotlin/com/kael/assist/KaelAssistService.kt" "$PROJ/src/main/kotlin/com/kael/assist/KaelAssistSession.kt" "$PROJ/src/main/kotlin/com/kael/assist/KaelAssistActivity.kt" "$PROJ/src/main/kotlin/com/kael/assist/KaelRecognitionService.kt" "$BUILD/gen"
+"$KOTLINC" -classpath "$ANDROID_JAR" -d "$BUILD/classes" \
+  "$PROJ/src/main/kotlin/com/kael/assist/KaelAssistService.kt" \
+  "$PROJ/src/main/kotlin/com/kael/assist/KaelAssistSession.kt" \
+  "$PROJ/src/main/kotlin/com/kael/assist/KaelAssistActivity.kt" \
+  "$PROJ/src/main/kotlin/com/kael/assist/KaelRecognitionService.kt" \
+  "$PROJ/src/main/kotlin/com/kael/assist/KaelDatabase.kt" \
+  "$BUILD/gen"
 
 echo "[3/5] Convertendo bytecode para DEX (d8)..."
 d8 --lib "$ANDROID_JAR" --output "$BUILD/dex" $(find "$BUILD/classes" -name "*.class") "$STDLIB_JAR"
