@@ -450,6 +450,8 @@ registry = ToolRegistry(ctx)
 try:
     from tools.cmd_autonomous import COMMANDS as _AUTO_CMDS
     registry.commands.update(_AUTO_CMDS)
+    from tools.cmd_autonomo import COMMANDS as _AUTONOMO_CMDS
+    registry.commands.update(_AUTONOMO_CMDS)
     print(f"[FIX] +{len(_AUTO_CMDS)} cmds autonomous: {sorted(_AUTO_CMDS.keys())}")
 except Exception as _e:
     print(f"[FIX] autonomous falhou: {_e}")

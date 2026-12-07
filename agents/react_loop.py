@@ -1,7 +1,7 @@
 """Loop ReAct do Kael: Pensar -> Agir (via executor seguro) -> Observar -> repetir.
 Usa a API funcional com fallback. Registra tudo em aprendizado_kael.json."""
 from __future__ import annotations
-import sys, json, requests
+import sys, json, requests, time
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -50,6 +50,7 @@ def executar(objetivo: str, max_iter: int = 8) -> str:
     print(f"🤖 KAEL AUTÔNOMO | Objetivo: {objetivo}\n{'='*60}")
     historico = []
     for i in range(1, max_iter+1):
+        if i > 1: time.sleep(4)
         passo = pensar(objetivo, historico)
         if "resposta_final" in passo:
             print(f"\n✅ CONCLUÍDO: {passo['resposta_final']}")
