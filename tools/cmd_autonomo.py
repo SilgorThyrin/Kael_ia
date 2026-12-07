@@ -36,8 +36,8 @@ def autonomo(ctx, args, flags):
         resultado = _react_executar(objetivo)
 
         if isinstance(resultado, dict):
-            ok = resultado.get("sucesso", False)
-            texto = resultado.get("resultado") or str(resultado)
+            ok = bool(resultado.get("success", resultado.get("sucesso", False)))
+            texto = resultado.get("resultado") or resultado.get("pensamento") or str(resultado)
             iters = resultado.get("iteracoes", 0)
         else:
             ok = True

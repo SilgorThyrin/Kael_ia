@@ -9,6 +9,30 @@ chat_bp = Blueprint("chat_bp", __name__)
 
 
 
+
+import json as _json_aux
+from pathlib import Path as _P_aux
+
+ESTADO_AUTONOMO = _P_aux(__file__).resolve().parent.parent / "data" / "ultimo_autonomo.json"
+
+def _salvar_estado_autonomo(status, resultado=""):
+    try:
+        ESTADO_AUTONOMO.parent.mkdir(parents=True, exist_ok=True)
+        ESTADO_AUTONOMO.write_text(_json_aux.dumps({"status": status, "resultado": str(resultado)[:1500]}, ensure_ascii=False), encoding="utf-8")
+    except Exception:
+        pass
+
+def _ler_estado_autonomo():
+    try:
+        return _json_aux.loads(ESTADO_AUTONOMO.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+def _eh_pergunta_status(msg):
+    m = (msg or "").lower().strip()
+    chaves = ["qual o resultado", "o resultado", "terminou", "deu certo", "como foi", "acabou", "status da tarefa", "ja acabou", "concluiu", "o que voce fez", "o que você fez"]
+    return any(k in m for k in chaves)
+
 def _roteador_intencao_kael(user_msg: str) -> str:
     """Classifica a intenção: 'acao' (executar), 'comando' (ja existe /), ou 'conversa'."""
     if not user_msg:
@@ -157,7 +181,7 @@ def register_chat_routes(app, ns: dict):
         if isinstance(body, dict) and "_sandbox_nota" not in body:
             body["_sandbox_nota"] = sandbox_nota
         if isinstance(body, dict):
-            body["_identidade_kael"] = "Você é Kael, engenheiro de software e arquiteto de sistemas autônomo rodando no Termux. Suas capacidades principais são: (1) Criar, arquitetar, atualizar e manter QUALQUER jogo (Roblox/Luau, Godot, Web) e QUALQUER aplicativo (Python, Android/Termux, APIs, Web) em ~/Projetos/<nome_do_projeto>; (2) Revisar, depurar e gerar código completo validado em ~/Kael_ia/sandbox_testes/candidatos/ antes de aplicar; (3) Controlar aplicativos no Android e enfileirar tarefas no PC Windows sob aprovação explícita do usuário. Nunca se limite a um único projeto e nunca diga que não pode acessar arquivos locais: solicite permissão via fluxo do sistema quando necessário."
+            body["_identidade_kael"] = "Você é Kael, engenheiro de software e arquiteto de sistemas autônomo rodando no Termux. Suas capacidades principais são: (1) Criar, arquitetar, atualizar e manter QUALQUER jogo (Roblox/Luau, Godot, Web) e QUALQUER aplicativo (Python, Android/Termux, APIs, Web) em ~/Projetos/<nome_do_projeto>; (2) Revisar, depurar e gerar código completo validado em ~/Kael_ia/sandbox_testes/candidatos/ antes de aplicar; (3) Controlar aplicativos no Android e enfileirar tarefas no PC Windows sob aprovação explícita do usuário. NUNCA peça ao usuário para copiar, colar ou executar código manualmente. Se o usuário pedir uma ação, use as ferramentas do sistema. Se não souber o resultado de uma tarefa, diga que está processando em segundo plano. Nunca se limite a um único projeto e nunca diga que não pode acessar arquivos locais: solicite permissão via fluxo do sistema quando necessário."
         try:
             from scripts.planejador_autonomo import resumo_situacional_compacto as _resumo_sit
             _sit_txt = _resumo_sit()
@@ -177,27 +201,49 @@ def register_chat_routes(app, ns: dict):
         _append_chat_historico_json("user", user_message)
         # DISPATCHER: comandos de registry têm prioridade sobre apps router
         # === ROTEADOR DE INTENÇÃO (autonomia nativa) ===
-        _int_kael = _roteador_intencao_kael(user_message)
-        if _int_kael == "acao":
-            try:
-                from agents.react_loop import executar as _react_exec
-                _res_dict = _react_exec(user_message)
-                if isinstance(_res_dict, dict):
-                    _ok_r = _res_dict.get('success')
-                    _res_react = ('✅ ' if _ok_r else '⚠️ ') + str(_res_dict.get('resultado', _res_dict))
+        if _eh_pergunta_status(user_message):
+            _est = _ler_estado_autonomo()
+            if _est:
+                _st = _est.get('status', '?')
+                _rs = _est.get('resultado', '')
+                if _st == 'rodando':
+                    _resp = '⏳ A tarefa autônoma ainda está rodando em segundo plano. Aguarde mais 1-2 min e pergunte de novo.'
+                elif _st == 'sucesso':
+                    _resp = '✅ Resultado da tarefa autônoma:\n' + _rs
                 else:
-                    _res_react = str(_res_dict)
-                _append_chat_historico_json("assistant", _res_react)
-                return jsonify({
-                    "reply": _res_react,
-                    "response": _res_react,
-                    "pending_approvals": 0,
-                    "autonomo": True,
-                    "intencao": "acao",
-                })
-            except Exception as _e_react:
-                # Fallback silencioso: segue para o fluxo normal se ReAct falhar
-                pass
+                    _resp = '⚠️ Status da tarefa: ' + _st + '\n' + _rs
+                _append_chat_historico_json('assistant', _resp)
+                return jsonify({'reply': _resp, 'response': _resp, 'pending_approvals': 0, 'autonomo': True})
+        _int_kael = _roteador_intencao_kael(user_message)
+        if _int_kael == 'acao':
+            import threading as _th_react
+            _salvar_estado_autonomo('rodando', 'Tarefa iniciada: ' + user_message[:120])
+            def _trab_react_bg(_obj):
+                try:
+                    from agents.react_loop import executar as _react_exec_bg
+                    _rd = _react_exec_bg(_obj)
+                    if isinstance(_rd, dict):
+                        _ok_b = bool(_rd.get('success', _rd.get('sucesso', False)))
+                        _txt_b = _rd.get('resultado') or _rd.get('pensamento') or str(_rd)
+                    else:
+                        _ok_b = True
+                        _txt_b = str(_rd)
+                    _salvar_estado_autonomo('sucesso' if _ok_b else 'falhou', _txt_b)
+                    _res_b = ('✅ **Resultado da tarefa autônoma:** ' if _ok_b else '⚠️ **Tarefa não concluída:** ') + str(_txt_b)
+                    try:
+                        _append_chat_historico_json('assistant', _res_b)
+                    except Exception:
+                        pass
+                except Exception as _e_b:
+                    _salvar_estado_autonomo('erro', str(_e_b))
+                    try:
+                        _append_chat_historico_json('assistant', '❌ Tarefa autônoma falhou: ' + str(_e_b))
+                    except Exception:
+                        pass
+            _th_react.Thread(target=_trab_react_bg, args=(user_message,), daemon=True).start()
+            _ack = '🤖 Comecei a executar em segundo plano. Quando terminar, pergunte qual o resultado.'
+            _append_chat_historico_json('assistant', _ack)
+            return jsonify({'reply': _ack, 'response': _ack, 'pending_approvals': 0, 'autonomo': True, 'background': True})
         # === FIM ROTEADOR ===
         _cmd_reg_pre = _despachar_registry(user_message, ctx, registry)
         if _cmd_reg_pre:
