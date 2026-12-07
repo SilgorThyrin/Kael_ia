@@ -1,5 +1,0 @@
-{
-  "base_url": "https://api.groq.com/openai/v1",
-  "api_key": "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",
-  "model": "qwen/qwen3.8-27b"
-}
