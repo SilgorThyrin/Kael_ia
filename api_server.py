@@ -1020,7 +1020,7 @@ def register_media_routes(app):
 register_media_routes(app)
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', host='0.0.0.0', port=api_port, debug=False, threaded=True)
+    app.run(host='0.0.0.0', port=api_port, debug=False, threaded=True)
 
 # --- Iniciar Pulso Proativo em Background ---
 try:
