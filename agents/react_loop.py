@@ -18,9 +18,14 @@ try:
     from skill_watchdog import pode_executar_tarefa_pesada
     from skill_reinforcement import QTable, classificar_tarefa
     from cache_llm import buscar_cache, salvar_cache
+    import sys as _vs_sys
+    _vs_sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "core"))
+    from vector_store import salvar_memoria, buscar_memorias
     AUTONOMIA_OK = True
+    VECTOR_OK = True
 except Exception as e:
     AUTONOMIA_OK = False
+    VECTOR_OK = False
     print(f"⚠️ Skills de autonomia não carregaram: {e}")
 
 MAX_ITERACOES = 8
@@ -141,6 +146,11 @@ def executar(objetivo: str) -> dict:
             tipo = classificar_tarefa(objetivo)
             q_table = QTable()
             q_table.registrar_sucesso(tipo, acao)
+            if VECTOR_OK:
+                try:
+                    salvar_memoria(f"Tarefa: {objetivo} | Ação: {acao} | Resultado: OK", tipo="acao")
+                except Exception:
+                    pass
         historico.append({
             "iteracao": i,
             "pensamento": pensamento,

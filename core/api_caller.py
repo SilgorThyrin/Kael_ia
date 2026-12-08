@@ -4,6 +4,7 @@ import time
 import requests
 from pathlib import Path
 from .cache_llm import buscar_cache, salvar_cache
+from . import llama_fallback
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -89,4 +90,12 @@ def chamar_llm(messages, temperature=0.3, max_tokens=1500, timeout=60):
             except Exception as e:
                 erros.append(f"{cand['provedor']}: {type(e).__name__} {str(e)[:60]}")
                 break
-    raise RuntimeError("Todas APIs falharam: " + " | ".join(erros))
+    # Fallback: tenta llama.cpp local
+    print("⚠️ APIs falharam, tentando llama.cpp local...")
+    resp_local = llama_fallback.chamar_llama_local(messages[-1].get("content", ""), max_tokens)
+    if resp_local:
+        print("✅ Resposta via llama.cpp local")
+        salvar_cache(messages, "llama_local", resp_local)
+        return resp_local
+    
+    raise RuntimeError("Todas APIs falharam: " + " | ".join(erros) + " | llama_local: offline")

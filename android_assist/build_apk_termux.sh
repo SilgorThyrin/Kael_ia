@@ -23,6 +23,7 @@ echo "[2/5] Compilando Kotlin + Java (kotlinc)..."
   "$PROJ/src/main/kotlin/com/kael/assist/KaelAssistSession.kt" \
   "$PROJ/src/main/kotlin/com/kael/assist/KaelAssistActivity.kt" \
   "$PROJ/src/main/kotlin/com/kael/assist/KaelRecognitionService.kt" \
+  "$PROJ/src/main/kotlin/com/kael/assist/KaelWebSocket.kt" \
   "$PROJ/src/main/kotlin/com/kael/assist/KaelDatabase.kt" \
   "$BUILD/gen"
 
