@@ -19,6 +19,8 @@ Categorias disponíveis:
 - gerar_resumo: Resumir textos ou arquivos
 - clima: Consultar previsão do tempo
 - lembrete: Criar ou listar lembretes
+- corrigir_codigo: Corrigir bugs/erros em arquivos ou projetos
+- atualizar_codigo: Atualizar/melhorar/refatorar arquivos ou projetos
 - conversa: Conversa casual, perguntas gerais
 
 Retorne APENAS um JSON com esta estrutura:
@@ -33,6 +35,9 @@ Exemplos:
 "pesquise sobre Python" → {"intent": "pesquisar", "confidence": 0.9, "params": {"query": "Python"}}
 "quanto é 15 * 7" → {"intent": "calcular", "confidence": 0.95, "params": {"expressao": "15 * 7"}}
 "traduza hello world para português" → {"intent": "traduzir", "confidence": 0.9, "params": {"texto": "hello world", "idioma": "pt"}}
+"qual o clima em São Paulo" → {"intent": "clima", "confidence": 0.95, "params": {"cidade": "São Paulo"}}
+"corrija o bug no arquivo main.py" → {"intent": "corrigir_codigo", "confidence": 0.9, "params": {"alvo": "main.py"}}
+"atualize o projeto para usar tipagem" → {"intent": "atualizar_codigo", "confidence": 0.9, "params": {"alvo": "projeto"}}
 """
 
 def detectar_intencao(mensagem: str) -> dict:

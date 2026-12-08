@@ -1,12 +1,23 @@
 """Executor de tarefas baseado em linguagem natural."""
 import json
+import re
 from pathlib import Path
 from .intent_detector import detectar_intencao, deve_ativar_autonomo
+
+def _pre_deterministica(mensagem: str):
+    """Roteamento rápido sem LLM para intents óbvios."""
+    m = mensagem.lower()
+    if any(k in m for k in ("clima", "previsão", "previsao")):
+        mm = re.search(r"\bem\s+([a-zà-ú\s]+)$", m)
+        cidade = mm.group(1).strip() if mm else "São Paulo"
+        return {"intent": "clima", "confidence": 0.95, "params": {"cidade": cidade}}
+    return None
+
 
 def processar_mensagem_natural(mensagem: str) -> dict:
     """Processa mensagem em linguagem natural e retorna ação recomendada."""
     
-    intent = detectar_intencao(mensagem)
+    intent = _pre_deterministica(mensagem) or detectar_intencao(mensagem)
     
     if not intent or intent.get("confidence", 0) < 0.6:
         return {
@@ -120,6 +131,12 @@ def processar_mensagem_natural(mensagem: str) -> dict:
             }
         }
     
+    elif intent_type in ("corrigir_codigo", "atualizar_codigo", "refatorar"):
+        return {
+            "acao": "ativar_autonomo",
+            "dados": {"comando": f"/autonomo {mensagem}", "mensagem_original": mensagem}
+        }
+
     elif intent_type == "gerar_resumo":
         return {
             "acao": "ativar_autonomo",
