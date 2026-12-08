@@ -1,0 +1,220 @@
+"""Executor de tarefas baseado em linguagem natural."""
+import json
+from pathlib import Path
+from .intent_detector import detectar_intencao, deve_ativar_autonomo
+
+def processar_mensagem_natural(mensagem: str) -> dict:
+    """Processa mensagem em linguagem natural e retorna ação recomendada."""
+    
+    intent = detectar_intencao(mensagem)
+    
+    if not intent or intent.get("confidence", 0) < 0.6:
+        return {
+            "acao": "conversa_normal",
+            "dados": {"mensagem": mensagem}
+        }
+    
+    intent_type = intent.get("intent")
+    params = intent.get("params", {})
+    
+    # Mapear intenções para ações
+    if intent_type == "criar_codigo":
+        objetivo = params.get("objetivo", mensagem)
+        return {
+            "acao": "ativar_autonomo",
+            "dados": {
+                "comando": f"/autonomo {objetivo}",
+                "mensagem_original": mensagem
+            }
+        }
+    
+    elif intent_type == "pesquisar":
+        query = params.get("query", mensagem)
+        # Tenta Wikipedia primeiro, depois Brave
+        return {
+            "acao": "pesquisar_web",
+            "dados": {"query": query}
+        }
+    
+    elif intent_type == "calcular":
+        expressao = params.get("expressao", mensagem)
+        return {
+            "acao": "calcular",
+            "dados": {"expressao": expressao}
+        }
+    
+    elif intent_type == "traduzir":
+        texto = params.get("texto", mensagem)
+        idioma = params.get("idioma", "en")
+        return {
+            "acao": "traduzir",
+            "dados": {"texto": texto, "idioma": idioma}
+        }
+    
+    elif intent_type == "executar":
+        return {
+            "acao": "ativar_autonomo",
+            "dados": {
+                "comando": f"/autonomo {mensagem}",
+                "mensagem_original": mensagem
+            }
+        }
+    
+    elif intent_type == "analisar":
+        return {
+            "acao": "ativar_autonomo",
+            "dados": {
+                "comando": f"/autonomo analisar {params.get('alvo', mensagem)}",
+                "mensagem_original": mensagem
+            }
+        }
+    
+    elif intent_type == "gerenciar_git":
+        operacao = params.get("operacao", "status")
+        return {
+            "acao": "executar_plugin",
+            "dados": {
+                "plugin": "git",
+                "comando": f"/git {operacao}"
+            }
+        }
+    
+    elif intent_type == "gerenciar_backup":
+        operacao = params.get("operacao", "list")
+        return {
+            "acao": "executar_plugin",
+            "dados": {
+                "plugin": "backup",
+                "comando": f"/backup {operacao}"
+            }
+        }
+    
+    elif intent_type == "gerar_imagem":
+        prompt = params.get("prompt", mensagem)
+        return {
+            "acao": "executar_plugin",
+            "dados": {
+                "plugin": "imagem",
+                "comando": f"/img {prompt}"
+            }
+        }
+    
+    elif intent_type == "clima":
+        cidade = params.get("cidade", "São Paulo")
+        return {
+            "acao": "executar_plugin",
+            "dados": {
+                "plugin": "clima_real",
+                "comando": f"/clima {cidade}"
+            }
+        }
+    
+    elif intent_type == "lembrete":
+        texto = params.get("texto", mensagem)
+        tempo = params.get("tempo", "30")
+        return {
+            "acao": "executar_plugin",
+            "dados": {
+                "plugin": "lembrete",
+                "comando": f"/lembrete {tempo} {texto}"
+            }
+        }
+    
+    elif intent_type == "gerar_resumo":
+        return {
+            "acao": "ativar_autonomo",
+            "dados": {
+                "comando": f"/autonomo resumir {mensagem}",
+                "mensagem_original": mensagem
+            }
+        }
+    
+    else:
+        return {
+            "acao": "conversa_normal",
+            "dados": {"mensagem": mensagem}
+        }
+
+def executar_acao_natural(acao_info: dict) -> str:
+    """Executa a ação determinada pelo processador de linguagem natural."""
+    
+    acao = acao_info.get("acao")
+    dados = acao_info.get("dados", {})
+    
+    if acao == "conversa_normal":
+        return None  # Deixa o fluxo normal continuar
+    
+    elif acao == "ativar_autonomo":
+        comando = dados.get("comando")
+        msg_original = dados.get("mensagem_original", "")
+        
+        # Importa e executa o comando autônomo
+        try:
+            from commands.autonomo import executar_autonomo
+            resultado = executar_autonomo(comando.replace("/autonomo ", ""))
+            return f"🤖 Entendi que você quer: {msg_original}\n\n{resultado}"
+        except Exception as e:
+            return f"❌ Erro ao executar: {e}"
+    
+    elif acao == "executar_plugin":
+        plugin = dados.get("plugin")
+        comando = dados.get("comando")
+        
+        try:
+            from plugins import carregar_plugin
+            modulo_plugin = carregar_plugin(plugin)
+            if modulo_plugin and hasattr(modulo_plugin, 'handler'):
+                # Extrai args do comando
+                partes = comando.split()
+                cmd = partes[0] if partes else comando
+                args = partes[1:] if len(partes) > 1 else []
+                
+                resultado = modulo_plugin.handler(cmd, args)
+                return f"🔌 Executei automaticamente: {comando}\n\n{resultado}"
+        except Exception as e:
+            return f"❌ Erro ao executar plugin: {e}"
+    
+    elif acao == "calcular":
+        expressao = dados.get("expressao")
+        try:
+            from plugins.plugin_calculadora import handler
+            resultado = handler("/calc", [expressao])
+            return resultado
+        except Exception as e:
+            return f"❌ Erro no cálculo: {e}"
+    
+    elif acao == "traduzir":
+        texto = dados.get("texto")
+        idioma = dados.get("idioma", "en")
+        try:
+            from plugins.plugin_tradutor_real import handler
+            resultado = handler("/traduzir", [texto, "auto", idioma])
+            return resultado
+        except Exception as e:
+            return f"❌ Erro na tradução: {e}"
+    
+    elif acao == "pesquisar_web":
+        query = dados.get("query")
+        try:
+            from plugins.plugin_pesquisa_wikipedia import handler
+            resultado = handler("/wiki", [query])
+            return f"🔍 Pesquisei sobre: {query}\n\n{resultado}"
+        except Exception as e:
+            return f"❌ Erro na pesquisa: {e}"
+    
+    return None
+
+if __name__ == "__main__":
+    testes = [
+        "crie um jogo da velha em Python",
+        "pesquise sobre Python asyncio",
+        "quanto é 15 * 7 + 3",
+        "traduza hello world para português",
+        "qual a previsão do tempo em São Paulo"
+    ]
+    
+    for teste in testes:
+        print(f"\n{'='*60}")
+        print(f"Mensagem: {teste}")
+        acao = processar_mensagem_natural(teste)
+        print(f"Ação: {json.dumps(acao, indent=2, ensure_ascii=False)}")
