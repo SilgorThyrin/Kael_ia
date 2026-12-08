@@ -1,6 +1,6 @@
 # 🗺️ Mapa do Projeto Kael
 
-> Gerado automaticamente em 08/12/2026 11:17
+> Gerado automaticamente em 08/12/2026 11:22
 > Use este documento para verificação e manutenção do projeto.
 
 ---
@@ -9,12 +9,12 @@
 
 | Métrica | Valor |
 | :--- | :--- |
-| Arquivos Python | 2816 |
+| Arquivos Python | 2819 |
 | Arquivos Kotlin | 8 |
 | APIs configuradas | 4 |
-| Plugins | 18 |
+| Plugins | 20 |
 | Skills | 11 |
-| Core modules | 58 |
+| Core modules | 59 |
 
 ---
 
@@ -73,6 +73,7 @@
 | `kael_system_tools.py` | - | - | - |
 | `skill_manager.py` | SkillManager | - | Loads user-enabled, text-only skills without granting tool permissions. |
 | `smart_sleep.py` | - | - | - |
+| `structured_logger.py` | StructuredLogger, JsonFormatter | - | Sistema de logs estruturados em JSON para análise. |
 | `telemetry.py` | _MemoryStatus, _FileTime, SystemTelemetry | - | Lightweight optional host and GPU metrics for the local dashboard. |
 | `test_runner.py` | LuauTestRunner, LuauTestGenerator | - |  KAEL TEST RUNNER - Validação e execução de scripts Luau/Roblox Fluxo: validar s |
 | `tool_registry.py` | ToolRegistry | - |  KAEL TOOL REGISTRY v5.3 - HUB unificado com /organizar_jogo  |
@@ -121,8 +122,10 @@
 | `plugin_ajuda.py` | - | - | Plugin de ajuda. |
 | `plugin_calculadora.py` | - | - | Plugin de exemplo: calculadora. |
 | `plugin_clima.py` | - | - | Plugin de exemplo: clima simulado. |
+| `plugin_clima_real.py` | - | - | Plugin de clima real usando OpenWeatherMap API (free tier: 60 req/min). |
 | `plugin_git.py` | - | - | Plugin Git Helper - comandos Git seguros para o Kael. |
 | `plugin_imagem.py` | - | - | Plugin de geração de imagens via Pollinations.ai (gratuita, sem API key). |
+| `plugin_lembrete.py` | - | - | Plugin de lembretes e alarmes. |
 | `plugin_musica.py` | - | - | Plugin de controle de música via termux-media-player. |
 | `plugin_notas.py` | - | - | Plugin de notas rápidas (persistente). |
 | `plugin_status.py` | - | - | Plugin de status do sistema. |
@@ -382,4 +385,4 @@ cp -r apis/ ~/backup_chaves_kael/
 
 ---
 
-*Documento gerado automaticamente. Última atualização: 08/12/2026 11:17*
+*Documento gerado automaticamente. Última atualização: 08/12/2026 11:22*
