@@ -1,6 +1,6 @@
 # 🗺️ Mapa do Projeto Kael
 
-> Gerado automaticamente em 08/12/2026 11:22
+> Gerado automaticamente em 08/12/2026 11:34
 > Use este documento para verificação e manutenção do projeto.
 
 ---
@@ -9,12 +9,12 @@
 
 | Métrica | Valor |
 | :--- | :--- |
-| Arquivos Python | 2819 |
+| Arquivos Python | 2824 |
 | Arquivos Kotlin | 8 |
 | APIs configuradas | 4 |
-| Plugins | 20 |
+| Plugins | 23 |
 | Skills | 11 |
-| Core modules | 59 |
+| Core modules | 61 |
 
 ---
 
@@ -35,6 +35,7 @@
 | `ceo_commands.py` | CEOCommands | - | CEO Commands - Comandos hierárquicos para o Kael. |
 | `change_validation.py` | ChangeValidation | - | Runs bounded pre-apply checks against a temporary project copy. |
 | `chat_history.py` | - | - | Validation helpers for browser-provided, conversation-scoped chat context. |
+| `code_critic.py` | CodeCritic | - | Sistema de avaliação de código gerado pelo Kael. |
 | `configuration.py` | - | - | Portable configuration loading and validation for the local Kael runtime. |
 | `context_compressor.py` | ContextCompressor | - |  Compressor de Contexto Nativo do Kael Estratégia: Truncamento inteligente + pri |
 | `creativity_engine.py` | CreativityEngine | - |  KAEL CREATIVITY ENGINE v1.0 ============================ Motor de criatividade  |
@@ -68,6 +69,7 @@
 | `roteador_intencao.py` | - | - | Roteia cada pedido para o motor LOCAL (sensível) ou CLOUD (geral). |
 | `sandbox_executor.py` | - | - | - |
 | `scheduler.py` | - | - | Agendador de tarefas automáticas do Kael. |
+| `semantic_search.py` | SimpleEmbedder, SemanticSearch | - | Busca semântica local usando embeddings leves (TF-IDF como fallback). |
 | `gerenciador_popups.py` | GerenciadorPopups | - |  Gerenciador de Pop-ups e Notificações Visuais para o Kael  |
 | `kael_library.py` | - | - | - |
 | `kael_system_tools.py` | - | - | - |
@@ -120,14 +122,17 @@
 | `web_search.py` | _BingHTMLParser, _DDGHTMLParser, _TextExtractor | - | Busca web leve para Termux usando Bing (RSS/HTML) com fallback no DuckDuckGo. |
 | `personalidade.py` | - | - | - |
 | `plugin_ajuda.py` | - | - | Plugin de ajuda. |
+| `plugin_backup.py` | - | - | Plugin de backup automático dos projetos. |
 | `plugin_calculadora.py` | - | - | Plugin de exemplo: calculadora. |
 | `plugin_clima.py` | - | - | Plugin de exemplo: clima simulado. |
 | `plugin_clima_real.py` | - | - | Plugin de clima real usando OpenWeatherMap API (free tier: 60 req/min). |
+| `plugin_docs.py` | - | - | Plugin de geração automática de documentação. |
 | `plugin_git.py` | - | - | Plugin Git Helper - comandos Git seguros para o Kael. |
 | `plugin_imagem.py` | - | - | Plugin de geração de imagens via Pollinations.ai (gratuita, sem API key). |
 | `plugin_lembrete.py` | - | - | Plugin de lembretes e alarmes. |
 | `plugin_musica.py` | - | - | Plugin de controle de música via termux-media-player. |
 | `plugin_notas.py` | - | - | Plugin de notas rápidas (persistente). |
+| `plugin_pesquisa.py` | - | - | Plugin de pesquisa web usando DuckDuckGo Instant Answer API (gratuita). |
 | `plugin_status.py` | - | - | Plugin de status do sistema. |
 | `plugin_timer.py` | - | - | Plugin de timer/contador. |
 | `plugin_tradutor.py` | - | - | Plugin tradutor simples (português ↔ inglês básico). |
@@ -385,4 +390,4 @@ cp -r apis/ ~/backup_chaves_kael/
 
 ---
 
-*Documento gerado automaticamente. Última atualização: 08/12/2026 11:22*
+*Documento gerado automaticamente. Última atualização: 08/12/2026 11:34*
