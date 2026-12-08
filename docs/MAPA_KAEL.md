@@ -1,6 +1,6 @@
 # 🗺️ Mapa do Projeto Kael
 
-> Gerado automaticamente em 08/12/2026 13:21
+> Gerado automaticamente em 08/12/2026 13:33
 > Use este documento para verificação e manutenção do projeto.
 
 ---
@@ -9,10 +9,10 @@
 
 | Métrica | Valor |
 | :--- | :--- |
-| Arquivos Python | 2846 |
+| Arquivos Python | 2848 |
 | Arquivos Kotlin | 8 |
 | APIs configuradas | 4 |
-| Plugins | 34 |
+| Plugins | 35 |
 | Skills | 11 |
 | Core modules | 66 |
 
@@ -146,6 +146,7 @@
 | `plugin_pesquisa.py` | - | - | Plugin de pesquisa web usando DuckDuckGo Instant Answer API (gratuita). |
 | `plugin_pesquisa_brave.py` | - | - | Plugin de pesquisa via Brave Search API (free tier: 2000 req/mês). |
 | `plugin_pesquisa_wikipedia.py` | - | - | Plugin de pesquisa na Wikipedia via API oficial (gratuita, ilimitada). |
+| `plugin_resultado.py` | - | - | Plugin que reporta o resultado da última tarefa autônoma. |
 | `plugin_secrets.py` | - | - | Plugin para gerenciar secrets via chat. |
 | `plugin_sistema.py` | - | - | Plugin de informações do sistema Android/Termux. |
 | `plugin_status.py` | - | - | Plugin de status do sistema. |
@@ -408,4 +409,4 @@ cp -r apis/ ~/backup_chaves_kael/
 
 ---
 
-*Documento gerado automaticamente. Última atualização: 08/12/2026 13:21*
+*Documento gerado automaticamente. Última atualização: 08/12/2026 13:33*
