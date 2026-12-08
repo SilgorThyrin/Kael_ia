@@ -1,6 +1,6 @@
 # 🗺️ Mapa do Projeto Kael
 
-> Gerado automaticamente em 08/12/2026 12:20
+> Gerado automaticamente em 08/12/2026 12:42
 > Use este documento para verificação e manutenção do projeto.
 
 ---
@@ -9,10 +9,10 @@
 
 | Métrica | Valor |
 | :--- | :--- |
-| Arquivos Python | 2835 |
+| Arquivos Python | 2839 |
 | Arquivos Kotlin | 8 |
 | APIs configuradas | 4 |
-| Plugins | 30 |
+| Plugins | 31 |
 | Skills | 11 |
 | Core modules | 64 |
 
@@ -128,6 +128,7 @@
 | `personalidade.py` | - | - | - |
 | `plugin_ajuda.py` | - | - | Plugin de ajuda. |
 | `plugin_backup.py` | - | - | Plugin de backup automático dos projetos. |
+| `plugin_busca_avancada.py` | - | - | Plugin de busca avançada com múltiplas fontes. |
 | `plugin_calculadora.py` | - | - | Plugin de exemplo: calculadora. |
 | `plugin_clima.py` | - | - | Plugin de exemplo: clima simulado. |
 | `plugin_clima_real.py` | - | - | Plugin de clima real usando OpenWeatherMap API (free tier: 60 req/min). |
@@ -245,7 +246,9 @@
 | `rede_local.py` | - | - | - |
 | `resumo_status.py` | - | - | Resumo rápido de memória, regras aprendidas, tarefas e saúde do Kael. |
 | `skills_kael.py` | - | - | Catálogo e consulta leve de skills sob demanda para o Kael. |
+| `testar_buscas.py` | - | - | Testa todos os plugins de busca. |
 | `testar_ias.py` | - | - | Diagnóstico Inteligente: Teste abrangente de modelos disponíveis na API. |
+| `testar_todos_plugins_busca.py` | - | - | Testa todos os plugins de busca disponíveis. |
 | `validar_lote_luau.py` | - | - | Valida em lote todos os scripts Luau no projeto Ecos de Aethelgard. |
 | `validar_luau.py` | - | - | Validador estático pré-envio de scripts Luau para o Ecos de Aethelgard. |
 | `visao_gamedev.py` | - | - | Coleta contexto estruturado de projeto (Roblox/Luau, Godot, Web) para o Kael. |
@@ -400,4 +403,4 @@ cp -r apis/ ~/backup_chaves_kael/
 
 ---
 
-*Documento gerado automaticamente. Última atualização: 08/12/2026 12:20*
+*Documento gerado automaticamente. Última atualização: 08/12/2026 12:42*
