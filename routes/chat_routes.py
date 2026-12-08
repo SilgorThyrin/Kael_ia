@@ -12,6 +12,13 @@ chat_bp = Blueprint("chat_bp", __name__)
 
 import json as _json_aux
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+try:
+    from plugins import carregar_todos as _carregar_plugins
+    PLUGINS_KAEL = _carregar_plugins()
+except Exception:
+    PLUGINS_KAEL = {}
 from core.resource_dashboard import get_status_completo, formatar_para_humano as _P_aux
 
 ESTADO_AUTONOMO = _P_aux(__file__).resolve().parent.parent / "data" / "ultimo_autonomo.json"
@@ -201,6 +208,23 @@ def register_chat_routes(app, ns: dict):
                 pass
         _append_chat_historico_json("user", user_message)
         # DISPATCHER: comandos de registry têm prioridade sobre apps router
+
+
+        # Handler de plugins (/calc, /clima, etc)
+        if user_message.strip().startswith("/") and PLUGINS_KAEL:
+            cmd_lower = user_message.strip().lower().split()[0]
+            for nome_plugin, registro in PLUGINS_KAEL.items():
+                if cmd_lower in registro.get("comandos", []):
+                    try:
+                        modulo = __import__(f"plugins.plugin_{nome_plugin}", fromlist=["handler"])
+                        args = user_message.strip().split()[1:]
+                        resp = modulo.handler(cmd_lower, args)
+                        _append_chat_historico_json("assistant", resp)
+                        return jsonify({"reply": resp, "response": resp, "pending_approvals": 0, "plugin": nome_plugin})
+                    except Exception as e:
+                        resp = f"❌ Erro no plugin {nome_plugin}: {e}"
+                        _append_chat_historico_json("assistant", resp)
+                        return jsonify({"reply": resp, "response": resp, "pending_approvals": 0})
 
         # Handler direto para /status (usa dashboard real)
         if user_message.strip().lower() == "/status":

@@ -93,6 +93,65 @@ func _on_button_pressed():
     }
     return templates.get(tipo, templates["node2d"])
 
+
+def criar_template_roblox(tipo: str) -> str:
+    """Cria template Lua para Roblox."""
+    templates = {
+        "player_script": '''-- Script do jogador (ServerScriptService)
+local Players = game:GetService("Players")
+
+Players.PlayerAdded:Connect(function(player)
+    print(player.Name .. " entrou no jogo!")
+    
+    player.CharacterAdded:Connect(function(character)
+        local humanoid = character:WaitForChild("Humanoid")
+        humanoid.WalkSpeed = 20
+        humanoid.JumpPower = 60
+    end)
+end)
+''',
+        "gui_button": '''-- Script de botão (StarterGui)
+local button = script.Parent
+
+button.MouseButton1Click:Connect(function()
+    print("Botão clicado!")
+    -- Exemplo: dar item ao jogador
+    local player = game.Players.LocalPlayer
+    player.leaderstats.Coins.Value = player.leaderstats.Coins.Value + 10
+end)
+''',
+        "leaderstats": '''-- Leaderstats (ServerScriptService)
+local Players = game:GetService("Players")
+
+Players.PlayerAdded:Connect(function(player)
+    local leaderstats = Instance.new("Folder")
+    leaderstats.Name = "leaderstats"
+    leaderstats.Parent = player
+    
+    local coins = Instance.new("IntValue")
+    coins.Name = "Coins"
+    coins.Value = 0
+    coins.Parent = leaderstats
+    
+    local level = Instance.new("IntValue")
+    level.Name = "Level"
+    level.Value = 1
+    level.Parent = leaderstats
+end)
+''',
+        "remote_event": '''-- RemoteEvent (ServerScriptService)
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local evento = Instance.new("RemoteEvent")
+evento.Name = "MeuEvento"
+evento.Parent = ReplicatedStorage
+
+evento.OnServerEvent:Connect(function(player, dados)
+    print(player.Name .. " enviou: " .. tostring(dados))
+end)
+'''
+    }
+    return templates.get(tipo, templates["player_script"])
+
 if __name__ == "__main__":
     # Teste
     gdscript = "func _ready():\n    print('ola')"
