@@ -91,7 +91,9 @@ def processar_mensagem_natural(mensagem: str) -> dict:
         }
     
     elif intent_type == "gerenciar_backup":
-        operacao = params.get("operacao", "list")
+        operacao = params.get("operacao") or ("criar" if any(k in mensagem.lower() for k in ("faça","faca","criar","gerar","novo")) else "listar")
+        if operacao == "list":
+            operacao = "listar"
         return {
             "acao": "executar_plugin",
             "dados": {
@@ -182,8 +184,8 @@ def executar_acao_natural(acao_info: dict) -> str:
         comando = dados.get("comando")
         
         try:
-            from plugins import carregar_plugin
-            modulo_plugin = carregar_plugin(plugin)
+            import importlib
+            modulo_plugin = importlib.import_module(f"plugins.plugin_{plugin}")
             if modulo_plugin and hasattr(modulo_plugin, 'handler'):
                 # Extrai args do comando
                 partes = comando.split()
