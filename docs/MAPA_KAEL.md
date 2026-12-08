@@ -1,6 +1,6 @@
 # 🗺️ Mapa do Projeto Kael
 
-> Gerado automaticamente em 08/12/2026 10:41
+> Gerado automaticamente em 08/12/2026 10:49
 > Use este documento para verificação e manutenção do projeto.
 
 ---
@@ -9,10 +9,10 @@
 
 | Métrica | Valor |
 | :--- | :--- |
-| Arquivos Python | 2810 |
+| Arquivos Python | 2813 |
 | Arquivos Kotlin | 6 |
 | APIs configuradas | 4 |
-| Plugins | 14 |
+| Plugins | 16 |
 | Skills | 11 |
 | Core modules | 57 |
 
@@ -120,6 +120,8 @@
 | `plugin_ajuda.py` | - | - | Plugin de ajuda. |
 | `plugin_calculadora.py` | - | - | Plugin de exemplo: calculadora. |
 | `plugin_clima.py` | - | - | Plugin de exemplo: clima simulado. |
+| `plugin_imagem.py` | - | - | Plugin de geração de imagens via Pollinations.ai (gratuita, sem API key). |
+| `plugin_musica.py` | - | - | Plugin de controle de música via termux-media-player. |
 | `plugin_notas.py` | - | - | Plugin de notas rápidas (persistente). |
 | `plugin_status.py` | - | - | Plugin de status do sistema. |
 | `plugin_timer.py` | - | - | Plugin de timer/contador. |
@@ -169,6 +171,7 @@
 | Arquivo | Classes | Funções | Descrição |
 | :--- | :--- | :--- | :--- |
 | `dashboard.py` | - | - | Dashboard web do Kael com gráficos em tempo real. |
+| `dashboard_auth.py` | - | - | Dashboard web do Kael com autenticação básica. |
 
 ### Scripts utilitários (`scripts/`)
 
@@ -374,4 +377,4 @@ cp -r apis/ ~/backup_chaves_kael/
 
 ---
 
-*Documento gerado automaticamente. Última atualização: 08/12/2026 10:41*
+*Documento gerado automaticamente. Última atualização: 08/12/2026 10:49*
