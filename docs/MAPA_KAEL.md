@@ -1,6 +1,6 @@
 # 🗺️ Mapa do Projeto Kael
 
-> Gerado automaticamente em 08/12/2026 11:41
+> Gerado automaticamente em 08/12/2026 12:20
 > Use este documento para verificação e manutenção do projeto.
 
 ---
@@ -9,12 +9,12 @@
 
 | Métrica | Valor |
 | :--- | :--- |
-| Arquivos Python | 2828 |
+| Arquivos Python | 2835 |
 | Arquivos Kotlin | 8 |
 | APIs configuradas | 4 |
-| Plugins | 26 |
+| Plugins | 30 |
 | Skills | 11 |
-| Core modules | 62 |
+| Core modules | 64 |
 
 ---
 
@@ -47,6 +47,7 @@
 | `godot_manager.py` | - | - | - |
 | `interpretador_natural.py` | - | - | - |
 | `kael_context.py` | KaelContext | - |  KAEL CONTEXT - Contexto central do Kael Carrega configuração, inicializa módulo |
+| `key_detector.py` | KeyDetector | - | Detecta chaves API faltantes e sugere configuração. |
 | `llama_fallback.py` | - | - | Fallback offline usando llama.cpp quando APIs falham. |
 | `llama_lifecycle.py` | - | - |  Gerenciador unificado do ciclo de vida do llama-server (porta 8080), estado do  |
 | `local_file_workspace.py` | LocalFileWorkspace | - | Bounded file listing and text reads inside individually approved folders. |
@@ -70,7 +71,8 @@
 | `roteador_intencao.py` | - | - | Roteia cada pedido para o motor LOCAL (sensível) ou CLOUD (geral). |
 | `sandbox_executor.py` | - | - | - |
 | `scheduler.py` | - | - | Agendador de tarefas automáticas do Kael. |
-| `semantic_search.py` | SimpleEmbedder, SemanticSearch | - | Busca semântica local usando embeddings leves (TF-IDF como fallback). |
+| `secrets_vault.py` | SecretsVault | - | Sistema de gerenciamento de secrets com isolamento por provedor. |
+| `semantic_search.py` | SemanticSearch | - | Busca semântica usando TF-IDF e cosseno. |
 | `gerenciador_popups.py` | GerenciadorPopups | - |  Gerenciador de Pop-ups e Notificações Visuais para o Kael  |
 | `kael_library.py` | - | - | - |
 | `kael_system_tools.py` | - | - | - |
@@ -107,7 +109,7 @@
 | Arquivo | Classes | Funções | Descrição |
 | :--- | :--- | :--- | :--- |
 | `planner.py` | - | - | Agente Planejador: Quebra solicitações complexas em tarefas atômicas antes da ex |
-| `react_loop.py` | - | - | Loop ReAct: Pensar -> Agir -> Observar -> Repetir. |
+| `react_loop.py` | - | - | Loop ReAct do Kael - Pensar → Agir → Observar. |
 | `reflexion_agent.py` | - | - | Agente Reflexion: Analisa erros de validação e gera uma tentativa corrigida. |
 | `security_reviewer.py` | - | - | Agente Revisor de Segurança: Analisa código procurando vulnerabilidades antes da |
 
@@ -116,11 +118,13 @@
 | Arquivo | Classes | Funções | Descrição |
 | :--- | :--- | :--- | :--- |
 | `__init__.py` | - | - | Sistema de plugins do Kael - carrega skills customizadas dinamicamente. |
+| `analise_codigo.py` | - | - | Plugin de análise e sugestões para código. |
 | `hooks.py` | - | - | - |
 | `tools.py` | - | - | - |
 | `hooks.py` | - | - | Hook pre_chat para registrar o turno e a mensagem literal do usuário. |
 | `tools.py` | - | - | Ferramentas multifunções (TI, Código, Jogos, Escrita Segura e Shell com confirma |
 | `web_search.py` | _BingHTMLParser, _DDGHTMLParser, _TextExtractor | - | Busca web leve para Termux usando Bing (RSS/HTML) com fallback no DuckDuckGo. |
+| `monitor.py` | - | - | Plugin de monitoramento de sistema em tempo real. |
 | `personalidade.py` | - | - | - |
 | `plugin_ajuda.py` | - | - | Plugin de ajuda. |
 | `plugin_backup.py` | - | - | Plugin de backup automático dos projetos. |
@@ -137,10 +141,12 @@
 | `plugin_pesquisa.py` | - | - | Plugin de pesquisa web usando DuckDuckGo Instant Answer API (gratuita). |
 | `plugin_pesquisa_brave.py` | - | - | Plugin de pesquisa via Brave Search API (free tier: 2000 req/mês). |
 | `plugin_pesquisa_wikipedia.py` | - | - | Plugin de pesquisa na Wikipedia via API oficial (gratuita, ilimitada). |
+| `plugin_secrets.py` | - | - | Plugin para gerenciar secrets via chat. |
 | `plugin_status.py` | - | - | Plugin de status do sistema. |
 | `plugin_timer.py` | - | - | Plugin de timer/contador. |
 | `plugin_tradutor.py` | - | - | Plugin tradutor simples (português ↔ inglês básico). |
 | `plugin_tradutor_real.py` | - | - | Plugin tradutor real usando MyMemory API (gratuita, 5000 req/dia). |
+| `resumo.py` | - | - | Plugin de resumo de texto usando IA. |
 | `status_sistema.py` | - | - | - |
 
 ### Rotas HTTP (API Flask) (`routes/`)
@@ -394,4 +400,4 @@ cp -r apis/ ~/backup_chaves_kael/
 
 ---
 
-*Documento gerado automaticamente. Última atualização: 08/12/2026 11:41*
+*Documento gerado automaticamente. Última atualização: 08/12/2026 12:20*
