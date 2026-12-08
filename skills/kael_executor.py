@@ -111,20 +111,25 @@ def auto_fix_projeto(caminho: Path, tipo: str = "godot") -> dict:
         return {"sucesso": False, "erro": str(e)}
 
 
+def _exp(v):
+    import os
+    return os.path.expanduser(v) if isinstance(v, str) else v
+
+
 def executar_acao(acao: str, args: dict) -> dict:
-    """Dispatcher: mapeia o nome da ação (do LLM) para a função real."""
+    """Dispatcher: mapeia ação do LLM para função real, expandindo ~."""
     import inspect, os
     args = args or {}
 
     if acao == "listar_diretorio":
         try:
-            return {"sucesso": True, "itens": sorted(os.listdir(os.path.expanduser(args.get("caminho", "."))))}
+            return {"sucesso": True, "itens": sorted(os.listdir(_exp(args.get("caminho", "."))))}
         except Exception as e:
             return {"sucesso": False, "erro": str(e)}
 
     if acao == "ler_arquivo":
         try:
-            with open(os.path.expanduser(args.get("caminho", "")), encoding="utf-8") as f:
+            with open(_exp(args.get("caminho", "")), encoding="utf-8") as f:
                 return {"sucesso": True, "conteudo": f.read()}
         except Exception as e:
             return {"sucesso": False, "erro": str(e)}
@@ -138,14 +143,17 @@ def executar_acao(acao: str, args: dict) -> dict:
 
     try:
         sig = inspect.signature(fn)
-        kwargs = {n: args[n] for n in sig.parameters if n in args}
+        kwargs = {}
+        for n in sig.parameters:
+            if n in args:
+                kwargs[n] = _exp(args[n]) if n in ("caminho", "path", "arquivo") else args[n]
         if kwargs:
             r = fn(**kwargs)
         else:
             vals = []
             for n in sig.parameters:
                 if n in ("caminho", "path", "arquivo"):
-                    vals.append(args.get("caminho") or args.get("path") or args.get("arquivo"))
+                    vals.append(_exp(args.get("caminho") or args.get("path") or args.get("arquivo")))
                 elif n in ("conteudo", "content", "texto"):
                     vals.append(args.get("conteudo") or args.get("content") or args.get("texto"))
                 elif n in ("cmd", "comando"):

@@ -97,3 +97,4 @@ data/secrets_registry.json
 *.key
 *.secret
 .env.local
+/~/

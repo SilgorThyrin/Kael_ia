@@ -108,6 +108,10 @@ def register_chat_routes(app, ns: dict):
             _msg_pre = str(_payload_pre.get("message") or _payload_pre.get("prompt") or "").strip().lower()
         except Exception:
             _msg_pre = ""
+        try:
+            _msg_nl = str(_payload_pre.get("message") or _payload_pre.get("prompt") or "").strip()
+        except Exception:
+            _msg_nl = _msg_pre
         # === CAMADA DE LINGUAGEM NATURAL (Kael) ===
         if _msg_pre and len(_msg_pre) > 3 and not _msg_pre.startswith("/"):
             _legacy = ("revisa a pasta","revisar a pasta","revisar pasta","revisa pasta",
@@ -124,7 +128,7 @@ def register_chat_routes(app, ns: dict):
                 try:
                     from core.natural_language_executor import (
                         processar_mensagem_natural, executar_acao_natural)
-                    _acao_nl = processar_mensagem_natural(_msg_pre)
+                    _acao_nl = processar_mensagem_natural(_msg_nl)
                     _res_nl = executar_acao_natural(_acao_nl)
                     if _res_nl:
                         _kael_salvar_resposta_historico_seguro(_res_nl)
