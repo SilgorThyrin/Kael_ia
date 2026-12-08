@@ -1,64 +1,58 @@
 """Plugin de informações do sistema Android/Termux."""
-
 import subprocess
-import os
+import json
+from pathlib import Path
 
-def executar_comando(cmd):
-    """Executa comando e retorna saída."""
-    try:
-        result = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=5)
-        return result.stdout.strip()
-    except:
-        return "Erro"
-
-def handler(plugin_nome, comando, args):
-    """Mostra informações do sistema."""
-    if not args or args[0].lower() in ['info', 'status']:
-        resultado = "📊 **Informações do Sistema**\n\n"
-        
-        # Bateria
-        bateria = executar_comando('termux-battery-status')
-        if bateria:
-            import json
-            try:
-                bat = json.loads(bateria)
-                resultado += f"🔋 Bateria: {bat.get('percentage', '?')}%\n"
-                resultado += f"   Status: {bat.get('status', '?')}\n"
-            except:
-                pass
-        
-        # Memória
-        mem = executar_comando("free -h | grep Mem")
-        if mem:
-            resultado += f"💾 Memória: {mem}\n"
-        
-        # Disco
-        disco = executar_comando("df -h /data/data/com.termux/files/home | tail -1")
-        if disco:
-            partes = disco.split()
-            if len(partes) >= 5:
-                resultado += f"💽 Disco: {partes[4]} usado ({partes[2]} de {partes[1]})\n"
-        
-        # Uptime
-        uptime = executar_comando("uptime -p")
-        if uptime:
-            resultado += f"⏱️ Uptime: {uptime}\n"
-        
-        return resultado
-    
-    elif args[0].lower() == 'processos':
-        procs = executar_comando("ps aux | head -15")
-        return f"📋 **Processos (top 15):**\n```\n{procs}\n```"
-    
-    elif args[0].lower() == 'rede':
-        rede = executar_comando("ip addr show wlan0 | grep inet")
-        return f"🌐 **Rede:**\n{rede}"
-    
-    return "❌ Uso: /sistema [info|processos|rede]"
-
-METADATA = {
-    'nome': 'Sistema',
-    'descricao': 'Informações do sistema Android/Termux',
-    'comandos': ['/sistema', '/system', '/info'],
-    'autor': 'Kael'
+REGISTRO = {
+    "nome": "Sistema",
+    "versao": "2.0",
+    "descricao": "Informações do sistema Android/Termux",
+    "comandos": ["/sistema", "/system", "/info"],
+    "autor": "Kael"
 }
+METADATA = REGISTRO
+
+def _run(cmd):
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=5)
+        return r.stdout.strip()
+    except Exception:
+        return ""
+
+def handler(comando: str, args: list) -> str:
+    acao = args[0].lower() if args else "info"
+
+    if acao in ("info", "status"):
+        linhas = ["📊 **Informações do Sistema**", ""]
+        bat = _run(["termux-battery-status"])
+        if bat:
+            try:
+                b = json.loads(bat)
+                linhas.append(f"🔋 Bateria: {b.get('percentage','?')}% ({b.get('status','?')})")
+            except Exception:
+                pass
+        mem = _run(["free", "-h"])
+        for l in mem.splitlines():
+            if l.startswith("Mem:"):
+                p = l.split()
+                linhas.append(f"💾 RAM: {p[2]} usada / {p[1]} total")
+        disco = _run(["df", "-h", str(Path.home())])
+        dl = disco.splitlines()
+        if len(dl) > 1:
+            p = dl[-1].split()
+            linhas.append(f"💽 Disco: {p[4]} usado ({p[2]} de {p[1]})")
+        up = _run(["uptime", "-p"])
+        if up:
+            linhas.append(f"⏱️ {up}")
+        return "\n".join(linhas)
+
+    if acao == "processos":
+        ps = _run(["ps"])
+        return "📋 **Processos (top 15):**\n```\n" + "\n".join(ps.splitlines()[:15]) + "\n```"
+
+    if acao == "rede":
+        ip = _run(["ip", "addr", "show", "wlan0"])
+        inet = [l.strip() for l in ip.splitlines() if "inet " in l]
+        return "🌐 **Rede:**\n" + "\n".join(inet) if inet else "🌐 Sem IP em wlan0"
+
+    return "❌ Uso: /sistema [info|processos|rede]"

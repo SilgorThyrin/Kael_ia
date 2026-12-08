@@ -1,18 +1,19 @@
-"""Plugin de notas rápidas (persistente)."""
+"""Plugin de notas rápidas com subcomandos."""
 import json
 from pathlib import Path
 
 REGISTRO = {
     "nome": "Notas",
-    "versao": "1.0",
-    "descricao": "Salva e lista notas rápidas",
-    "comandos": ["/nota", "/notas", "/lembrete"],
+    "versao": "2.0",
+    "descricao": "Notas rápidas persistentes",
+    "comandos": ["/nota", "/notas"],
     "autor": "Kael"
 }
+METADATA = REGISTRO
 
 NOTAS_FILE = Path(__file__).resolve().parent.parent / "data" / "notas.json"
 
-def _carregar() -> list:
+def _carregar():
     if NOTAS_FILE.exists():
         try:
             return json.loads(NOTAS_FILE.read_text())
@@ -20,24 +21,35 @@ def _carregar() -> list:
             pass
     return []
 
-def _salvar(notas: list):
+def _salvar(notas):
     NOTAS_FILE.parent.mkdir(parents=True, exist_ok=True)
     NOTAS_FILE.write_text(json.dumps(notas, indent=2, ensure_ascii=False))
 
+def _listar():
+    notas = _carregar()
+    if not notas:
+        return "📝 Nenhuma nota salva."
+    return "📝 **Últimas notas:**\n" + "\n".join(f"  {i+1}. {n}" for i, n in enumerate(notas[-10:]))
+
 def handler(comando: str, args: list) -> str:
     if not args:
-        notas = _carregar()
-        if not notas:
-            return "📝 Nenhuma nota salva.\nUse: `/nota <texto>` para criar"
-        lista = "\n".join(f"  {i+1}. {n}" for i, n in enumerate(notas[-10:]))
-        return f"📝 **Últimas notas:**\n{lista}"
-    
-    texto = " ".join(args)
-    if texto.lower() in ["limpar", "clear"]:
+        return _listar()
+    sub = args[0].lower()
+
+    if sub in ("add", "adicionar", "nova"):
+        texto = " ".join(args[1:])
+        if not texto:
+            return "❌ Uso: /nota add <texto>"
+        notas = _carregar(); notas.append(texto); _salvar(notas)
+        return f"✅ Nota salva ({len(notas)} total):\n\"{texto}\""
+
+    if sub in ("list", "listar", "ver"):
+        return _listar()
+
+    if sub in ("limpar", "clear", "apagar"):
         _salvar([])
         return "🗑️ Todas as notas apagadas"
-    
-    notas = _carregar()
-    notas.append(texto)
-    _salvar(notas)
+
+    texto = " ".join(args)
+    notas = _carregar(); notas.append(texto); _salvar(notas)
     return f"✅ Nota salva ({len(notas)} total):\n\"{texto}\""

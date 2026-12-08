@@ -30,12 +30,23 @@ def carregar_plugin(nome: str) -> dict | None:
         return None
 
 def carregar_todos() -> dict:
-    """Carrega todos os plugins e retorna dicionário {nome: registro}."""
+    """Carrega todos os plugins, detectando conflitos de comandos."""
     plugins = {}
-    for nome in listar_plugins():
+    dono_comando = {}
+    for nome in sorted(listar_plugins()):
         registro = carregar_plugin(nome)
-        if registro:
-            plugins[nome] = registro
+        if not registro:
+            continue
+        cmds = list(registro.get("comandos", []))
+        conflit = [c for c in cmds if c in dono_comando]
+        if conflit:
+            print(f"⚠️ Conflito {conflit} em '{nome}' (dono: '{dono_comando[conflit[0]]}') — removendo duplicados")
+            cmds = [c for c in cmds if c not in dono_comando]
+            registro = dict(registro)
+            registro["comandos"] = cmds
+        for c in cmds:
+            dono_comando[c] = nome
+        plugins[nome] = registro
     return plugins
 
 if __name__ == "__main__":
