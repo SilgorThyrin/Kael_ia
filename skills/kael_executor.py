@@ -3,6 +3,7 @@ import subprocess
 import os
 import json
 from pathlib import Path
+from core.dependency_checker import checker
 
 # Sandbox: só permite escrever nestes diretórios
 SANDBOX_DIRS = [
@@ -97,3 +98,14 @@ def executar_comando(cmd: str, args: list) -> dict:
         return {"success": False, "error": "Timeout (30s)"}
     except Exception as e:
         return {"success": False, "error": str(e)}
+
+
+def auto_fix_projeto(caminho: Path, tipo: str = "godot") -> dict:
+    """Auto-cria arquivos/pastas faltantes antes de executar."""
+    try:
+        resultado = checker.auto_fix(caminho, tipo)
+        if resultado["criados"]:
+            print(f"🔧 Auto-fix: {', '.join(resultado['criados'])}")
+        return resultado
+    except Exception as e:
+        return {"sucesso": False, "erro": str(e)}
