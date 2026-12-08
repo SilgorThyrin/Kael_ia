@@ -19,7 +19,8 @@ try:
     PLUGINS_KAEL = _carregar_plugins()
 except Exception:
     PLUGINS_KAEL = {}
-from core.resource_dashboard import get_status_completo, formatar_para_humano as _P_aux
+from core.resource_dashboard import get_status_completo, formatar_para_humano
+_P_aux = Path  # Alias para Path
 
 ESTADO_AUTONOMO = _P_aux(__file__).resolve().parent.parent / "data" / "ultimo_autonomo.json"
 
