@@ -1,6 +1,6 @@
 # 🗺️ Mapa do Projeto Kael
 
-> Gerado automaticamente em 08/12/2026 11:09
+> Gerado automaticamente em 08/12/2026 11:17
 > Use este documento para verificação e manutenção do projeto.
 
 ---
@@ -9,12 +9,12 @@
 
 | Métrica | Valor |
 | :--- | :--- |
-| Arquivos Python | 2813 |
-| Arquivos Kotlin | 6 |
+| Arquivos Python | 2816 |
+| Arquivos Kotlin | 8 |
 | APIs configuradas | 4 |
-| Plugins | 16 |
+| Plugins | 18 |
 | Skills | 11 |
-| Core modules | 57 |
+| Core modules | 58 |
 
 ---
 
@@ -61,6 +61,7 @@
 | `executor_trabalhadores.py` | - | - | - |
 | `roteador_trabalhadores.py` | - | - | - |
 | `project_indexer.py` | ProjectIndexer | - | Safely collects text source files from one explicitly selected local project. |
+| `rate_limiter.py` | RateLimiter | - | Rate limiter simples para a API do Kael. |
 | `reflexion_loop.py` | - | - |  reflexion_loop.py - Ciclo de Auto-Aprendizado do Kael Arquitetura: Consultar →  |
 | `reparar.py` | - | - | Módulo stub limpo para reparo local no Kael. |
 | `resource_dashboard.py` | - | - | Dashboard de recursos do sistema - expõe status via HTTP. |
@@ -120,12 +121,14 @@
 | `plugin_ajuda.py` | - | - | Plugin de ajuda. |
 | `plugin_calculadora.py` | - | - | Plugin de exemplo: calculadora. |
 | `plugin_clima.py` | - | - | Plugin de exemplo: clima simulado. |
+| `plugin_git.py` | - | - | Plugin Git Helper - comandos Git seguros para o Kael. |
 | `plugin_imagem.py` | - | - | Plugin de geração de imagens via Pollinations.ai (gratuita, sem API key). |
 | `plugin_musica.py` | - | - | Plugin de controle de música via termux-media-player. |
 | `plugin_notas.py` | - | - | Plugin de notas rápidas (persistente). |
 | `plugin_status.py` | - | - | Plugin de status do sistema. |
 | `plugin_timer.py` | - | - | Plugin de timer/contador. |
 | `plugin_tradutor.py` | - | - | Plugin tradutor simples (português ↔ inglês básico). |
+| `plugin_tradutor_real.py` | - | - | Plugin tradutor real usando MyMemory API (gratuita, 5000 req/dia). |
 | `status_sistema.py` | - | - | - |
 
 ### Rotas HTTP (API Flask) (`routes/`)
@@ -240,7 +243,9 @@
 | `KaelAssistService.kt` | Service background - mantém Kael ativo |
 | `KaelAssistSession.kt` | Sessão de voz - integração com assistente do Android |
 | `KaelDatabase.kt` | SQLite - persistência de conversas |
+| `KaelNotifier.kt` | Componente Kotlin |
 | `KaelRecognitionService.kt` | Reconhecimento de voz - speech-to-text |
+| `KaelSearch.kt` | Componente Kotlin |
 | `KaelWebSocket.kt` | Cliente WebSocket - comunicação multi-dispositivo |
 
 ---
@@ -377,4 +382,4 @@ cp -r apis/ ~/backup_chaves_kael/
 
 ---
 
-*Documento gerado automaticamente. Última atualização: 08/12/2026 11:09*
+*Documento gerado automaticamente. Última atualização: 08/12/2026 11:17*
