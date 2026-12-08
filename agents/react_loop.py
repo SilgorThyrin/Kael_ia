@@ -94,8 +94,21 @@ def pensar(objetivo: str, historico: list) -> dict:
 
 def executar(objetivo: str) -> dict:
     """Executa loop ReAct completo."""
+
+    # === MEMÓRIA CONTEXTUAL: busca experiências passadas ===
+    contexto_memoria = ""
+    if VECTOR_OK:
+        try:
+            memorias = buscar_memorias(objetivo, limite=3)
+            if memorias:
+                contexto_memoria = "\n📚 Experiências passadas relevantes:\n"
+                for m in memorias:
+                    contexto_memoria += f"  - [{m['tipo']}] {m['texto']}\n"
+        except Exception:
+            pass
+
     print(f"\n🤖 KAEL AUTÔNOMO")
-    print(f"🎯 Objetivo: {objetivo}")
+    print(f"🎯 Objetivo: {objetivo}{contexto_memoria}")
     print(f"🔄 Máximo de iterações: {MAX_ITERACOES}\n")
     
     historico = []
