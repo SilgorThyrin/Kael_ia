@@ -1,6 +1,6 @@
 # 🗺️ Mapa do Projeto Kael
 
-> Gerado automaticamente em 08/12/2026 13:00
+> Gerado automaticamente em 08/12/2026 13:04
 > Use este documento para verificação e manutenção do projeto.
 
 ---
@@ -129,8 +129,8 @@
 | `monitor.py` | - | - | Plugin de monitoramento de sistema em tempo real. |
 | `personalidade.py` | - | - | - |
 | `plugin_ajuda.py` | - | - | Plugin de ajuda. |
-| `plugin_arquivos.py` | - | - | Plugin de gerenciamento de arquivos melhorado. |
-| `plugin_audio.py` | - | - | Plugin de Text-to-Speech usando termux-tts-speak. |
+| `plugin_arquivos.py` | - | - | Plugin de gerenciamento de arquivos. |
+| `plugin_audio.py` | - | - | Plugin de Text-to-Speech via termux-tts-speak. |
 | `plugin_backup.py` | - | - | Plugin de backup automático dos projetos. |
 | `plugin_busca_avancada.py` | - | - | Plugin de busca avançada com múltiplas fontes. |
 | `plugin_calculadora.py` | - | - | Plugin de exemplo: calculadora. |
@@ -142,7 +142,7 @@
 | `plugin_imagem.py` | - | - | Plugin de geração de imagens via Pollinations.ai (gratuita, sem API key). |
 | `plugin_lembrete.py` | - | - | Plugin de lembretes e alarmes. |
 | `plugin_musica.py` | - | - | Plugin de controle de música via termux-media-player. |
-| `plugin_notas.py` | - | - | Plugin de notas rápidas (persistente). |
+| `plugin_notas.py` | - | - | Plugin de notas rápidas com subcomandos. |
 | `plugin_pesquisa.py` | - | - | Plugin de pesquisa web usando DuckDuckGo Instant Answer API (gratuita). |
 | `plugin_pesquisa_brave.py` | - | - | Plugin de pesquisa via Brave Search API (free tier: 2000 req/mês). |
 | `plugin_pesquisa_wikipedia.py` | - | - | Plugin de pesquisa na Wikipedia via API oficial (gratuita, ilimitada). |
@@ -408,4 +408,4 @@ cp -r apis/ ~/backup_chaves_kael/
 
 ---
 
-*Documento gerado automaticamente. Última atualização: 08/12/2026 13:00*
+*Documento gerado automaticamente. Última atualização: 08/12/2026 13:04*
