@@ -1,6 +1,6 @@
 # 🗺️ Mapa do Projeto Kael
 
-> Gerado automaticamente em 08/12/2026 11:34
+> Gerado automaticamente em 08/12/2026 11:41
 > Use este documento para verificação e manutenção do projeto.
 
 ---
@@ -9,12 +9,12 @@
 
 | Métrica | Valor |
 | :--- | :--- |
-| Arquivos Python | 2824 |
+| Arquivos Python | 2828 |
 | Arquivos Kotlin | 8 |
 | APIs configuradas | 4 |
-| Plugins | 23 |
+| Plugins | 26 |
 | Skills | 11 |
-| Core modules | 61 |
+| Core modules | 62 |
 
 ---
 
@@ -39,6 +39,7 @@
 | `configuration.py` | - | - | Portable configuration loading and validation for the local Kael runtime. |
 | `context_compressor.py` | ContextCompressor | - |  Compressor de Contexto Nativo do Kael Estratégia: Truncamento inteligente + pri |
 | `creativity_engine.py` | CreativityEngine | - |  KAEL CREATIVITY ENGINE v1.0 ============================ Motor de criatividade  |
+| `dependency_checker.py` | DependencyChecker | - | Verifica e auto-cria arquivos/pastas faltantes para projetos. |
 | `docs_rag.py` | DocsRagIndex | - | Local documentation index using SQLite FTS5. |
 | `external_apis.py` | GoogleManagerClient | - | Executor Multifunções via API REST do Google Gemini (leve para Termux 4GB RAM). |
 | `fallback_manager.py` | - | - | - |
@@ -127,12 +128,15 @@
 | `plugin_clima.py` | - | - | Plugin de exemplo: clima simulado. |
 | `plugin_clima_real.py` | - | - | Plugin de clima real usando OpenWeatherMap API (free tier: 60 req/min). |
 | `plugin_docs.py` | - | - | Plugin de geração automática de documentação. |
+| `plugin_fix_deps.py` | - | - | Plugin para verificar e corrigir dependências de projetos. |
 | `plugin_git.py` | - | - | Plugin Git Helper - comandos Git seguros para o Kael. |
 | `plugin_imagem.py` | - | - | Plugin de geração de imagens via Pollinations.ai (gratuita, sem API key). |
 | `plugin_lembrete.py` | - | - | Plugin de lembretes e alarmes. |
 | `plugin_musica.py` | - | - | Plugin de controle de música via termux-media-player. |
 | `plugin_notas.py` | - | - | Plugin de notas rápidas (persistente). |
 | `plugin_pesquisa.py` | - | - | Plugin de pesquisa web usando DuckDuckGo Instant Answer API (gratuita). |
+| `plugin_pesquisa_brave.py` | - | - | Plugin de pesquisa via Brave Search API (free tier: 2000 req/mês). |
+| `plugin_pesquisa_wikipedia.py` | - | - | Plugin de pesquisa na Wikipedia via API oficial (gratuita, ilimitada). |
 | `plugin_status.py` | - | - | Plugin de status do sistema. |
 | `plugin_timer.py` | - | - | Plugin de timer/contador. |
 | `plugin_tradutor.py` | - | - | Plugin tradutor simples (português ↔ inglês básico). |
@@ -390,4 +394,4 @@ cp -r apis/ ~/backup_chaves_kael/
 
 ---
 
-*Documento gerado automaticamente. Última atualização: 08/12/2026 11:34*
+*Documento gerado automaticamente. Última atualização: 08/12/2026 11:41*
