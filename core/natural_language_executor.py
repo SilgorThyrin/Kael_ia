@@ -54,7 +54,7 @@ def processar_mensagem_natural(mensagem: str) -> dict:
     
     # Mapear intenções para ações
     if intent_type == "criar_codigo":
-        objetivo = params.get("objetivo", mensagem)
+        objetivo = mensagem  # verbatim: preserva caminho e conteúdo exatos
         return {
             "acao": "ativar_autonomo",
             "dados": {
