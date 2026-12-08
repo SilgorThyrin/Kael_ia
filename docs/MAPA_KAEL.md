@@ -1,6 +1,6 @@
 # 🗺️ Mapa do Projeto Kael
 
-> Gerado automaticamente em 08/12/2026 13:38
+> Gerado automaticamente em 08/12/2026 13:41
 > Use este documento para verificação e manutenção do projeto.
 
 ---
@@ -9,7 +9,7 @@
 
 | Métrica | Valor |
 | :--- | :--- |
-| Arquivos Python | 2845 |
+| Arquivos Python | 2844 |
 | Arquivos Kotlin | 8 |
 | APIs configuradas | 4 |
 | Plugins | 35 |
@@ -409,4 +409,4 @@ cp -r apis/ ~/backup_chaves_kael/
 
 ---
 
-*Documento gerado automaticamente. Última atualização: 08/12/2026 13:38*
+*Documento gerado automaticamente. Última atualização: 08/12/2026 13:41*
