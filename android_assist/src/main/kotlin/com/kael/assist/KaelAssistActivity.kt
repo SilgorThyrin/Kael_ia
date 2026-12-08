@@ -23,6 +23,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.animation.AlphaAnimation
 import android.widget.*
+import android.app.SearchManager
 import org.json.JSONObject
 import java.io.BufferedReader
 import java.io.File
@@ -226,6 +227,7 @@ class KaelAssistActivity : Activity() {
             "📜 Conversas antigas",
             "💾 Exportar conversa atual",
             "🗑 Apagar conversa atual",
+            "🔍 Buscar no histórico",
             "──────── Comandos ────────",
             "📊 Status do sistema",
             "❓ Ajuda",
@@ -256,7 +258,8 @@ class KaelAssistActivity : Activity() {
             1 -> listarConversasAntigas()
             2 -> exportarConversaAtual()
             3 -> apagarConversaAtual()
-            5 -> despacharTextoOuComando("/status")
+            5 -> buscarNoHistorico()
+            6 -> despacharTextoOuComando("/status")
             6 -> despacharTextoOuComando("/ajuda")
             7 -> { inputPrompt?.setText("/autonomo "); inputPrompt?.requestFocus() }
             9 -> controlarSono("acordar")
@@ -613,6 +616,37 @@ class KaelAssistActivity : Activity() {
         tts?.shutdown()
         db?.close()
         super.onDestroy()
+    }
+
+
+    private fun buscarNoHistorico() {
+        val input = EditText(this).apply {
+            hint = "Palavra-chave para buscar"
+        }
+        AlertDialog.Builder(this)
+            .setTitle("🔍 Buscar no histórico")
+            .setView(input)
+            .setPositiveButton("Buscar") { _, _ ->
+                val query = input.text.toString().trim()
+                if (query.isNotEmpty()) {
+                    val search = KaelSearch(this)
+                    val resultados = search.buscarMensagens(query)
+                    if (resultados.length() == 0) {
+                        Toast.makeText(this, "Nenhum resultado encontrado", Toast.LENGTH_SHORT).show()
+                    } else {
+                        val msgs = StringBuilder("🔍 Resultados para '$query':\n\n")
+                        for (i in 0 until resultados.length()) {
+                            val msg = resultados.getJSONObject(i)
+                            val autor = msg.getString("autor")
+                            val texto = msg.getString("texto").take(100)
+                            msgs.append("$autor: $texto\n\n")
+                        }
+                        despacharTextoOuComando(msgs.toString())
+                    }
+                }
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
     }
 
     private fun extrairReferenciasMidia(texto: String): List<String> {

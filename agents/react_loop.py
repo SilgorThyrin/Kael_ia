@@ -21,12 +21,25 @@ try:
     import sys as _vs_sys
     _vs_sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "core"))
     from vector_store import salvar_memoria, buscar_memorias
+
     AUTONOMIA_OK = True
     VECTOR_OK = True
 except Exception as e:
     AUTONOMIA_OK = False
     VECTOR_OK = False
     print(f"⚠️ Skills de autonomia não carregaram: {e}")
+
+def notificar_conclusao(titulo: str, mensagem: str):
+    """Envia notificação push via intent do Android."""
+    try:
+        import subprocess
+        subprocess.run(
+            ['am', 'start', '-a', 'android.intent.action.VIEW',
+             '-d', f'kael://notificacao?titulo={titulo}&msg={mensagem}'],
+            timeout=5
+        )
+    except Exception:
+        pass
 
 MAX_ITERACOES = 8
 DELAY = 15  # segundos entre iterações (evita rate limit)
