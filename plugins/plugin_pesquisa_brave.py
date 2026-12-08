@@ -3,6 +3,7 @@ import urllib.request
 import json
 import urllib.parse
 import os
+from core.secrets_vault import vault
 
 REGISTRO = {
     "nome": "Brave Search",
@@ -13,7 +14,7 @@ REGISTRO = {
 }
 
 # API key gratuita (registre em https://brave.com/search/api/)
-API_KEY = os.environ.get("BRAVE_API_KEY", "")
+API_KEY = vault.obter_secret("brave_search", "api_key") or os.environ.get("BRAVE_API_KEY", "")
 
 def pesquisar_brave(query: str, count: int = 5) -> dict:
     """Pesquisa via Brave Search API."""

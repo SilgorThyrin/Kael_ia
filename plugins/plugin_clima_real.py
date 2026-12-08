@@ -2,6 +2,7 @@
 import urllib.request
 import json
 import os
+from core.secrets_vault import vault
 from pathlib import Path
 
 REGISTRO = {
@@ -13,7 +14,7 @@ REGISTRO = {
 }
 
 # API key gratuita (registre em openweathermap.org)
-API_KEY = os.environ.get("OPENWEATHER_API_KEY", "demo")  # Substitua por sua key
+API_KEY = vault.obter_secret("openweathermap", "api_key") or os.environ.get("OPENWEATHER_API_KEY", "demo")  # Substitua por sua key
 
 def obter_clima(cidade: str) -> dict:
     """Obtém clima atual da cidade."""

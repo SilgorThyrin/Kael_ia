@@ -90,3 +90,10 @@ sandbox_meta/
 apis/
 *.key
 .env
+
+# Secrets e chaves API (NUNCA commitar)
+data/secrets/
+data/secrets_registry.json
+*.key
+*.secret
+.env.local
