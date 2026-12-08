@@ -109,3 +109,50 @@ def auto_fix_projeto(caminho: Path, tipo: str = "godot") -> dict:
         return resultado
     except Exception as e:
         return {"sucesso": False, "erro": str(e)}
+
+
+def executar_acao(acao: str, args: dict) -> dict:
+    """Dispatcher: mapeia o nome da ação (do LLM) para a função real."""
+    import inspect, os
+    args = args or {}
+
+    if acao == "listar_diretorio":
+        try:
+            return {"sucesso": True, "itens": sorted(os.listdir(os.path.expanduser(args.get("caminho", "."))))}
+        except Exception as e:
+            return {"sucesso": False, "erro": str(e)}
+
+    if acao == "ler_arquivo":
+        try:
+            with open(os.path.expanduser(args.get("caminho", "")), encoding="utf-8") as f:
+                return {"sucesso": True, "conteudo": f.read()}
+        except Exception as e:
+            return {"sucesso": False, "erro": str(e)}
+
+    mapa = {"escrever_arquivo": escrever_arquivo,
+            "executar_python": executar_python,
+            "executar_comando": executar_comando}
+    fn = mapa.get(acao)
+    if fn is None:
+        return {"sucesso": False, "erro": f"ação desconhecida: {acao}"}
+
+    try:
+        sig = inspect.signature(fn)
+        kwargs = {n: args[n] for n in sig.parameters if n in args}
+        if kwargs:
+            r = fn(**kwargs)
+        else:
+            vals = []
+            for n in sig.parameters:
+                if n in ("caminho", "path", "arquivo"):
+                    vals.append(args.get("caminho") or args.get("path") or args.get("arquivo"))
+                elif n in ("conteudo", "content", "texto"):
+                    vals.append(args.get("conteudo") or args.get("content") or args.get("texto"))
+                elif n in ("cmd", "comando"):
+                    vals.append(args.get("cmd") or args.get("comando"))
+                elif n in ("args", "argumentos"):
+                    vals.append(args.get("args") or [])
+            r = fn(*vals) if len(vals) == len(list(sig.parameters)) else fn()
+        return r if isinstance(r, dict) else {"sucesso": True, "saida": str(r)}
+    except Exception as e:
+        return {"sucesso": False, "erro": str(e)}

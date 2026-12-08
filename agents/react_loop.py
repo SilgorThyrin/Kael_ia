@@ -10,8 +10,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "core"))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "skills"))
 
 # Imports obrigatórios
-from api_caller import chamar_llm
-from kael_executor import executar_acao
+from core.api_caller import chamar_llm
+from skills.kael_executor import executar_acao
 
 # Imports opcionais (com fallback silencioso)
 try:
@@ -29,7 +29,7 @@ except Exception:
     RAG_OK = False
     rag = None
 
-MAX_ITERACOES = 8
+MAX_ITERACOES = 12
 
 
 def notificar_conclusao(titulo: str, mensagem: str):
@@ -182,8 +182,8 @@ Se a tarefa estiver completa, use "finalizado": true e adicione "resultado": "de
                     "resultado": resultado_exec
                 })
             else:
-                print(f"⚠️ Nenhuma ação definida pelo LLM")
-                break
+                print(f"⚠️ Nenhuma ação definida — tentando novamente")
+                continue
 
         except json.JSONDecodeError as e:
             print(f"❌ [{i}] LLM retornou JSON inválido: {e}")

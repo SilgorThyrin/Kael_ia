@@ -7,11 +7,35 @@ from .intent_detector import detectar_intencao, deve_ativar_autonomo
 def _pre_deterministica(mensagem: str):
     """Roteamento rápido sem LLM para intents óbvios."""
     m = mensagem.lower()
+    if any(k in m for k in ("qual o resultado","resultado da tarefa","o que voce fez",
+            "o que você fez","como ficou","ultimo resultado","último resultado")):
+        return {"intent":"gerenciar_resultado","confidence":0.95,"params":{}}
     if any(k in m for k in ("clima", "previsão", "previsao")):
         mm = re.search(r"\bem\s+([a-zà-ú\s]+)$", m)
         cidade = mm.group(1).strip() if mm else "São Paulo"
         return {"intent": "clima", "confidence": 0.95, "params": {"cidade": cidade}}
     return None
+
+
+def _salvar_resultado_nl(objetivo, r):
+    """Grava o resultado do loop autônomo em data/ultimo_autonomo.json."""
+    try:
+        import json as _j
+        from pathlib import Path as _P
+        from datetime import datetime as _dt
+        data = _P(__file__).resolve().parent.parent / "data"
+        data.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "status": "concluido" if r.get("success") else "falhou",
+            "objetivo": objetivo,
+            "resultado": str(r.get("resultado") or r.get("erro") or "")[:1500],
+            "iteracoes": r.get("iteracoes"),
+            "timestamp": _dt.now().isoformat(),
+            "origem": "nl",
+        }
+        (data / "ultimo_autonomo.json").write_text(_j.dumps(payload, ensure_ascii=False, indent=2))
+    except Exception as e:
+        print(f"⚠️ salvar resultado: {e}")
 
 
 def processar_mensagem_natural(mensagem: str) -> dict:
@@ -90,6 +114,9 @@ def processar_mensagem_natural(mensagem: str) -> dict:
             }
         }
     
+    elif intent_type == "gerenciar_resultado":
+        return {"acao":"executar_plugin","dados":{"plugin":"resultado","comando":"/resultado"}}
+
     elif intent_type == "gerenciar_backup":
         operacao = params.get("operacao") or ("criar" if any(k in mensagem.lower() for k in ("faça","faca","criar","gerar","novo")) else "listar")
         if operacao == "list":
@@ -173,9 +200,11 @@ def executar_acao_natural(acao_info: dict) -> str:
         def _bg():
             try:
                 from agents.react_loop import executar
-                executar(objetivo)
+                _r = executar(objetivo)
+                _salvar_resultado_nl(objetivo, _r)
             except Exception as e:
                 print(f"⚠️ NL autônomo: {e}")
+                _salvar_resultado_nl(objetivo, {"success": False, "erro": str(e)})
         threading.Thread(target=_bg, daemon=True).start()
         return f"🤖 Entendi que você quer: {msg_original}\n\n⏳ Executando em segundo plano. Pergunte o resultado em instantes."
     
