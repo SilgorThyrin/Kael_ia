@@ -1,6 +1,6 @@
 # 🗺️ Mapa do Projeto Kael
 
-> Gerado automaticamente em 08/12/2026 13:14
+> Gerado automaticamente em 08/12/2026 13:21
 > Use este documento para verificação e manutenção do projeto.
 
 ---
@@ -9,7 +9,7 @@
 
 | Métrica | Valor |
 | :--- | :--- |
-| Arquivos Python | 2845 |
+| Arquivos Python | 2846 |
 | Arquivos Kotlin | 8 |
 | APIs configuradas | 4 |
 | Plugins | 34 |
@@ -135,7 +135,7 @@
 | `plugin_busca_avancada.py` | - | - | Plugin de busca avançada com múltiplas fontes. |
 | `plugin_calculadora.py` | - | - | Plugin de exemplo: calculadora. |
 | `plugin_clima.py` | - | - | Plugin de exemplo: clima simulado. |
-| `plugin_clima_real.py` | - | - | Plugin de clima real usando OpenWeatherMap API (free tier: 60 req/min). |
+| `plugin_clima_real.py` | - | - | Clima real: OpenWeatherMap (se chave válida) ou Open-Meteo (sem chave). |
 | `plugin_docs.py` | - | - | Plugin de geração automática de documentação. |
 | `plugin_fix_deps.py` | - | - | Plugin para verificar e corrigir dependências de projetos. |
 | `plugin_git.py` | - | - | Plugin Git Helper - comandos Git seguros para o Kael. |
@@ -408,4 +408,4 @@ cp -r apis/ ~/backup_chaves_kael/
 
 ---
 
-*Documento gerado automaticamente. Última atualização: 08/12/2026 13:14*
+*Documento gerado automaticamente. Última atualização: 08/12/2026 13:21*
