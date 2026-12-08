@@ -1,6 +1,6 @@
 # 🗺️ Mapa do Projeto Kael
 
-> Gerado automaticamente em 08/12/2026 12:42
+> Gerado automaticamente em 08/12/2026 13:00
 > Use este documento para verificação e manutenção do projeto.
 
 ---
@@ -9,12 +9,12 @@
 
 | Métrica | Valor |
 | :--- | :--- |
-| Arquivos Python | 2839 |
+| Arquivos Python | 2845 |
 | Arquivos Kotlin | 8 |
 | APIs configuradas | 4 |
-| Plugins | 31 |
+| Plugins | 34 |
 | Skills | 11 |
-| Core modules | 64 |
+| Core modules | 66 |
 
 ---
 
@@ -45,6 +45,7 @@
 | `fallback_manager.py` | - | - | - |
 | `file_manager.py` | FileManager | - | File Manager - Gerenciador seguro de arquivos para o Kael. |
 | `godot_manager.py` | - | - | - |
+| `intent_detector.py` | - | - | Detector de intenções usando LLM para compreensão de linguagem natural. |
 | `interpretador_natural.py` | - | - | - |
 | `kael_context.py` | KaelContext | - |  KAEL CONTEXT - Contexto central do Kael Carrega configuração, inicializa módulo |
 | `key_detector.py` | KeyDetector | - | Detecta chaves API faltantes e sugere configuração. |
@@ -56,6 +57,7 @@
 | `memoria_sessao.py` | - | - | - |
 | `memory.py` | KaelMemory | - | - |
 | `kael_engine.py` | - | - | - |
+| `natural_language_executor.py` | - | - | Executor de tarefas baseado em linguagem natural. |
 | `permission_policy.py` | PermissionPolicy | - | Local policy for project-scoped autonomous actions. |
 | `personalidade_kael.py` | - | - | - |
 | `plugin_bridge.py` | PluginBridge | - | Versioned, validated local protocol for the Roblox Studio plugin. |
@@ -127,6 +129,8 @@
 | `monitor.py` | - | - | Plugin de monitoramento de sistema em tempo real. |
 | `personalidade.py` | - | - | - |
 | `plugin_ajuda.py` | - | - | Plugin de ajuda. |
+| `plugin_arquivos.py` | - | - | Plugin de gerenciamento de arquivos melhorado. |
+| `plugin_audio.py` | - | - | Plugin de Text-to-Speech usando termux-tts-speak. |
 | `plugin_backup.py` | - | - | Plugin de backup automático dos projetos. |
 | `plugin_busca_avancada.py` | - | - | Plugin de busca avançada com múltiplas fontes. |
 | `plugin_calculadora.py` | - | - | Plugin de exemplo: calculadora. |
@@ -143,6 +147,7 @@
 | `plugin_pesquisa_brave.py` | - | - | Plugin de pesquisa via Brave Search API (free tier: 2000 req/mês). |
 | `plugin_pesquisa_wikipedia.py` | - | - | Plugin de pesquisa na Wikipedia via API oficial (gratuita, ilimitada). |
 | `plugin_secrets.py` | - | - | Plugin para gerenciar secrets via chat. |
+| `plugin_sistema.py` | - | - | Plugin de informações do sistema Android/Termux. |
 | `plugin_status.py` | - | - | Plugin de status do sistema. |
 | `plugin_timer.py` | - | - | Plugin de timer/contador. |
 | `plugin_tradutor.py` | - | - | Plugin tradutor simples (português ↔ inglês básico). |
@@ -403,4 +408,4 @@ cp -r apis/ ~/backup_chaves_kael/
 
 ---
 
-*Documento gerado automaticamente. Última atualização: 08/12/2026 12:42*
+*Documento gerado automaticamente. Última atualização: 08/12/2026 13:00*
