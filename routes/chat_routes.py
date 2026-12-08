@@ -108,6 +108,33 @@ def register_chat_routes(app, ns: dict):
             _msg_pre = str(_payload_pre.get("message") or _payload_pre.get("prompt") or "").strip().lower()
         except Exception:
             _msg_pre = ""
+        # === CAMADA DE LINGUAGEM NATURAL (Kael) ===
+        if _msg_pre and len(_msg_pre) > 3 and not _msg_pre.startswith("/"):
+            _legacy = ("revisa a pasta","revisar a pasta","revisar pasta","revisa pasta",
+                "analisa a pasta","analisar a pasta","procurar vírus","procurar virus",
+                "escanear vírus","escanear virus","verificar vírus","verificar virus",
+                "scan vírus","scan virus","heartbeat","o que voce viu","o que você viu",
+                "pulso do kael","novidades do kael","auditoria enxuta","limpar backups",
+                "rotacionar backups","gerar mountdata","criar mountdata","gerar fasttravel",
+                "criar fasttravel","gerar fasttravelservice")
+            _saud = _msg_pre.strip(" !.,?")
+            _is_greet = _saud in {"oi","oi kael","ola","olá","ola kael","olá kael","e ai","e aí",
+                "e ai kael","e aí kael","bom dia","boa tarde","boa noite"}
+            if not _is_greet and not any(k in _msg_pre for k in _legacy):
+                try:
+                    from core.natural_language_executor import (
+                        processar_mensagem_natural, executar_acao_natural)
+                    _acao_nl = processar_mensagem_natural(_msg_pre)
+                    _res_nl = executar_acao_natural(_acao_nl)
+                    if _res_nl:
+                        _kael_salvar_resposta_historico_seguro(_res_nl)
+                        _kael_finalizar_turno()
+                        return jsonify({"reply": _res_nl, "response": _res_nl,
+                            "pending_approvals": 0, "natural_language": True,
+                            "intent": _acao_nl.get("acao")})
+                except Exception as _e_nl:
+                    print(f"⚠️ NL: {_e_nl}")
+        # === FIM CAMADA NL ===
         if any(k in _msg_pre for k in ("revisa a pasta", "revisar a pasta", "revisar pasta", "revisa pasta", "analisa a pasta", "analisar a pasta")):
             _kael_set_etapa("revisando arquivos da pasta")
             _res_rev = _revisar_pasta_instantaneo(_msg_pre)

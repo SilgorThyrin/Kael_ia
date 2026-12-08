@@ -149,12 +149,16 @@ def executar_acao_natural(acao_info: dict) -> str:
         msg_original = dados.get("mensagem_original", "")
         
         # Importa e executa o comando autônomo
-        try:
-            from commands.autonomo import executar_autonomo
-            resultado = executar_autonomo(comando.replace("/autonomo ", ""))
-            return f"🤖 Entendi que você quer: {msg_original}\n\n{resultado}"
-        except Exception as e:
-            return f"❌ Erro ao executar: {e}"
+        import threading
+        objetivo = comando.replace("/autonomo ", "")
+        def _bg():
+            try:
+                from agents.react_loop import executar
+                executar(objetivo)
+            except Exception as e:
+                print(f"⚠️ NL autônomo: {e}")
+        threading.Thread(target=_bg, daemon=True).start()
+        return f"🤖 Entendi que você quer: {msg_original}\n\n⏳ Executando em segundo plano. Pergunte o resultado em instantes."
     
     elif acao == "executar_plugin":
         plugin = dados.get("plugin")
