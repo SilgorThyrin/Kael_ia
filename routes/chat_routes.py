@@ -20,6 +20,7 @@ try:
 except Exception:
     PLUGINS_KAEL = {}
 from core.resource_dashboard import get_status_completo, formatar_para_humano
+from core.rate_limiter import limiter
 _P_aux = Path  # Alias para Path
 
 ESTADO_AUTONOMO = _P_aux(__file__).resolve().parent.parent / "data" / "ultimo_autonomo.json"
