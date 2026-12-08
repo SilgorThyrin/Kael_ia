@@ -90,6 +90,7 @@ def executar(objetivo: str, contexto: str = "") -> dict:
 **REGRAS DE FIDELIDADE (obrigatórias):**
 - Use EXATAMENTE o caminho e o conteúdo pedidos no objetivo. NÃO invente nomes de arquivo nem conteúdo.
 - Se o objetivo citar ~/Projetos/..., grave NESSE caminho (expanda ~).
+- Para corrigir/atualizar arquivo existente: PRIMEIRO ler_arquivo no caminho pedido, depois escrever_arquivo com a mudança mínima, preservando o restante do código.
 - Antes de "finalizado": true, confirme com ler_arquivo ou listar_diretorio que o arquivo pedido existe NO caminho pedido.
 
 {f"Contexto adicional: {contexto}" if contexto else ""}
