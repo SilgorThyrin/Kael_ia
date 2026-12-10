@@ -20,7 +20,7 @@ API_PORT = 8000
 LLAMA_PORT = 8080
 URL = f"http://127.0.0.1:{API_PORT}"
 
-MODEL_PATH = Path.home() / "modelos" / "modelo_local.gguf"
+MODEL_PATH = Path.home() / "modelos" / "qwen2.5-0.5b.gguf"
 LLAMA_BIN_CANDIDATES = [
     Path.home() / "llama.cpp" / "build" / "bin" / "llama-server",
     Path(os.environ.get("PREFIX", "/data/data/com.termux/files/usr")) / "bin" / "llama-server",

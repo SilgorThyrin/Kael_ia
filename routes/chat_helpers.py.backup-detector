@@ -1,0 +1,64 @@
+"""Funções auxiliares para roteamento de mensagens"""
+import re
+from typing import Optional, Tuple
+
+def detectar_intencao_codigo(mensagem: str) -> Tuple[bool, str]:
+    """
+    Detecta se a mensagem é uma intenção de criação/correção de código.
+    
+    Returns:
+        Tuple[bool, str]: (é_intencao_código, tipo_de_tarefa)
+    """
+    mensagem_lower = mensagem.lower()
+    
+    # Padrões de criação
+    padroes_criacao = [
+        r'\b(crie?|criar|implemente?|implementar|faça?|fazer)\b.*\b(função|funcao|classe|script|arquivo|código|codigo)\b',
+        r'\b(função|funcao|classe|script|arquivo|código|codigo)\b.*\b(crie?|criar|implemente?|implementar)\b',
+    ]
+    
+    # Padrões de correção
+    padroes_correcao = [
+        r'\b(corrija?|corrigir|conserta?|consertar|arruma?|arrumar|repare?|reparar)\b',
+        r'\b(erro|bug|problema|falha)\b.*\b(em|no|na)\b',
+    ]
+    
+    # Padrões de adição
+    padroes_adicao = [
+        r'\b(adicione?|adicionar|inclua?|incluir|ponha?|pôr)\b.*\b(em|no|na)\b',
+    ]
+    
+    # Verifica criação
+    for padrao in padroes_criacao:
+        if re.search(padrao, mensagem_lower):
+            return True, "criacao"
+    
+    # Verifica correção
+    for padrao in padroes_correcao:
+        if re.search(padrao, mensagem_lower):
+            return True, "correcao"
+    
+    # Verifica adição
+    for padrao in padroes_adicao:
+        if re.search(padrao, mensagem_lower):
+            return True, "adicao"
+    
+    return False, "conversa"
+
+def extrair_objetivo_da_mensagem(mensagem: str) -> str:
+    """
+    Extrai o objetivo principal da mensagem para usar como parâmetro.
+    
+    Args:
+        mensagem: Mensagem do usuário
+    
+    Returns:
+        Objetivo extraído (primeiros 200 caracteres)
+    """
+    # Remove saudações comuns
+    mensagem_limpa = mensagem.strip()
+    mensagem_limpa = re.sub(r'^(olá|oi|hey|kael)[\s,.!]*', '', mensagem_limpa, flags=re.IGNORECASE)
+    mensagem_limpa = mensagem_limpa.strip()
+    
+    # Limita tamanho
+    return mensagem_limpa[:200]

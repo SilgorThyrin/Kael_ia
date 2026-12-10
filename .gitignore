@@ -98,3 +98,7 @@ data/secrets_registry.json
 *.secret
 .env.local
 /~/
+data/.secreto/
+*.key
+*.pem
+.env

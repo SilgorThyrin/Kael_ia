@@ -19,12 +19,28 @@ try:
     PLUGINS_KAEL = _carregar_plugins()
 except Exception:
     PLUGINS_KAEL = {}
+from routes.chat_helpers import detectar_intencao_codigo, detectar_pedido_execucao, executar_pedido, extrair_objetivo_da_mensagem
+from core.natural_language_executor import executar_tarefa_inteligente
 from core.resource_dashboard import get_status_completo, formatar_para_humano
 from core.rate_limiter import limiter
+from core.kael_sleep import kael_sleep_manager
+from core.notificador import enviar_notificacao_conclusao
 _P_aux = Path  # Alias para Path
 
 ESTADO_AUTONOMO = _P_aux(__file__).resolve().parent.parent / "data" / "ultimo_autonomo.json"
 
+def _eh_intencao_de_codigo(mensagem):
+    msg_lower = mensagem.lower()
+    palavras = ["crie", "criar", "corrija", "corrigir", "implemente", "implementar",
+                "adicione", "funcao", "função", "classe", "script", "codigo", "código"]
+    return any(p in msg_lower for p in palavras)
+
+def _tarefa_de_codigo_bg(mensagem, projeto_path):
+    try:
+        from core.natural_language_executor import executar_tarefa_inteligente
+        executar_tarefa_inteligente(objetivo=mensagem, caminho_projeto=projeto_path)
+    except Exception as e:
+        print("erro na tarefa de codigo: " + str(e))
 def _salvar_estado_autonomo(status, resultado=""):
     try:
         ESTADO_AUTONOMO.parent.mkdir(parents=True, exist_ok=True)
@@ -102,6 +118,7 @@ def register_chat_routes(app, ns: dict):
 
     @chat_bp.route('/chat', methods=['POST'])
     def chat():
+        kael_sleep_manager.wake_up()  # Acorda o Kael ao receber mensagem
         _kael_iniciar_turno("recebendo /chat")
         try:
             _payload_pre = request.get_json(silent=True) or {}
@@ -309,8 +326,23 @@ def register_chat_routes(app, ns: dict):
                         _append_chat_historico_json('assistant', '❌ Tarefa autônoma falhou: ' + str(_e_b))
                     except Exception:
                         pass
-            _th_react.Thread(target=_trab_react_bg, args=(user_message,), daemon=True).start()
-            _ack = '🤖 Comecei a executar em segundo plano. Quando terminar, pergunte qual o resultado.'
+            # === INTERPRETADOR: execução síncrona de código ===
+            if detectar_pedido_execucao(user_message):
+                _resultado_exec = executar_pedido(user_message)
+                if _resultado_exec:
+                    try:
+                        _append_chat_historico_json('assistant', _resultado_exec)
+                    except Exception:
+                        pass
+                    return jsonify({'reply': _resultado_exec, 'response': _resultado_exec, 'pending_approvals': 0})
+            # ====================================================
+            if _eh_intencao_de_codigo(user_message):
+                projeto_ativo = ctx.get("projeto_atual") or ctx.get("projeto") or "~/Projetos/Ecos_de_Aethelgard"
+                _th_react.Thread(target=_tarefa_de_codigo_bg, args=(user_message, projeto_ativo), daemon=True).start()
+                _ack = '🤖 Tarefa de código detectada. Trabalhando em segundo plano com autoavaliação e commit.'
+            else:
+                _th_react.Thread(target=_trab_react_bg, args=(user_message,), daemon=True).start()
+                _ack = '🤖 Comecei a executar em segundo plano. Quando terminar, pergunte qual o resultado.'
             _append_chat_historico_json('assistant', _ack)
             return jsonify({'reply': _ack, 'response': _ack, 'pending_approvals': 0, 'autonomo': True, 'background': True})
         # === FIM ROTEADOR ===
@@ -1212,6 +1244,24 @@ def register_chat_routes(app, ns: dict):
 
         return _FlaskResponse(_stream_with_context(_gerar()), mimetype="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
-
+    @chat_bp.route("/api/notificacao", methods=["GET"])
+    def get_notificacao():
+        import json
+        from pathlib import Path
+        from flask import jsonify
+        
+        notif_file = Path("data/notificacao_recente.json")
+        if notif_file.exists():
+            try:
+                with open(notif_file, "r", encoding="utf-8") as f:
+                    dados = json.load(f)
+                if not dados.get("lido", False):
+                    dados["lido"] = True
+                    with open(notif_file, "w", encoding="utf-8") as f:
+                        json.dump(dados, f, ensure_ascii=False)
+                    return jsonify({"sucesso": True, "notificacao": dados})
+            except Exception:
+                pass
+        return jsonify({"sucesso": False, "mensagem": "Nenhuma notificação nova"})
 
     app.register_blueprint(chat_bp)

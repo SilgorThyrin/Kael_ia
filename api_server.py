@@ -1024,7 +1024,48 @@ def register_media_routes(app):
 
 register_media_routes(app)
 
+@app.route("/api/notificacao", methods=["GET"])
+def get_notificacao_global():
+    """Endpoint global para o APK/Web verificar notificações."""
+    import json
+    from pathlib import Path
+    from flask import jsonify
+    
+    notif_file = Path("data/notificacao_recente.json")
+    if notif_file.exists():
+        try:
+            with open(notif_file, "r", encoding="utf-8") as f:
+                dados = json.load(f)
+            if not dados.get("lido", False):
+                dados["lido"] = True
+                with open(notif_file, "w", encoding="utf-8") as f:
+                    json.dump(dados, f, ensure_ascii=False)
+                return jsonify({"sucesso": True, "notificacao": dados})
+        except Exception:
+            pass
+    return jsonify({"sucesso": False, "mensagem": "Nenhuma notificação nova"})
+
+@app.route("/api/notificacoes", methods=["GET"])
+def get_notificacoes_fila():
+    """Fila de notificacoes com cursor. Nao destrutivo."""
+    from flask import request, jsonify
+    try:
+        from core.notificador import ler_desde, seq_atual
+        raw = request.args.get("since")
+        if raw is None:
+            return jsonify({"sucesso": True, "itens": [], "ultimo_id": seq_atual()})
+        try:
+            since = int(raw)
+        except Exception:
+            since = 0
+        d = ler_desde(since)
+        return jsonify({"sucesso": True, "itens": d["itens"], "ultimo_id": d["seq"]})
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
+
 if __name__ == '__main__':
+    
     app.run(host='0.0.0.0', port=api_port, debug=False, threaded=True)
 
 # --- Iniciar Pulso Proativo em Background ---
