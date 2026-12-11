@@ -1,6 +1,6 @@
 # 🗺️ Mapa do Projeto Kael
 
-> Gerado automaticamente em 08/12/2026 13:50
+> Gerado automaticamente em 11/12/2026 09:24
 > Use este documento para verificação e manutenção do projeto.
 
 ---
@@ -9,12 +9,12 @@
 
 | Métrica | Valor |
 | :--- | :--- |
-| Arquivos Python | 2844 |
+| Arquivos Python | 2866 |
 | Arquivos Kotlin | 8 |
 | APIs configuradas | 4 |
-| Plugins | 35 |
+| Plugins | 36 |
 | Skills | 11 |
-| Core modules | 66 |
+| Core modules | 75 |
 
 ---
 
@@ -28,6 +28,7 @@
 | `api_comandos.py` | - | - | - |
 | `api_manager.py` | - | - | Gerenciador de APIs de LLM cloud — health check + persistência segura. |
 | `attachments.py` | - | - | Validation and formatting for user-selected text files. |
+| `autoavaliador.py` | - | - | - |
 | `autonomous_agent.py` | AutonomousAgent | - |  KAEL AUTONOMOUS AGENT v5.2 - Cria e Corrige jogos automaticamente Fases de CRIA |
 | `autonomous_engine.py` | AutonomousEngine | - | - |
 | `cache_llm.py` | - | - | Cache de respostas LLM com TTL para evitar chamadas repetidas. |
@@ -36,6 +37,7 @@
 | `change_validation.py` | ChangeValidation | - | Runs bounded pre-apply checks against a temporary project copy. |
 | `chat_history.py` | - | - | Validation helpers for browser-provided, conversation-scoped chat context. |
 | `code_critic.py` | CodeCritic | - | Sistema de avaliação de código gerado pelo Kael. |
+| `code_interpreter.py` | - | - | Interpretador de código do Kael: executa Python isolado com timeout. |
 | `configuration.py` | - | - | Portable configuration loading and validation for the local Kael runtime. |
 | `context_compressor.py` | ContextCompressor | - |  Compressor de Contexto Nativo do Kael Estratégia: Truncamento inteligente + pri |
 | `creativity_engine.py` | CreativityEngine | - |  KAEL CREATIVITY ENGINE v1.0 ============================ Motor de criatividade  |
@@ -48,6 +50,9 @@
 | `intent_detector.py` | - | - | Detector de intenções usando LLM para compreensão de linguagem natural. |
 | `interpretador_natural.py` | - | - | - |
 | `kael_context.py` | KaelContext | - |  KAEL CONTEXT - Contexto central do Kael Carrega configuração, inicializa módulo |
+| `kael_memory.py` | KaelMemory | - | Sistema de memória persistente do Kael |
+| `kael_sleep.py` | CloudSleepManager | - | - |
+| `kael_vision.py` | - | - | - |
 | `key_detector.py` | KeyDetector | - | Detecta chaves API faltantes e sugere configuração. |
 | `llama_fallback.py` | - | - | Fallback offline usando llama.cpp quando APIs falham. |
 | `llama_lifecycle.py` | - | - |  Gerenciador unificado do ciclo de vida do llama-server (porta 8080), estado do  |
@@ -58,6 +63,7 @@
 | `memory.py` | KaelMemory | - | - |
 | `kael_engine.py` | - | - | - |
 | `natural_language_executor.py` | - | - | Executor de tarefas baseado em linguagem natural. |
+| `notificador.py` | - | - | - |
 | `permission_policy.py` | PermissionPolicy | - | Local policy for project-scoped autonomous actions. |
 | `personalidade_kael.py` | - | - | - |
 | `plugin_bridge.py` | PluginBridge | - | Versioned, validated local protocol for the Roblox Studio plugin. |
@@ -66,6 +72,7 @@
 | `executor_trabalhadores.py` | - | - | - |
 | `roteador_trabalhadores.py` | - | - | - |
 | `project_indexer.py` | ProjectIndexer | - | Safely collects text source files from one explicitly selected local project. |
+| `rag_local.py` | RAGLocal | - | - |
 | `rate_limiter.py` | RateLimiter | - | Rate limiter simples para a API do Kael. |
 | `reflexion_loop.py` | - | - |  reflexion_loop.py - Ciclo de Auto-Aprendizado do Kael Arquitetura: Consultar →  |
 | `reparar.py` | - | - | Módulo stub limpo para reparo local no Kael. |
@@ -73,6 +80,7 @@
 | `roteador_intencao.py` | - | - | Roteia cada pedido para o motor LOCAL (sensível) ou CLOUD (geral). |
 | `sandbox_executor.py` | - | - | - |
 | `scheduler.py` | - | - | Agendador de tarefas automáticas do Kael. |
+| `secret_manager.py` | - | - | - |
 | `secrets_vault.py` | SecretsVault | - | Sistema de gerenciamento de secrets com isolamento por provedor. |
 | `semantic_search.py` | SemanticSearch | - | Busca semântica usando TF-IDF e cosseno. |
 | `gerenciador_popups.py` | GerenciadorPopups | - |  Gerenciador de Pop-ups e Notificações Visuais para o Kael  |
@@ -88,13 +96,14 @@
 | `validador_chave.py` | - | - | - |
 | `vector_store.py` | - | - | Vector store simples usando sqlite-vec para memória de longo prazo. |
 | `kael_vision.py` | - | - | - |
+| `websocket_manager.py` | WebSocketManager | - | - |
 | `websocket_server.py` | - | - | Servidor WebSocket para comunicação multi-dispositivo (Mobile ↔ PC). |
 
 ### Skills (habilidades do agente) (`skills/`)
 
 | Arquivo | Classes | Funções | Descrição |
 | :--- | :--- | :--- | :--- |
-| `kael_executor.py` | - | - | Executor seguro do Kael: sandbox + allowlist + rollback. |
+| `kael_executor.py` | - | - | - |
 | `skill_auto_healing.py` | - | - | Skill Auto-Healing: Watchdog inteligente que diagnostica, mata zumbis, valida o  |
 | `skill_busca_documentacao.py` | - | - | Skill: Busca trechos de documentação oficial via DuckDuckGo HTML (Regex resilien |
 | `skill_cache_semantico.py` | - | - | Skill: Cache semântico leve para evitar chamadas repetitivas à API. |
@@ -136,6 +145,7 @@
 | `plugin_calculadora.py` | - | - | Plugin de exemplo: calculadora. |
 | `plugin_clima.py` | - | - | Plugin de exemplo: clima simulado. |
 | `plugin_clima_real.py` | - | - | Clima real: OpenWeatherMap (se chave válida) ou Open-Meteo (sem chave). |
+| `plugin_correcao_autonoma.py` | - | - | - |
 | `plugin_docs.py` | - | - | Plugin de geração automática de documentação. |
 | `plugin_fix_deps.py` | - | - | Plugin para verificar e corrigir dependências de projetos. |
 | `plugin_git.py` | - | - | Plugin Git Helper - comandos Git seguros para o Kael. |
@@ -161,7 +171,9 @@
 | Arquivo | Classes | Funções | Descrição |
 | :--- | :--- | :--- | :--- |
 | `admin_routes.py` | - | - |  Rotas administrativas, configurações, aprovações e sandbox do Kael.  |
+| `chat_helpers.py` | - | - | Funções auxiliares para roteamento de mensagens |
 | `chat_routes.py` | - | - | - |
+| `dashboard_routes.py` | - | - | - |
 | `pc_sync_routes.py` | - | - | - |
 | `pulso_routes.py` | - | - | - |
 
@@ -409,4 +421,4 @@ cp -r apis/ ~/backup_chaves_kael/
 
 ---
 
-*Documento gerado automaticamente. Última atualização: 08/12/2026 13:50*
+*Documento gerado automaticamente. Última atualização: 11/12/2026 09:24*

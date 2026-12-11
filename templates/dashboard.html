@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kael Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #131314;
+      --surface: #1e1f20;
+      --surface-2: #282a2c;
+      --border: #333537;
+      --text: #e3e3e3;
+      --muted: #9aa0a6;
+      --accent: #8ab4f8;
+      --success: #4ade80;
+      --danger: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 20px;
+      min-height: 100vh;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header h1 {
+      font-size: 24px;
+      font-weight: 600;
+    }
+    .btn-voltar {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .btn-voltar:hover { background: var(--border); }
+    
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 30px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .stat-label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .stat-value.success { color: var(--success); }
+    .stat-value.danger { color: var(--danger); }
+    
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: 20px;
+    }
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .chart-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    canvas {
+      max-height: 300px;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>📊 Kael Dashboard</h1>
+    <a href="/chat" class="btn-voltar">← Voltar ao Chat</a>
+  </div>
+
+  <div id="loading" class="loading">Carregando métricas...</div>
+
+  <div id="content" style="display:none;">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total de Execuções</div>
+        <div class="stat-value" id="stat-total">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Execuções Bem-Sucedidas</div>
+        <div class="stat-value success" id="stat-sucesso">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Execuções com Falha</div>
+        <div class="stat-value danger" id="stat-falha">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Mensagens no Chat</div>
+        <div class="stat-value" id="stat-chat">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Mensagens Hoje</div>
+        <div class="stat-value" id="stat-hoje">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Regras Aprendidas</div>
+        <div class="stat-value" id="stat-regras">0</div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">📈 Evolução de Execuções (7 dias)</div>
+        <canvas id="chart-evolucao"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">🛠️ Ferramentas Mais Usadas</div>
+        <canvas id="chart-ferramentas"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">✅ Taxa de Sucesso</div>
+        <canvas id="chart-sucesso"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function carregarDashboard() {
+      try {
+        const resp = await fetch('/api/dashboard/data');
+        const data = await resp.json();
+        
+        // Atualiza stats
+        document.getElementById('stat-total').textContent = data.execucoes.total;
+        document.getElementById('stat-sucesso').textContent = data.execucoes.sucesso;
+        document.getElementById('stat-falha').textContent = data.execucoes.falha;
+        document.getElementById('stat-chat').textContent = data.chat_stats.total_mensagens;
+        document.getElementById('stat-hoje').textContent = data.chat_stats.mensagens_hoje;
+        document.getElementById('stat-regras').textContent = data.aprendizado.regras;
+        
+        // Gráfico de Evolução
+        new Chart(document.getElementById('chart-evolucao'), {
+          type: 'line',
+          data: {
+            labels: data.evolucao_temporal.map(e => e.data),
+            datasets: [{
+              label: 'Execuções',
+              data: data.evolucao_temporal.map(e => e.execucoes),
+              borderColor: '#8ab4f8',
+              backgroundColor: 'rgba(138, 180, 248, 0.1)',
+              tension: 0.4,
+              fill: true
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, ticks: { color: '#9aa0a6' } },
+              x: { ticks: { color: '#9aa0a6' } }
+            }
+          }
+        });
+        
+        // Gráfico de Ferramentas
+        const ferramentas = Object.entries(data.ferramentas)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 8);
+        
+        new Chart(document.getElementById('chart-ferramentas'), {
+          type: 'bar',
+          data: {
+            labels: ferramentas.map(f => f[0]),
+            datasets: [{
+              label: 'Uso',
+              data: ferramentas.map(f => f[1]),
+              backgroundColor: '#8ab4f8'
+            }]
+          },
+          options: {
+            responsive: true,
+            indexAxis: 'y',
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { beginAtZero: true, ticks: { color: '#9aa0a6' } },
+              y: { ticks: { color: '#9aa0a6' } }
+            }
+          }
+        });
+        
+        // Gráfico de Sucesso
+        new Chart(document.getElementById('chart-sucesso'), {
+          type: 'doughnut',
+          data: {
+            labels: ['Sucesso', 'Falha'],
+            datasets: [{
+              data: [data.execucoes.sucesso, data.execucoes.falha],
+              backgroundColor: ['#4ade80', '#f87171']
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { position: 'bottom', labels: { color: '#9aa0a6' } } }
+          }
+        });
+        
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('content').style.display = 'block';
+      } catch (e) {
+        document.getElementById('loading').textContent = 'Erro ao carregar métricas: ' + e.message;
+      }
+    }
+    
+    carregarDashboard();
+  </script>
+</body>
+</html>

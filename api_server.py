@@ -958,6 +958,7 @@ from core.sandbox_executor import (
 )
 _init_sandbox_executor(_localizar_arquivo_alvo_kael, solicitar_permissao)
 
+from routes.dashboard_routes import dashboard_bp
 from routes.chat_routes import register_chat_routes
 from routes.pc_sync_routes import register_pc_sync_routes
 from routes.pulso_routes import register_pulso_routes
@@ -1063,6 +1064,8 @@ def get_notificacoes_fila():
     except Exception as e:
         return jsonify({"sucesso": False, "erro": str(e)}), 500
 
+
+app.register_blueprint(dashboard_bp)
 
 if __name__ == '__main__':
     

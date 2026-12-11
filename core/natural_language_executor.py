@@ -1,4 +1,5 @@
 """Executor de tarefas baseado em linguagem natural."""
+from core.rag_local import RAGLocal
 import json
 import re
 from pathlib import Path
@@ -21,7 +22,7 @@ def _salvar_resultado_nl(objetivo, r):
     """Grava o resultado do loop autônomo em data/ultimo_autonomo.json."""
     try:
         import json as _j
-        from pathlib import Path as _P
+        from pathlib import Path
         from datetime import datetime as _dt
         data = _P(__file__).resolve().parent.parent / "data"
         data.mkdir(parents=True, exist_ok=True)
@@ -280,79 +281,138 @@ if __name__ == "__main__":
 
 
 def _extrair_nome_arquivo(objetivo: str, caminho_projeto: str = None) -> str:
-    """Extrai um nome de arquivo apropriado a partir do objetivo."""
+    """Extrai o nome do arquivo alvo do objetivo, incluindo extensão.
+    Prioridade: arquivo explícito com extensão > função/classe > inferência por conteúdo > fallback.
+    """
     import re
     objetivo_lower = objetivo.lower()
 
-    # Prioridade 1: Busca nome após "chamada/chamado" (ignora linguagem)
-    padroes_chamado = [
-        r'(?:função|funcao|function)\s+(?:python|javascript|gdscript|lua|java|c\+\+)?\s*chamada\s+([a-zA-Z0-9_]+)',
-        r'(?:função|funcao|function)\s+(?:python|javascript|gdscript|lua|java|c\+\+)?\s*chamado\s+([a-zA-Z0-9_]+)',
-        r'(?:classe|class)\s+(?:python|javascript|gdscript|lua|java|c\+\+)?\s*chamada\s+([a-zA-Z0-9_]+)',
-        r'(?:classe|class)\s+(?:python|javascript|gdscript|lua|java|c\+\+)?\s*chamado\s+([a-zA-Z0-9_]+)',
-        r'chamad[oa]\s+([a-zA-Z0-9_]+)',
+    # 1. Procura menção explícita de arquivo COM extensão
+    padroes_arquivo = [
+        r'(?:arquivo|file)\s+(?:chamado|chamada)?\s*([a-zA-Z0-9_]+\.[a-zA-Z0-9]+)',
+        r'([a-zA-Z0-9_]+\.[a-zA-Z0-9]+)\s+(?:arquivo|file)',
+        r'(?:no|na|do|da|o|a)\s+([a-zA-Z0-9_]+\.[a-zA-Z0-9]+)',
+        r'([a-zA-Z0-9_]+\.(?:py|gd|lua|js|ts|txt|bat|json|md|html|css|sh))',
     ]
+    for padrao in padroes_arquivo:
+        m = re.search(padrao, objetivo_lower)
+        if m:
+            return m.group(1)
 
-    for padrao in padroes_chamado:
-        match = re.search(padrao, objetivo_lower)
-        if match:
-            nome = match.group(1)
-            if nome not in ['python', 'javascript', 'gdscript', 'lua', 'que', 'com', 'para', 'recebe']:
-                if caminho_projeto and ('godot' in caminho_projeto.lower() or '.gd' in caminho_projeto):
-                    return nome + '.gd'
-                elif caminho_projeto and ('roblox' in caminho_projeto.lower() or '.lua' in caminho_projeto):
-                    return nome + '.lua'
-                return nome + '.py'
-
-    # Prioridade 2: Busca nome entre "função/classe" e "que/com/para"
-    padroes_entre = [
-        r'(?:função|funcao|function)\s+(?:python\s+)?([a-zA-Z0-9_]+)\s+(?:que|com|para|recebe|retorna)',
-        r'(?:classe|class)\s+(?:python\s+)?([a-zA-Z0-9_]+)\s+(?:que|com|para|recebe|retorna)',
-        r'(?:método|metodo|method)\s+(?:python\s+)?([a-zA-Z0-9_]+)',
-        r'(?:script|arquivo|file)\s+(?:python\s+)?([a-zA-Z0-9_]+)',
+    # 2. Procura nome de função/classe (sem extensão ainda)
+    nome_base = None
+    padroes_func = [
+        r'(?:função|funcao|function)\s+(?:chamada|chamado)?\s*([a-zA-Z0-9_]+)',
+        r'(?:classe|class)\s+(?:chamada|chamado)?\s*([a-zA-Z0-9_]+)',
     ]
+    for padrao in padroes_func:
+        m = re.search(padrao, objetivo_lower)
+        if m:
+            nome = m.group(1)
+            if nome not in ["python", "gdscript", "lua", "que", "para"]:
+                nome_base = nome
+                break
 
-    for padrao in padroes_entre:
-        match = re.search(padrao, objetivo_lower)
-        if match:
-            nome = match.group(1)
-            if nome not in ['python', 'javascript', 'gdscript', 'lua', 'que', 'com', 'para']:
-                if caminho_projeto and ('godot' in caminho_projeto.lower() or '.gd' in caminho_projeto):
-                    return nome + '.gd'
-                elif caminho_projeto and ('roblox' in caminho_projeto.lower() or '.lua' in caminho_projeto):
-                    return nome + '.lua'
-                return nome + '.py'
+    # 3. Detecta extensão pelo tipo de conteúdo esperado
+    extensao = _inferir_extensao(objetivo, caminho_projeto)
 
-    # Prioridade 3: Detecta arquivo com extensão explícita
-    match = re.search(r'([a-zA-Z0-9_]+\.(?:py|gd|lua|js|java|cpp))', objetivo_lower)
-    if match:
-        return match.group(1)
+    if nome_base:
+        return nome_base + extensao
 
-    # Prioridade 4: Combina palavras-chave
-    palavras_chave = [
-        'player', 'inimigo', 'jogador', 'movimento', 'inventario',
-        'sistema', 'controle', 'gerenciador', 'calculo', 'funcao',
-        'classe', 'objeto', 'script', 'media', 'soma', 'multiplica'
-    ]
-    nomes_encontrados = [p for p in palavras_chave if p in objetivo_lower]
-    if nomes_encontrados:
-        nome = '_'.join(nomes_encontrados[:2])
-        ext = '.gd' if caminho_projeto and '.gd' in caminho_projeto else '.lua' if caminho_projeto and '.lua' in caminho_projeto else '.py'
-        return nome + ext
+    # 4. Fallback: primeiras palavras do objetivo
+    palavras = re.findall(r'[a-zA-Z0-9_]+', objetivo_lower)
+    if palavras:
+        nome = "_".join(palavras[:3])[:30]
+        return nome + extensao
 
-    # Fallback: primeiras 3 palavras
-    palavras = objetivo_lower.split()[:3]
-    nome = re.sub(r'[^a-zA-Z0-9_]', '', '_'.join(palavras))[:30]
-    ext = '.gd' if caminho_projeto and '.gd' in caminho_projeto else '.lua' if caminho_projeto and '.lua' in caminho_projeto else '.py'
-    return nome + ext
+    return "solucao_gerada" + extensao
+
+def _inferir_extensao(objetivo: str, caminho_projeto: str = None) -> str:
+    """Infere a extensão do arquivo pelo contexto da mensagem ou caminho do projeto."""
+    obj_lower = objetivo.lower()
+    cam_lower = str(caminho_projeto or "").lower()
+
+    # Por caminho do projeto
+    if ".gd" in cam_lower or "godot" in cam_lower:
+        return ".gd"
+    if ".lua" in cam_lower or "roblox" in cam_lower:
+        return ".lua"
+
+    # Por palavras-chave na mensagem
+    if any(p in obj_lower for p in ["gdscript", "godot"]):
+        return ".gd"
+    if any(p in obj_lower for p in ["lua", "roblox"]):
+        return ".lua"
+    if any(p in obj_lower for p in ["javascript", "js", "node"]):
+        return ".js"
+    if any(p in obj_lower for p in ["typescript", "ts"]):
+        return ".ts"
+    if any(p in obj_lower for p in ["json"]):
+        return ".json"
+    if any(p in obj_lower for p in ["markdown", "md", "readme"]):
+        return ".md"
+    if any(p in obj_lower for p in ["html", "página", "pagina", "web"]):
+        return ".html"
+    if any(p in obj_lower for p in ["css", "estilo", "style"]):
+        return ".css"
+    if any(p in obj_lower for p in ["batch", "bat", "script windows", "cmd"]):
+        return ".bat"
+    if any(p in obj_lower for p in ["shell", "bash", "sh", "script linux"]):
+        return ".sh"
+    if any(p in obj_lower for p in ["texto", "txt", "nota", "log"]):
+        return ".txt"
+    if any(p in obj_lower for p in ["python", "script", "função", "funcao", "classe", "def", "import"]):
+        return ".py"
+
+    # Padrão
+    return ".py"
+
+
+def _detectar_projeto_alvo(objetivo: str, caminho_sugerido: str = None) -> str:
+    """Detecta o caminho do projeto com base na mensagem ou no último usado."""
+    import json, re
+    from pathlib import Path
+    
+    # 1. Se foi passado explicitamente, usa ele
+    if caminho_sugerido:
+        return str(Path(caminho_sugerido).expanduser())
+    
+    # 2. Tenta carregar configuração
+    config_path = Path(__file__).parent.parent / "data" / "ultimo_projeto.json"
+    apelidos = {}
+    ultimo = "~/Projetos/geral"
+    if config_path.exists():
+        try:
+            with open(config_path, 'r', encoding='utf-8') as f:
+                cfg = json.load(f)
+                apelidos = cfg.get("apelidos", {})
+                ultimo = cfg.get("ultimo_projeto", ultimo)
+        except Exception:
+            pass
+    
+    # 3. Procura apelidos na mensagem do usuário
+    obj_lower = objetivo.lower()
+    for nome, caminho in apelidos.items():
+        if nome in obj_lower:
+            # Salva como novo último projeto
+            cfg["ultimo_projeto"] = caminho
+            with open(config_path, 'w', encoding='utf-8') as f:
+                json.dump(cfg, f)
+            return str(Path(caminho).expanduser())
+    
+    # 4. Fallback: usa o último projeto salvo
+    return str(Path(ultimo).expanduser())
 
 
 def executar_tarefa_inteligente(objetivo: str, caminho_projeto: str = None, max_tentativas: int = 5) -> dict:
+    caminho_projeto = _detectar_projeto_alvo(objetivo, caminho_projeto)
+    _rag = RAGLocal()
+    _rag.indexar_diretorio(caminho_projeto)  # Indexa/atualiza o projeto
     from core.kael_vision import ler_projeto_inteligente
     from core.autoavaliador import avaliar_e_corrigir
     from core.notificador import enviar_notificacao_conclusao
     from pathlib import Path
-    import subprocess, json, urllib.request
+    import subprocess, json, urllib.request, difflib, difflib
 
     NL = chr(10)
     FENCE = chr(96) * 3
@@ -360,6 +420,12 @@ def executar_tarefa_inteligente(objetivo: str, caminho_projeto: str = None, max_
 
     # Detecta linguagem alvo pelo objetivo e caminho
     linguagem_alvo = "python"
+    _ext_check = _inferir_extensao(str(objetivo), caminho_projeto)
+    _nome_check = _extrair_nome_arquivo(str(objetivo), caminho_projeto)
+    if "." in _nome_check:
+        _ext_check = "." + _nome_check.rsplit(".", 1)[-1].lower()
+    if _ext_check in [".txt", ".md", ".json", ".bat", ".sh"]:
+        linguagem_alvo = _ext_check.lstrip(".")
     _obj = str(objetivo).lower()
     _cam = str(caminho_projeto or "").lower()
     if "gdscript" in _obj or "godot" in _obj or "godot" in _cam or ".gd" in _cam:
@@ -391,30 +457,13 @@ def executar_tarefa_inteligente(objetivo: str, caminho_projeto: str = None, max_
             print("⚠️ edição: " + str(e))
 
     def extrair_codigo(texto):
-        if not texto:
-            return ""
-        if FENCE in texto:
-            partes = texto.split(FENCE)
-            melhor = ""
-            for i in range(1, len(partes), 2):
-                bloco = partes[i]
-                if NL in bloco:
-                    primeira, resto = bloco.split(NL, 1)
-                    if primeira.strip().lower() in ("python","py","gdscript","lua","javascript","js","json",""):
-                        bloco = resto
-                if len(bloco.strip()) > len(melhor.strip()):
-                    melhor = bloco
-            if melhor.strip():
-                return melhor.strip()
-        linhas = texto.split(NL)
-        inicio = None
-        for i, l in enumerate(linhas):
-            if l.strip().startswith(("def ","class ","import ","from ","extends ","func ","@")):
-                inicio = i
-                break
-        if inicio is None:
-            return ""
-        return NL.join(linhas[inicio:]).strip()
+        import re
+        # Tenta encontrar qualquer bloco de código (python, txt, json, etc.)
+        match = re.search(r'```(?:\w+)?\s*\n(.*?)\n?```', texto, re.DOTALL)
+        if match:
+            return match.group(1).strip()
+        # Fallback: se não houver fence, retorna o texto inteiro
+        return texto.strip()
 
     def gerar_solucao():
         try:
@@ -440,16 +489,29 @@ def executar_tarefa_inteligente(objetivo: str, caminho_projeto: str = None, max_
                 print("📚 " + str(len(_rel)) + " memórias da mesma linguagem no contexto")
         except Exception as e:
             print("⚠️ Erro ao buscar memórias: " + str(e))
+        # Busca semântica no projeto via RAG
+        _resultados_rag = _rag.buscar(objetivo, top_k=3)
+        if _resultados_rag:
+            _contexto_rag = "\n\n📚 Trechos relevantes do projeto:\n"
+            for _r in _resultados_rag:
+                _contexto_rag += f"\n--- {_r['caminho'].split('/')[-1]} ---\n{_r['conteudo'][:500]}\n"
+            contexto_memoria += _contexto_rag
+            print(f"🔍 RAG: {len(_resultados_rag)} trechos relevantes encontrados")
         if _codigo_atual:
             contexto_memoria = ""
 
 
-        _fence_lang = {"python": "python", "gdscript": "gdscript", "lua": "lua"}[linguagem_alvo]
+        _fence_lang = {"python": "python", "gdscript": "gdscript", "lua": "lua"}.get(linguagem_alvo, "")
         _regras = {
             "python": "Python: use indentacao de 4 espacos. Funcoes com 'def nome(args):'.",
+            "txt": "Texto puro: dentro do bloco, escreva APENAS o texto solicitado, sem codigo Python, sem explicacoes fora do bloco.",
+            "md": "Markdown: dentro do bloco, escreva APENAS o conteudo em Markdown, sem explicacoes fora do bloco.",
+            "json": "JSON: dentro do bloco, escreva APENAS um JSON valido, sem texto fora das chaves, sem explicacoes.",
+            "bat": "Batch Windows: dentro do bloco, escreva APENAS comandos .bat validos, sem explicacoes fora.",
+            "sh": "Shell script: dentro do bloco, escreva APENAS comandos bash validos, sem explicacoes fora.",
             "gdscript": "GDScript: use indentacao como Python. Funcoes com 'func nome(args):'. PROIBIDO usar chaves, 'end' ou 'function'.",
             "lua": "Lua: use 'function nome(args)' e feche com 'end'. Cada function precisa de um end.",
-        }[linguagem_alvo]
+        }.get(linguagem_alvo, "")
         sistema = ("Voce e Kael, engenheiro de software. Responda SOMENTE com codigo valido dentro de um bloco "
                    + FENCE + _fence_lang + ". Sem explicacoes, sem texto fora do bloco. " + _regras
                    + " Seja conciso. Gere APENAS o solicitado, sem funcoes/classes extras.")
@@ -630,6 +692,48 @@ def executar_tarefa_inteligente(objetivo: str, caminho_projeto: str = None, max_
                 estado["feedback"] = "código Lua sem estrutura reconhecível"
                 return 6.0
 
+
+        # Valida arquivos de texto puro (txt, md, json, bat, sh)
+        elif linguagem in ["txt", "md", "json", "bat", "sh"]:
+            if len(codigo.strip()) < 5:
+                estado["feedback"] = "conteúdo muito curto"
+                return 4.0
+            
+            # Validação específica por tipo
+            if linguagem == "json":
+                import json as _json
+                try:
+                    _json.loads(codigo)
+                    estado["feedback"] = ""
+                    return 9.0
+                except _json.JSONDecodeError as e:
+                    estado["feedback"] = f"JSON inválido: {e}"
+                    print("⚠️ " + estado["feedback"])
+                    return 5.0
+            
+            elif linguagem == "bat":
+                # Batch deve ter comandos básicos
+                if any(cmd in codigo.lower() for cmd in ["echo", "set", "pause", "if", "for", "goto"]):
+                    estado["feedback"] = ""
+                    return 8.5
+                else:
+                    estado["feedback"] = "arquivo .bat sem comandos reconhecíveis"
+                    return 6.0
+            
+            elif linguagem == "sh":
+                # Shell deve ter comandos
+                if any(cmd in codigo for cmd in ["echo", "if", "for", "while", "grep", "awk", "sed"]):
+                    estado["feedback"] = ""
+                    return 8.5
+                else:
+                    estado["feedback"] = "arquivo .sh sem comandos reconhecíveis"
+                    return 6.0
+            
+            else:  # txt, md
+                # Texto puro: aceita qualquer conteúdo não-vazio
+                estado["feedback"] = ""
+                return 9.0
+
         # Fallback
         estado["feedback"] = "código sem estrutura reconhecível"
         return 6.0
@@ -647,6 +751,22 @@ def executar_tarefa_inteligente(objetivo: str, caminho_projeto: str = None, max_
             if arq.exists():
                 import shutil as _sh
                 _sh.copy2(arq, str(arq) + ".bak")
+                        # === ROLLBACK POR REGRESSÃO (Comparação por Similaridade) ===
+            if _codigo_atual and Path(str(arq) + ".bak").exists():
+                try:
+                    _novo_codigo = resultado["resultado"]
+                    _similaridade = difflib.SequenceMatcher(None, _codigo_atual, _novo_codigo).ratio()
+                    if _similaridade < 0.7:
+                        print(f"⚠️ REGRESSÃO: similaridade {_similaridade:.0%} < 70%. Restaurando backup.")
+                        import shutil as _sh
+                        _sh.copy2(str(arq) + ".bak", arq)
+                        resultado["resultado"] = arq.read_text(encoding="utf-8")
+                    else:
+                        print(f"✅ Similaridade {_similaridade:.0%} — alteração aceita.")
+                except Exception as e:
+                    print(f"⚠️ Erro no rollback: {e}")
+            # ==================================================================
+            
             arq.write_text(resultado["resultado"], encoding="utf-8")
             arquivo_salvo = str(arq)
             subprocess.run(["git", "-C", str(base), "add", arq.name], capture_output=True)

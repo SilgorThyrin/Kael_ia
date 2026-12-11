@@ -326,16 +326,6 @@ def register_chat_routes(app, ns: dict):
                         _append_chat_historico_json('assistant', '❌ Tarefa autônoma falhou: ' + str(_e_b))
                     except Exception:
                         pass
-            # === INTERPRETADOR: execução síncrona de código ===
-            if detectar_pedido_execucao(user_message):
-                _resultado_exec = executar_pedido(user_message)
-                if _resultado_exec:
-                    try:
-                        _append_chat_historico_json('assistant', _resultado_exec)
-                    except Exception:
-                        pass
-                    return jsonify({'reply': _resultado_exec, 'response': _resultado_exec, 'pending_approvals': 0})
-            # ====================================================
             if _eh_intencao_de_codigo(user_message):
                 projeto_ativo = ctx.get("projeto_atual") or ctx.get("projeto") or "~/Projetos/Ecos_de_Aethelgard"
                 _th_react.Thread(target=_tarefa_de_codigo_bg, args=(user_message, projeto_ativo), daemon=True).start()
