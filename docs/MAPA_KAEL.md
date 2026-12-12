@@ -1,6 +1,6 @@
 # 🗺️ Mapa do Projeto Kael
 
-> Gerado automaticamente em 11/12/2026 09:24
+> Gerado automaticamente em 12/12/2026 08:42
 > Use este documento para verificação e manutenção do projeto.
 
 ---
@@ -79,7 +79,7 @@
 | `resource_dashboard.py` | - | - | Dashboard de recursos do sistema - expõe status via HTTP. |
 | `roteador_intencao.py` | - | - | Roteia cada pedido para o motor LOCAL (sensível) ou CLOUD (geral). |
 | `sandbox_executor.py` | - | - | - |
-| `scheduler.py` | - | - | Agendador de tarefas automáticas do Kael. |
+| `scheduler.py` | TaskScheduler | - | - |
 | `secret_manager.py` | - | - | - |
 | `secrets_vault.py` | SecretsVault | - | Sistema de gerenciamento de secrets com isolamento por provedor. |
 | `semantic_search.py` | SemanticSearch | - | Busca semântica usando TF-IDF e cosseno. |
@@ -421,4 +421,4 @@ cp -r apis/ ~/backup_chaves_kael/
 
 ---
 
-*Documento gerado automaticamente. Última atualização: 11/12/2026 09:24*
+*Documento gerado automaticamente. Última atualização: 12/12/2026 08:42*
