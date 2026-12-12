@@ -1,3 +1,4 @@
+from core.scheduler import scheduler
 
 from scripts.pulso_proativo import monitor
 def _kael_explorar_pastas_local(msg: str) -> tuple[str, str]:
@@ -1066,6 +1067,9 @@ def get_notificacoes_fila():
 
 
 app.register_blueprint(dashboard_bp)
+
+# Inicia o agendador de tarefas em background
+scheduler.iniciar()
 
 if __name__ == '__main__':
     
