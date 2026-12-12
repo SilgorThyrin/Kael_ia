@@ -2,13 +2,14 @@ import requests
 from core.api_manager import _load
 
 MODELOS_FALLBACK = {
-    "gemini": ["gemini-3-flash-preview"],
-    "groq": ["qwen/qwen3.8-27b", "openai/gpt-oss-20b", "allam-2-7b"],
-    "nvidia": ["minimaxai/minimax-m3.1-flash", "mistralai/mistral-large-4-1t-a52b"],
+    "gemini": ["gemini-3.5-flash", "gemini-3.6-flash", "gemini-4-hydrogen", "gemini-flash-lite-latest"],  # ✅ Validados
+    "groq": ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"],  # ✅ Validados
+    "nvidia": ["mistralai/mistral-large-4-1t-a52b", "nvidia/nemotron-3-ultra-550b-a55b", "minimaxai/minimax-m3.1-flash"],  # ✅ Validados
     "mistral": ["mistral-small-latest"],
     "deepseek": ["deepseek-chat"],
     "openai": ["gpt-4o-mini"],
     "openrouter": ["google/gemma-4-26b-a4b-it:free"],
+    # "apinex": ["deepseek-v4.1-flash"],  # Desativado: requer depósito de $7
 }
 
 BASE_URLS = {
@@ -19,7 +20,17 @@ BASE_URLS = {
     "deepseek": "https://api.deepseek.com/v1",
     "openai": "https://api.openai.com/v1",
     "openrouter": "https://openrouter.ai/api/v1",
+    "apinex": "https://api.apinex.bond/v1",
 }
+
+
+def _obter_chaves_salvas():
+    try:
+        with open("data/api_funcional.json", "r", encoding="utf-8") as f:
+            data = json.load(f)
+        return data.get("todas_funcionais", [])
+    except:
+        return []
 
 def _chamar_gemini(api_key, modelo, messages_or_msg, timeout=10):
     # Aceita string (compat) ou lista de {role, content}
@@ -103,3 +114,29 @@ def gerar_resposta_cloud(messages_or_msg, sys_prompt=""):
 
     print("[FALLBACK] Todas as APIs e modelos falharam!")
     return None
+
+def _chamar_apinex(api_key, modelo, messages_or_msg, timeout=15):
+    import requests
+    if isinstance(messages_or_msg, str):
+        messages = [{"role": "user", "content": messages_or_msg}]
+    else:
+        messages = messages_or_msg
+    
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json"
+    }
+    payload = {
+        "model": modelo,
+        "messages": messages,
+        "temperature": 0.7,
+        "max_tokens": 2048
+    }
+    url = f"{BASE_URLS['apinex']}/chat/completions"
+    try:
+        resp = requests.post(url, json=payload, headers=headers, timeout=timeout)
+        resp.raise_for_status()
+        return resp.json()["choices"][0]["message"]["content"]
+    except Exception as e:
+        print(f"[APINEX] Erro: {e}")
+        return None
