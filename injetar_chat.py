@@ -40,7 +40,7 @@ if "_eh_intencao_de_codigo" not in code:
 # Agora, modificamos o ponto de decisão do chat para usar a nova lógica
 # Procuramos o bloco onde ele decide rodar em background
 antigo_dispatch = '''            _th_react.Thread(target=_trab_react_bg, args=(user_message,), daemon=True).start()
-            _ack = '🤖 Comecei a executar em segundo plano. Quando terminar, pergunte qual o resultado.''''
+            _ack = '🤖 Comecei a executar em segundo plano. Quando terminar, pergunte qual o resultado.'''
 
 novo_dispatch = '''            # NOVO: Se for intenção de código, usa o loop inteligente com autoavaliação e commit
             if _eh_intencao_de_codigo(user_message):
