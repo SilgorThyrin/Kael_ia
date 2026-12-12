@@ -6,3 +6,4 @@ flask-cors>=4.0.0           # CORS handling
 requests>=2.31.0            # HTTP client
 python-dotenv>=1.0.0        # Environment variable management
 # Nota: Ollama e busca são feitos via subprocess/urllib nativo para evitar compilação Rust no Android.
+requests
