@@ -1,19 +1,44 @@
 # Roadmap do Kael
 
-## Fase 1 — Pensamento Prévio, Memória e Autonomia Confiável (Em andamento)
-- Carregar regras_pensamento.md no contexto do Kael para validar utilidade/precisão antes de responder e fazer dry-run mental antes de gerar código.
-- Consolidar lições de erro e resultados de tarefas em kael_memory.db e regras_aprendidas.json com deduplicação e contexto enxuto.
-- Executar etapas de planos de forma contínua quando seguras, mantendo aprovação explícita para comandos destrutivos ou alterações fora de áreas permitidas.
-- Incluir verificação rápida de saúde (portas 8000 e 8080) e backup limpo em ~/storage/shared/Documents.
+> Ultima atualizacao: 12/12/2026
+> Arquitetura: VPS/Cloud 24/7 + APIs cloud (Groq/Gemini/NVIDIA) + Local (llama.cpp) como cofre de secrets.
 
-## Fase 2 — Manutenção Multidispositivo e Rotinas Agendadas
-- Expandir auditar_limpeza.py com perfis para celular/Termux, PC e armazenamento externo/portátil, sempre com diagnóstico prévio e confirmação antes de apagar.
-- Criar rotinas periódicas leves de limpeza de caches/logs antigos e backup automático sem acumular arquivos duplicados.
-- Automatizar checagem de integridade de arquivos críticos (kael_memory.db, .env, regras_aprendidas.json) antes de limpezas ou atualizações.
-- Adicionar diagnóstico de espaço livre, processos travados e arquivos grandes/duplicados com relatório resumido.
+---
 
-## Fase 3 — Projetos, Validação de Código e Orquestração Híbrida
-- Pré-validar scripts Luau para Ecos de Aethelgard (sintaxe, referências nulas/ausentes, RemoteEvents, mineração de Aetherium, magias, montarias e IA dos Corrupted Echoes) antes de enviar ao Roblox Studio.
-- Usar regras_aprendidas.json e task_outcome para evitar repetir erros de API, rotas ou sintaxe já corrigidos.
-- Balancear execução local via llama-server (porta 8080) para tarefas rápidas/locais e modelos na nuvem para raciocínio pesado ou arquitetura extensa.
-- Criar comandos rápidos de resumo de status (memória, tarefas pendentes, espaço em disco e últimas lições aprendidas).
+## Fase 1 - Pensamento Previo, Memoria e Autonomia Confiavel (CONCLUIDA)
+
+- Motor ReAct + Reflexion (core/reasoning.py) - Kael pensa, age, reflete e aprende.
+- Tabela lessons no SQLite - licoes de erro persistidas e injetadas no prompt.
+- Task Planner (core/task_planner.py) - decomposicao de tarefas com fallback seguro.
+- Executor resiliente (core/natural_language_executor.py + core/kael_executor.py).
+- Loop autonomo CLI (kael_autonomo.py) - planeja, executa, valida, aprende.
+- CI/CD no GitHub Actions (kael_ci.yml) - compilacao + testes unitarios automaticos.
+
+---
+
+## Fase 2 - Servidor Cloud e APIs Pesadas (EM ANDAMENTO)
+
+- Migrar Kael para VPS/Cloud (24/7, sem dependencia de PC local).
+- task_planner.py delega planejamento complexo para APIs cloud (Groq/Gemini/NVIDIA).
+- kael_executor.py usa APIs cloud para geracao de codigo (GDScript/Luau).
+- Local (llama.cpp) atua APENAS como cofre: ler_secrets, validacao de chaves, arquivos sensiveis.
+- Variaveis de ambiente: KAEL_API_URL, KAEL_MODEL_CLOUD para configurar endpoint cloud.
+- Rotinas de manutencao: limpeza de caches/logs, backup automatico, diagnostico de integridade.
+
+---
+
+## Fase 3 - Desenvolvimento de Jogos Autonomo (PROXIMA)
+
+- Pipeline Godot: criar_cena, injetar_script_gdscript, validar_cena_headless.
+- Pipeline Roblox: criar_script_luau, validar_luau_estatico, deploy_studio_bridge.
+- Validacao cruzada: codigo gerado pela API cloud validado localmente antes de salvar.
+- Auto-avaliacao de qualidade (meta: nota 8/10) com rollback inteligente via difflib.
+
+---
+
+## Fase 4 - Monitoramento e Otimizacao (FUTURO)
+
+- Telemetria pynvml (GPU) e psutil (CPU/RAM) no dashboard.
+- Perfilagem de memoria com Scalene para detectar vazamentos.
+- Compressao de contexto (LLMSlim) para reduzir custos de API cloud.
+- Marketplace de plugins (comunidade).
