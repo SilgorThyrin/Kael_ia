@@ -2,6 +2,7 @@
 Loop autônomo principal do Kael.
 """
 import time
+from core.orchestrator import orchestrator
 from core.sistema_autonomo import sistema
 from core.corrective_rag import corrective_rag
 from core.mixture_agents import mixture
@@ -39,6 +40,14 @@ class LoopAutonomo:
         self.ativo = False
         print("⏹️ Parando loop autônomo...")
     
+    
+    def corrigir_erro(self, erro, linguagem="python"):
+        """Busca solução no Stack Overflow."""
+        sol = orchestrator.buscar_erro(erro, linguagem)
+        if sol:
+            return f"Solução: {sol['titulo']}\n{sol['link']}"
+        return "Nenhuma solução encontrada."
+
     def _executar_iteracao(self):
         """Executa uma iteração do loop."""
         # Aqui você pode adicionar lógica específica

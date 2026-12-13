@@ -1,3 +1,4 @@
+from core.orchestrator import orchestrator
 from core.scheduler import scheduler
 
 from scripts.pulso_proativo import monitor
@@ -1083,3 +1084,12 @@ except Exception as e:
     print(f'⚠️ Falha ao iniciar Pulso Proativo: {e}')
 
 
+
+@app.route('/pesquisa', methods=['POST'])
+def pesquisar():
+    data = request.json or {}
+    query = data.get('query', '')
+    if not query:
+        return jsonify({"erro": "query obrigatória"}), 400
+    res = orchestrator.responder(query)
+    return jsonify(res)
