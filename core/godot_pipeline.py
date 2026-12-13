@@ -94,9 +94,11 @@ func _on_body_entered(body):
                 if not any(linha.startswith(prefix) for prefix in ['@', 'var ', 'const ', 'func ', 'if ', 'else:', 'elif ', 'for ', 'while ', 'return ', 'pass']):
                     erros.append(f"Linha {i}: possível erro de sintaxe")
         
-        # Verifica balanceamento de blocos
-        if codigo.count('func ') != codigo.count(':'):
-            erros.append("Número de 'func' não corresponde ao número de ':'")
+        # Verifica balanceamento de blocos (func/end não existe em GDScript)
+        # GDScript usa indentação, não end. Verifica apenas consistência de func
+        funcs = len([l for l in linhas if l.strip().startswith('func ')])
+        if funcs == 0 and 'func ' in codigo:
+            erros.append("Possível erro: 'func' encontrado mas não detectado")
         
         return {
             "valido": len(erros) == 0,
