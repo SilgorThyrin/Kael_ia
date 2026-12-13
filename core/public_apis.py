@@ -99,38 +99,34 @@ class PublicAPIs:
         return {"sucesso": False, "erro": "Não foi possível obter dados do jogo"}
     
     def buscar_stackoverflow(self, erro: str, linguagem: str = "python") -> Dict:
-        """Busca soluções no Stack Overflow."""
+        """Busca soluções no Stack Overflow (API v2.3)."""
         try:
-            response = requests.get(
-                self.apis["stackoverflow"],
-                params={
-                    "order": "desc",
-                    "sort": "relevance",
-                    "q": f"{erro} [{linguagem}]",
-                    "site": "stackoverflow",
-                    "pagesize": 5
-                },
-                timeout=10
-            )
-            if response.status_code == 200:
-                data = response.json()
-                if "items" in data:
+            url = "https://api.stackexchange.com/2.3/search/advanced"
+            params = {
+                "q": erro,
+                "tagged": linguagem,
+                "site": "stackoverflow",
+                "sort": "relevance",
+                "order": "desc",
+                "pagesize": 3
+            }
+            resp = requests.get(url, params=params, timeout=10)
+            if resp.status_code == 200:
+                data = resp.json()
+                if data.get("items"):
                     resultados = []
-                    for item in data["items"][:3]:
+                    for item in data["items"]:
                         resultados.append({
-                            "titulo": item["title"],
-                            "link": item["link"],
-                            "respostas": item["answer_count"],
-                            "score": item["score"]
+                            "titulo": item.get("title", ""),
+                            "link": item.get("link", ""),
+                            "respostas": item.get("answer_count", 0),
+                            "score": item.get("score", 0)
                         })
-                    return {
-                        "sucesso": True,
-                        "resultados": resultados
-                    }
-        except:
-            pass
-        return {"sucesso": False, "erro": "Não foi possível buscar no Stack Overflow"}
-    
+                    return {"sucesso": True, "resultados": resultados}
+        except Exception as e:
+            print(f"Erro Stack Overflow: {e}")
+        return {"sucesso": False, "erro": "Falha na API"}
+
     def _get_api_key(self, servico: str) -> str:
         """Obtém chave da API do cofre seguro."""
         try:

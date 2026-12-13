@@ -49,10 +49,14 @@ class Orchestrator:
         return {"fonte": "nenhuma", "resposta": "Não encontrei resposta."}
 
     def buscar_erro(self, erro, linguagem="python"):
-        """Busca erro no Stack Overflow."""
+        """Busca erro no Stack Overflow com fallback web."""
         r = self.apis.buscar_stackoverflow(erro, linguagem)
         if r.get("sucesso") and r.get("resultados"):
             return r["resultados"][0]
+        # Fallback: busca web
+        web = self.web.search_ddg(f"{erro} {linguagem} site:stackoverflow.com", 2)
+        if web:
+            return web[0]
         return None
 
 orchestrator = Orchestrator()
