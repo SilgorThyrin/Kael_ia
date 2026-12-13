@@ -24,6 +24,7 @@
 - Local (llama.cpp) atua APENAS como cofre: ler_secrets, validacao de chaves, arquivos sensiveis.
 - Variaveis de ambiente: KAEL_API_URL, KAEL_MODEL_CLOUD para configurar endpoint cloud.
 - Rotinas de manutencao: limpeza de caches/logs, backup automatico, diagnostico de integridade.
+- [FUTURO] Magnitude Engine (magnitudedev/magnitude, 18.5k*): motor Rust que distribui modelos em tiers GPU->RAM->SSD. Roda Qwen3-30B-A3B (MoE) na GTX 1060 6GB via streaming de experts. API OpenAI-compativel (/v1/chat/completions) pluga direto no config_apis.json. Substitui llama.cpp no PC Windows, NAO roda no Termux.
 
 ---
 
@@ -33,6 +34,7 @@
 - Pipeline Roblox: criar_script_luau, validar_luau_estatico, deploy_studio_bridge.
 - Validacao cruzada: codigo gerado pela API cloud validado localmente antes de salvar.
 - Auto-avaliacao de qualidade (meta: nota 8/10) com rollback inteligente via difflib.
+- [FUTURO] Backend Magnitude no kael_executor.py: cadeia Groq -> Magnitude PC -> Gemini -> NVIDIA.
 
 ---
 

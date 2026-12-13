@@ -83,6 +83,20 @@ Variaveis de ambiente para o servidor VPS:
 
 Fallback chain: Groq -> Gemini -> NVIDIA -> llama.cpp local (apenas secrets).
 
+### Motor local do PC (FUTURO - Fase 2)
+Magnitude (magnitudedev/magnitude, Rust, Apache-2.0) substitui llama.cpp no PC:
+- Distribui modelos em tiers: GPU VRAM -> RAM -> SSD NVMe
+- Roda Qwen3-30B-A3B (MoE) na GTX 1060 6GB via streaming de experts
+- API OpenAI-compativel em /v1/chat/completions
+- Instalacao PC: https://magnitude.dev/download
+- Entrada no config_apis.json:
+  "magnitude_local_pc": {
+    "base_url": "http://IP_DO_PC:PORTA/v1",
+    "api_key": "local",
+    "model": "qwen3-30b-a3b"
+  }
+- NAO roda no Termux (requer NVMe + binario Rust desktop)
+
 ---
 
 ## 6. Status das Fases
