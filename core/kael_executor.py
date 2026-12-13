@@ -2,6 +2,8 @@ import os
 import json
 import requests
 
+from core.godot_pipeline import godot
+from core.roblox_pipeline import roblox
 # URL da API cloud (ajuste conforme seu servidor)
 API_CLOUD_URL = os.getenv("KAEL_API_URL", "http://localhost:8000/v1/chat/completions")
 MODEL_CLOUD = os.getenv("KAEL_MODEL_CLOUD", "qwen/qwen3.8-27b")  # Groq

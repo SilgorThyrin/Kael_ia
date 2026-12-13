@@ -1073,8 +1073,37 @@ app.register_blueprint(dashboard_bp)
 # Inicia o agendador de tarefas em background
 scheduler.iniciar()
 
+
+
+@app.route('/gerar_codigo', methods=['POST'])
+def gerar_codigo():
+    data = request.json or {}
+    plataforma = data.get('plataforma', '').lower()
+    tipo = data.get('tipo', '')
+    customizacoes = data.get('customizacoes', {})
+    if not tipo:
+        return jsonify({"erro": "tipo obrigatorio"}), 400
+    if plataforma == 'godot':
+        res = gerar_godot(tipo, customizacoes)
+    elif plataforma == 'roblox':
+        res = gerar_roblox(tipo, customizacoes)
+    else:
+        return jsonify({"erro": "plataforma deve ser godot ou roblox"}), 400
+    return jsonify(res)
+
+
+@app.route('/pesquisa', methods=['POST'])
+def pesquisar():
+    data = request.json or {}
+    query = data.get('query', '')
+    if not query:
+        return jsonify({"erro": "query obrigatoria"}), 400
+    res = orchestrator.responder(query)
+    return jsonify(res)
+
 if __name__ == '__main__':
     
+
     app.run(host='0.0.0.0', port=api_port, debug=False, threaded=True)
 
 # --- Iniciar Pulso Proativo em Background ---
@@ -1085,32 +1114,3 @@ except Exception as e:
     print(f'⚠️ Falha ao iniciar Pulso Proativo: {e}')
 
 
-
-@app.route('/pesquisa', methods=['POST'])
-def pesquisar():
-    data = request.json or {}
-    query = data.get('query', '')
-    if not query:
-        return jsonify({"erro": "query obrigatória"}), 400
-    res = orchestrator.responder(query)
-    return jsonify(res)
-
-
-@app.route('/gerar_codigo', methods=['POST'])
-def gerar_codigo():
-    data = request.json or {}
-    plataforma = data.get('plataforma', '').lower()
-    tipo = data.get('tipo', '')
-    customizacoes = data.get('customizacoes', {})
-    
-    if not tipo:
-        return jsonify({"erro": "tipo obrigatório"}), 400
-    
-    if plataforma == 'godot':
-        res = gerar_godot(tipo, customizacoes)
-    elif plataforma == 'roblox':
-        res = gerar_roblox(tipo, customizacoes)
-    else:
-        return jsonify({"erro": "plataforma deve ser 'godot' ou 'roblox'"}), 400
-    
-    return jsonify(res)
