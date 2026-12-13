@@ -85,3 +85,52 @@ def executar(acao: str, **parametros):
         return {"sucesso": False, "erro": "Erro simulado"}
     
     return {"sucesso": False, "erro": f"Ação '{acao}' desconhecida. Válidas: ler_arquivo, escrever_arquivo, ler_secrets, gerar_codigo_godot, gerar_script_luau, testar_falha"}
+
+
+def gerar_godot(tipo: str, customizacoes: dict = None) -> dict:
+    """Gera código GDScript para Godot 4."""
+    res = godot.gerar_codigo(tipo, customizacoes)
+    if res.get("sucesso"):
+        validacao = godot.validar_sintaxe(res["codigo"])
+        return {
+            "sucesso": True,
+            "plataforma": "godot",
+            "tipo": tipo,
+            "codigo": res["codigo"],
+            "valido": validacao["valido"],
+            "erros": validacao["erros"]
+        }
+    return {"sucesso": False, "erro": res.get("erro", "Falha na geração")}
+
+
+def gerar_roblox(tipo: str, customizacoes: dict = None) -> dict:
+    """Gera código Luau para Roblox."""
+    res = roblox.gerar_codigo(tipo, customizacoes)
+    if res.get("sucesso"):
+        validacao = roblox.validar_sintaxe(res["codigo"])
+        return {
+            "sucesso": True,
+            "plataforma": "roblox",
+            "tipo": tipo,
+            "codigo": res["codigo"],
+            "valido": validacao["valido"],
+            "erros": validacao["erros"]
+        }
+    return {"sucesso": False, "erro": res.get("erro", "Falha na geração")}
+
+
+# Registrar no registry de ferramentas
+TOOL_REGISTRY = {
+    "gerar_godot": {
+        "descricao": "Gera código GDScript para Godot 4",
+        "parametros": {"tipo": "str", "customizacoes": "dict (opcional)"},
+        "exemplo": {"tipo": "jogador_2d", "customizacoes": {"velocidade": "500.0"}},
+        "funcao": gerar_godot
+    },
+    "gerar_roblox": {
+        "descricao": "Gera código Luau para Roblox",
+        "parametros": {"tipo": "str", "customizacoes": "dict (opcional)"},
+        "exemplo": {"tipo": "script_servidor"},
+        "funcao": gerar_roblox
+    }
+}

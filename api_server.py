@@ -1,3 +1,4 @@
+from core.kael_executor import gerar_godot, gerar_roblox
 from core.orchestrator import orchestrator
 from core.scheduler import scheduler
 
@@ -1092,4 +1093,24 @@ def pesquisar():
     if not query:
         return jsonify({"erro": "query obrigatória"}), 400
     res = orchestrator.responder(query)
+    return jsonify(res)
+
+
+@app.route('/gerar_codigo', methods=['POST'])
+def gerar_codigo():
+    data = request.json or {}
+    plataforma = data.get('plataforma', '').lower()
+    tipo = data.get('tipo', '')
+    customizacoes = data.get('customizacoes', {})
+    
+    if not tipo:
+        return jsonify({"erro": "tipo obrigatório"}), 400
+    
+    if plataforma == 'godot':
+        res = gerar_godot(tipo, customizacoes)
+    elif plataforma == 'roblox':
+        res = gerar_roblox(tipo, customizacoes)
+    else:
+        return jsonify({"erro": "plataforma deve ser 'godot' ou 'roblox'"}), 400
+    
     return jsonify(res)
