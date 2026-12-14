@@ -1,12 +1,12 @@
-"""Geracao dinamica v3: few-shot + validacao + retry local + fallback cloud."""
-import re, requests
+"""Geracao dinamica v5: cloud-first + validador sintatico/semantico + anti-eco. Local = fallback."""
+import re, requests, difflib
 
 REGRAS = {
     "gdscript": ("gdscript",
-        "Godot 4 GDScript: func/var/extends, indentacao 4 espacos. PROIBIDO: chaves para blocos, 'self.', 'def', 'end'.",
+        "Godot 4 GDScript: func/var/extends, indentacao 4 espacos. PROIBIDO: chaves para blocos, 'self.', 'def', 'end', velocity.z em 2D.",
         'extends CharacterBody2D\nvar speed := 200.0\nfunc _physics_process(delta):\n    velocity.x = Input.get_axis("ui_left", "ui_right") * speed\n    move_and_slide()'),
     "lua": ("lua",
-        "Roblox Luau: local/function/end. PROIBIDO: 'def', 'func', chaves para blocos.",
+        "Roblox Luau: local/function/end. Toque: part.Touched:Connect(function(hit) ... end); hit ja e a peca que tocou. PROIBIDO: 'def', 'func', part:Connect, hit.Part.",
         'local part = Instance.new("Part")\npart.Size = Vector3.new(4, 1, 4)\npart.Parent = workspace'),
     "python": ("python",
         "Python 3: def + indentacao 4 espacos. PROIBIDO: 'func', 'end', chaves para blocos.",
@@ -29,9 +29,15 @@ def validar_sintaxe(codigo, lang):
         if re.search(r"\bself\.", codigo): erros.append("self. (Python)")
         if re.search(r"^\s*def\b", codigo, re.M): erros.append("def (Python)")
         if re.search(r"\bend\s*$", codigo, re.M): erros.append("end (Lua)")
+        if re.search(r"\bvelocity\.z\b", codigo): erros.append("velocity.z nao existe em 2D")
+        if "_input_process" in codigo: erros.append("_input_process nao existe")
+        if "CharacterBody2D" in codigo and "move_and_slide" not in codigo:
+            erros.append("CharacterBody2D sem move_and_slide")
     elif lang == "lua":
         if re.search(r"^\s*def\b", codigo, re.M): erros.append("def (Python)")
         if re.search(r"^\s*func\b", codigo, re.M): erros.append("func (GDScript)")
+        if re.search(r"\bpart:Connect\b", codigo): erros.append("part:Connect nao existe")
+        if re.search(r"\bhit\.Part\b", codigo): erros.append("hit.Part nao existe")
     elif lang == "python":
         if re.search(r"^\s*func\b", codigo, re.M): erros.append("func (GDScript)")
         if re.search(r"\bend\s*$", codigo, re.M): erros.append("end (Lua)")
@@ -64,40 +70,36 @@ def _texto_de_resp(resp):
         return max(vals, key=len) if vals else ""
     return str(resp)
 
-def gerar_codigo_llm(objetivo, linguagem=None):
+def _checar(codigo, lang, exemplo):
+    if not codigo:
+        return ["vazio"]
+    erros = validar_sintaxe(codigo, lang)
+    if difflib.SequenceMatcher(None, exemplo.split(), codigo.split()).ratio() > 0.9:
+        erros.append("eco do exemplo (nao resolve o objetivo)")
+    return erros
+
+def gerar_codigo_llm(objetivo, linguagem=None, origem_preferida="cloud"):
     lang = detectar_linguagem(objetivo, linguagem)
     fence, regra, exemplo = REGRAS[lang]
     sys_msg = (f"Voce gera APENAS codigo {fence} valido dentro de ```{fence} ... ```. "
-               f"Regras: {regra}\nExemplo de sintaxe correta:\n{exemplo}")
+               f"Regras: {regra}\nExemplo de sintaxe (NAO copie, resolva o objetivo):\n{exemplo}")
     messages = [{"role": "system", "content": sys_msg},
                 {"role": "user", "content": objetivo}]
-    codigo = ""
-    try:
-        codigo = _extrair(_chamar(messages))
-        erros = validar_sintaxe(codigo, lang) if codigo else ["vazio"]
-        if erros:
-            messages += [
-                {"role": "assistant", "content": codigo},
-                {"role": "user", "content": f"ERRADO: {', '.join(erros)}. Reescreva em {fence} puro seguindo o exemplo. Somente codigo."},
-            ]
-            codigo = _extrair(_chamar(messages))
-            erros = validar_sintaxe(codigo, lang) if codigo else ["vazio"]
-        if not erros:
-            return {"sucesso": True, "codigo": codigo, "linguagem": lang,
-                    "modo": "dinamico", "origem": "local"}
-        erro_local = "sintaxe invalida: " + ", ".join(erros)
-    except Exception as e:
-        erro_local = f"local falhou: {e}"
-    try:
-        from core.fallback_manager import gerar_resposta_cloud
-        resp = gerar_resposta_cloud(messages, sys_prompt=sys_msg)
-        codigo_cloud = _extrair(_texto_de_resp(resp))
-        erros_cloud = validar_sintaxe(codigo_cloud, lang) if codigo_cloud else ["vazio"]
-        if not erros_cloud:
-            return {"sucesso": True, "codigo": codigo_cloud, "linguagem": lang,
-                    "modo": "dinamico", "origem": "cloud"}
-        erro_cloud = "cloud reprovou: " + ", ".join(erros_cloud)
-    except Exception as e:
-        erro_cloud = f"cloud falhou: {e}"
-    return {"sucesso": False, "erro": erro_local, "cloud_erro": erro_cloud,
-            "codigo": codigo, "linguagem": lang}
+    ordem = ["local", "cloud"] if origem_preferida == "local" else ["cloud", "local"]
+    falhas = {}
+    for origem in ordem:
+        try:
+            if origem == "cloud":
+                from core.fallback_manager import gerar_resposta_cloud
+                texto = _texto_de_resp(gerar_resposta_cloud(messages, sys_prompt=sys_msg))
+            else:
+                texto = _chamar(messages)
+            codigo = _extrair(texto)
+            erros = _checar(codigo, lang, exemplo)
+            if not erros:
+                return {"sucesso": True, "codigo": codigo, "linguagem": lang,
+                        "modo": "dinamico", "origem": origem}
+            falhas[origem] = ", ".join(erros)
+        except Exception as e:
+            falhas[origem] = str(e)
+    return {"sucesso": False, "erro": falhas, "linguagem": lang}
