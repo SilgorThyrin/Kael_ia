@@ -62,9 +62,21 @@ class CreativityEngine:
             pass
 
     def add_idea(self, genero: str, ideia: str, fonte: str, sucesso: Optional[bool] = None):
+        ideia_norm = (ideia or "").strip()
+        if not ideia_norm:
+            return
+        # FIX-DEDUP: se já existe ideia igual nesse gênero, atualiza em vez de duplicar
+        for existing in self._ideas_cache:
+            if (existing.get("genero") == genero and
+                existing.get("ideia", "").strip() == ideia_norm):
+                existing["sucesso"] = sucesso
+                existing["timestamp"] = time.time()
+                existing["fonte"] = fonte
+                self._save_ideas()
+                return
         entry = {
             "genero": genero,
-            "ideia": ideia,
+            "ideia": ideia_norm,
             "fonte": fonte,
             "sucesso": sucesso,
             "timestamp": time.time(),

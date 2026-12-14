@@ -102,3 +102,4 @@ data/.secreto/
 *.key
 *.pem
 .env
+kael_knowledge/ideias_criativas.json

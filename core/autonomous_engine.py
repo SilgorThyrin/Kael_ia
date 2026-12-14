@@ -931,23 +931,39 @@ class AutonomousEngine:
             pass
 
     def _finish_task(self, task_id, status, result=None, error=None):
-        # CREATIVE-FEEDBACK: atualiza sucesso nas ideias quando tarefa termina
+        """Finaliza a tarefa no banco."""
+        # CREATIVE-FEEDBACK v2: só marca ideias em tasks criativas (evita poluir cache)
         try:
             _cre = getattr(self.ctx, "creativity_engine", None)
             if _cre and status in ("completed", "failed"):
-                _gen = self.ctx.project_path.name
-                _ok = (status == "completed")
-                _count = 0
-                for _i in getattr(_cre, "_ideas_cache", []):
-                    if _i.get("genero") == _gen and _i.get("fonte") in ("plan_autonomo", "sintese_criativa", "comando_ideia"):
-                        _i["sucesso"] = _ok
-                        _count += 1
-                if _count:
-                    _cre._save_ideas()
-                    print(f"[CREATIVE-FEEDBACK] {_count} ideias marcadas sucesso={_ok}")
+                # Pega descrição da task para decidir se é criativa
+                try:
+                    _conn_fb = sqlite3.connect(self.db_path)
+                    _row = _conn_fb.execute("SELECT description FROM tasks WHERE id=?", (task_id,)).fetchone()
+                    _conn_fb.close()
+                    _desc = (_row[0] if _row else "").lower()
+                except Exception:
+                    _desc = ""
+                _creative_words = ("mecânica", "mecanica", "gameplay", "design",
+                                    "criativ", "feature", "sistema de jogo",
+                                    "ideia", "propor", "inovar")
+                _is_creative = any(w in _desc for w in _creative_words)
+                if not _is_creative:
+                    print(f"[CREATIVE-FEEDBACK] Task não-criativa ('{_desc[:40]}'), pulando marcação", flush=True)
+                else:
+                    _gen = self.ctx.project_path.name
+                    _ok = (status == "completed")
+                    _count = 0
+                    for _i in getattr(_cre, "_ideas_cache", []):
+                        if _i.get("genero") == _gen and _i.get("fonte") in ("plan_autonomo", "sintese_criativa", "comando_ideia"):
+                            _i["sucesso"] = _ok
+                            _count += 1
+                    if _count:
+                        _cre._save_ideas()
+                        print(f"[CREATIVE-FEEDBACK] {_count} ideias marcadas sucesso={_ok} (task criativa)", flush=True)
         except Exception as _e:
-            print(f"[CREATIVE-FEEDBACK] falhou: {_e}")
-        """Finaliza a tarefa no banco."""
+            print(f"[CREATIVE-FEEDBACK] falhou: {_e}", flush=True)
+
         conn = sqlite3.connect(self.db_path)
         conn.execute(
             "UPDATE tasks SET status=?, result=?, error=?, updated_at=CURRENT_TIMESTAMP WHERE id=?",
