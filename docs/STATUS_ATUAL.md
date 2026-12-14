@@ -2,6 +2,7 @@
 **Data:** 14/Dez/2026 | **Commit:** 8c4f185
 
 
+
 ## 🆕 Últimas mudanças (14/Dez/2026)
 - CREATIVE-FEEDBACK v3 (só marca ideia se task criativa executou)
 - add_idea deduplica
