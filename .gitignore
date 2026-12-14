@@ -103,3 +103,6 @@ data/.secreto/
 *.pem
 .env
 kael_knowledge/ideias_criativas.json
+__pycache__/
+*.pyc
+backups/

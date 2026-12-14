@@ -1112,6 +1112,44 @@ def gerar_codigo_llm_endpoint():
         return jsonify({"sucesso": False, "erro": "objetivo obrigatorio"}), 400
     return jsonify(gerar_codigo_llm(obj, d.get('linguagem')))
 
+
+
+@app.route('/gerar_cli', methods=['POST'])
+def gerar_cli():
+    """
+    Endpoint para gerar CLIs via LLM cloud-first
+    Input JSON: {"objetivo": "descrição do CLI", "linguagem": "python|gdscript|lua"}
+    Output: {"sucesso": bool, "codigo": str, "linguagem": str, "origem": str}
+    """
+    try:
+        data = request.get_json()
+
+        if not data or 'objetivo' not in data:
+            return jsonify({
+                "sucesso": False,
+                "erro": "Campo 'objetivo' obrigatório"
+            }), 400
+
+        objetivo = data['objetivo']
+        linguagem = data.get('linguagem', 'python')
+
+        # Usar gerador dinâmico cloud-first
+        from core.gerador_dinamico import gerar_codigo_llm
+
+        resultado = gerar_codigo_llm(
+            objetivo=objetivo,
+            linguagem=linguagem
+        )
+
+        return jsonify(resultado), 200
+
+    except Exception as e:
+        return jsonify({
+            "sucesso": False,
+            "erro": f"Erro interno: {str(e)}"
+        }), 500
+
+
 if __name__ == '__main__':
     
 
@@ -1125,3 +1163,38 @@ except Exception as e:
     print(f'⚠️ Falha ao iniciar Pulso Proativo: {e}')
 
 
+
+@app.route('/gerar_cli', methods=['POST'])
+def gerar_cli():
+    """
+    Endpoint para gerar CLIs via LLM cloud-first
+    Input JSON: {"objetivo": "descrição do CLI", "linguagem": "python|gdscript|lua"}
+    Output: {"sucesso": bool, "codigo": str, "linguagem": str, "origem": str}
+    """
+    try:
+        data = request.get_json()
+
+        if not data or 'objetivo' not in data:
+            return jsonify({
+                "sucesso": False,
+                "erro": "Campo 'objetivo' obrigatório"
+            }), 400
+
+        objetivo = data['objetivo']
+        linguagem = data.get('linguagem', 'python')
+
+        # Usar gerador dinâmico cloud-first
+        from core.gerador_dinamico import gerar_codigo_llm
+
+        resultado = gerar_codigo_llm(
+            objetivo=objetivo,
+            linguagem=linguagem
+        )
+
+        return jsonify(resultado), 200
+
+    except Exception as e:
+        return jsonify({
+            "sucesso": False,
+            "erro": f"Erro interno: {str(e)}"
+        }), 500
