@@ -3285,5 +3285,57 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 
+
+
+
+
+<!-- KAEL DASHBOARD INTERATIVO -->
+<div id="kael-menu-btn" onclick="toggleKaelMenu()" style="position: fixed; top: 15px; right: 15px; background: rgba(15, 20, 25, 0.9); color: #00ffcc; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10000; border: 1px solid #00ffcc; box-shadow: 0 4px 6px rgba(0,0,0,0.3); font-size: 20px; transition: transform 0.3s;">
+    ⚙️
+</div>
+
+<div id="kael-dashboard" style="position: fixed; top: 65px; right: 15px; background: rgba(15, 20, 25, 0.95); color: #00ffcc; padding: 15px; border-radius: 8px; font-family: monospace; font-size: 13px; z-index: 9999; border: 1px solid #00ffcc; box-shadow: 0 4px 6px rgba(0,0,0,0.3); display: none; flex-direction: column; gap: 5px; min-width: 200px; backdrop-filter: blur(5px);">
+    <div style="font-weight: bold; margin-bottom: 5px; border-bottom: 1px solid #333; padding-bottom: 5px; display: flex; justify-content: space-between;">
+        <span>⚙️ Kael Monitor</span>
+        <span onclick="toggleKaelMenu()" style="cursor: pointer; color: #ff4444;">✖</span>
+    </div>
+    <div>🧠 CPU: <span id="dash-cpu" style="color: #fff;">-</span>%</div>
+    <div>💾 RAM: <span id="dash-ram" style="color: #fff;">-</span>% (<span id="dash-ramfree" style="color: #fff;">-</span> MB livre)</div>
+    <div>⚡ Motor 8080: <span id="dash-motor" style="color: #fff;">-</span></div>
+</div>
+
+<script>
+    function toggleKaelMenu() {
+        const menu = document.getElementById("kael-dashboard");
+        const btn = document.getElementById("kael-menu-btn");
+        if (menu.style.display === "none") {
+            menu.style.display = "flex";
+            btn.style.transform = "rotate(90deg)";
+        } else {
+            menu.style.display = "none";
+            btn.style.transform = "rotate(0deg)";
+        }
+    }
+
+    // Inicia o SSE apenas uma vez
+    if (!window.kaelSseStarted) {
+        window.kaelSseStarted = true;
+        const evtSource = new EventSource("/system_stats_stream");
+        evtSource.onmessage = function(e) {
+            try {
+                const data = JSON.parse(e.data);
+                const cpuEl = document.getElementById("dash-cpu");
+                if (cpuEl) {
+                    cpuEl.innerText = data.cpu;
+                    document.getElementById("dash-ram").innerText = data.ram;
+                    document.getElementById("dash-ramfree").innerText = data.ram_free;
+                    document.getElementById("dash-motor").innerText = data.motor ? "🟢 ON" : "🔴 OFF";
+                    document.getElementById("dash-motor").style.color = data.motor ? "#00ff00" : "#ff4444";
+                }
+            } catch (err) {}
+        };
+    }
+</script>
+
 </body>
 </html>
