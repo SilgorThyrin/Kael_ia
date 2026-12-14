@@ -28,6 +28,7 @@ import sqlite3
 import threading
 import time
 from pathlib import Path
+import re
 
 
 class AutonomousEngine:
@@ -727,7 +728,7 @@ class AutonomousEngine:
         if not response:
             # REFLEXION: Enriquecer prompt com lições anteriores
             try:
-                licoes = reflexion_loop.consultar_licoes_similares(tarefa or "")
+                licoes = reflexion_loop.consultar_licoes_similares(description or "")
                 if licoes:
                     prompt += reflexion_loop.enriquecer_prompt_com_licoes("", licoes)
                     logger.info(f"[AUTONOMO] Prompt enriquecido com {len(licoes)} lições anteriores")
@@ -738,14 +739,55 @@ class AutonomousEngine:
             response = resultado['response'].strip()
             print("[AUTONOMO] Plano gerado via LOCAL (fallback)")
 
-        # Tenta parsear como JSON
-        try:
-            if response.startswith('```json'):
-                response = response.replace('```json', '').replace('```', '').strip()
-            plan = json.loads(response)
-        except json.JSONDecodeError:
-            print(f"[AUTONOMO] Falha ao parsear plano: {response[:200]}")
+        # ─── PARSE RESILIENTE (Bug B fix) ───
+        def _extrair_json_plano(txt):
+            if not txt: return None
+            t = txt.strip()
+            # remove code fence em qualquer posição
+            if "```" in t:
+                m = re.search(r'```(?:json)?\s*(.*?)```', t, re.DOTALL)
+                if m: t = m.group(1).strip()
+            # tenta direto
+            try: return json.loads(t)
+            except Exception: pass
+            # extrai primeiro array [...] do texto
+            m = re.search(r'\[.*\]', t, re.DOTALL)
+            if m:
+                cand = m.group(0)
+                try: return json.loads(cand)
+                except Exception:
+                    # correções simples: single quotes, trailing comma
+                    cand2 = cand.replace("'", '"')
+                    cand2 = re.sub(r',\s*([\]}])', r'\1', cand2)
+                    try: return json.loads(cand2)
+                    except Exception: pass
             return None
+
+        plan = _extrair_json_plano(response)
+
+        if not plan:
+            print(f"[AUTONOMO] Falha ao parsear plano (t1): {response[:200]}")
+            # RETRY com prompt mais estrito
+            try:
+                _prompt_retry = (
+                    f"Você é o Kael em MODO AUTÔNOMO. Tarefa: '{description}'.\n"
+                    f"Projeto: {self.ctx.project_path.name}\n\n"
+                    "Responda APENAS com JSON array VÁLIDO de strings, SEM markdown, SEM texto antes/depois.\n"
+                    "Formato exato: [\"acao 1\", \"acao 2\"]\n"
+                    f"Se trivial, retorne 1 item: [\"{description[:100]}\"]"
+                )
+                from core.fallback_manager import gerar_resposta_cloud as _grc2
+                _resp2 = _grc2(_prompt_retry)
+                plan = _extrair_json_plano(_resp2) if _resp2 else None
+                if plan:
+                    print("[AUTONOMO] Plano recuperado via retry estrito")
+            except Exception as _e2:
+                print(f"[AUTONOMO] Retry falhou: {_e2}")
+
+        if not plan:
+            print("[AUTONOMO] Fallback: 1 subtarefa = descrição da tarefa")
+            plan = [description[:self.MAX_SUBTASK_CHARS] if description else "Executar tarefa"]
+
         try:
             return self._validate_plan(plan)
         except ValueError as exc:
