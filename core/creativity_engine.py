@@ -69,10 +69,13 @@ class CreativityEngine:
             except Exception:
                 pass
             
-            # Merge: mantém as do cache em memória + adiciona novas do disco
-            ids_cache = {i.get("timestamp") for i in self._ideas_cache}
+            # FIX-DEDUP-TEXT: dedup por (genero, ideia), não por timestamp
+            # Antes: usar timestamp causava duplicação após add_idea atualizar ts
+            keys_cache = {(i.get("genero"), i.get("ideia", "").strip())
+                          for i in self._ideas_cache}
             for item in disco:
-                if item.get("timestamp") not in ids_cache:
+                key = (item.get("genero"), item.get("ideia", "").strip())
+                if key not in keys_cache:
                     self._ideas_cache.append(item)
             
             # Salva atomicamente com lock exclusivo
@@ -94,7 +97,7 @@ class CreativityEngine:
         except Exception as _e:
             print(f"[CREATIVITY] _save_ideas FALHOU: {type(_e).__name__}: {_e}", flush=True)
 
-    def add_idea(self, genero: str, ideia: str, fonte: str, sucesso: Optional[bool] = None):
+    def add_idea(self, genero: str, ideia: str, fonte: str, sucesso: Optional[bool] = None, task_id: Optional[int] = None):
         ideia_norm = (ideia or "").strip()
         if not ideia_norm:
             return
@@ -102,7 +105,13 @@ class CreativityEngine:
         for existing in self._ideas_cache:
             if (existing.get("genero") == genero and
                 existing.get("ideia", "").strip() == ideia_norm):
-                existing["sucesso"] = sucesso
+                if task_id is not None:
+                    if "used_by_tasks" not in existing:
+                        existing["used_by_tasks"] = []
+                    if task_id not in existing["used_by_tasks"]:
+                        existing["used_by_tasks"].append(task_id)
+                if sucesso is not None:
+                    existing["sucesso"] = sucesso
                 existing["timestamp"] = time.time()
                 existing["fonte"] = fonte
                 self._save_ideas()
@@ -114,6 +123,8 @@ class CreativityEngine:
             "sucesso": sucesso,
             "timestamp": time.time(),
         }
+        if task_id is not None:
+            entry["used_by_tasks"] = [task_id]
         self._ideas_cache.append(entry)
         self._save_ideas()
 
