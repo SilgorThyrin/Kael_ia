@@ -1,7 +1,7 @@
 # kael-scratch
 
 ## Objetivo
-criar arquivo vazio em /tmp/test
+Criar um CLI que lista arquivos .py de um diretorio
 
 ## Alvo
 filesystem

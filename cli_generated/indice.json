@@ -9,7 +9,7 @@
   {
     "nome": "kael-scratch",
     "software": "filesystem",
-    "objetivo": "criar arquivo vazio em /tmp/test",
+    "objetivo": "Criar um CLI que lista arquivos .py de um diretorio",
     "arquivo": "kael-scratch/kael-scratch.py",
     "origem": "cloud"
   }

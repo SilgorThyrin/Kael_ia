@@ -1134,11 +1134,12 @@ def gerar_cli():
         linguagem = data.get('linguagem', 'python')
 
         # Usar gerador dinâmico cloud-first
-        from core.gerador_dinamico import gerar_codigo_llm
+        from core.cli_generator import gerar_cli as gerar_cli_completo
 
-        resultado = gerar_codigo_llm(
+        resultado = gerar_cli_completo(
+            nome=data.get('nome', 'kael-cli'),
             objetivo=objetivo,
-            linguagem=linguagem
+            software_alvo=data.get('software_alvo', '')
         )
 
         return jsonify(resultado), 200
@@ -1184,11 +1185,12 @@ def gerar_cli():
         linguagem = data.get('linguagem', 'python')
 
         # Usar gerador dinâmico cloud-first
-        from core.gerador_dinamico import gerar_codigo_llm
+        from core.cli_generator import gerar_cli as gerar_cli_completo
 
-        resultado = gerar_codigo_llm(
+        resultado = gerar_cli_completo(
+            nome=data.get('nome', 'kael-cli'),
             objetivo=objetivo,
-            linguagem=linguagem
+            software_alvo=data.get('software_alvo', '')
         )
 
         return jsonify(resultado), 200
