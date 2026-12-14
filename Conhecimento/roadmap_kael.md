@@ -51,3 +51,19 @@
 - [ ] Item 3: Magnitude Engine (PC Windows / GTX 1060)
 - [ ] Item 4: Novos templates (plataforma 2D, inventario, IA de inimigos)
 Licao: 0.5B local nao sustenta geracao de codigo (eco do exemplo + APIs inventadas). Codigo = cloud-first; validacao estatica nao substitui execucao real (papel do Bridge).
+
+
+## 📈 PROGRESSO_14DEZ
+- ✅ Fase 1 completa
+- ✅ Fase 2 item 2: geração dinâmica via LLM ()
+- ✅ Creative Feedback v3 (só marca ideias em tasks criativas que executaram)
+- ✅ Dashboard SSE + menu ⚙️ (Fase 4 parcial)
+- ✅ GRIM local + RSA Vault
+- ✅ Memory cross-turn
+- ⏳ Fase 2 item 1: Godot-Python Bridge
+- ⏳ Fase 2 item 3: Magnitude Engine no PC
+- ⏳ Fase 2 item 4: Novos templates (plataforma 2D, inventário, IA)
+- ⏳ Fase 3: WebSocket Mobile↔PC
+- ⏳ Fase 4: Telemetria pynvml, Scalene
+
+Ver , , .

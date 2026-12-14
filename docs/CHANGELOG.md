@@ -1,0 +1,46 @@
+# 📅 Kael IA — Changelog
+
+Histórico de mudanças por data.
+
+## 14/Dez/2026
+
+### Fixes
+- **CREATIVE-FEEDBACK v3**: falha de infra (parse/timeout) não julga ideia criativa. Só marca `sucesso=True/False` quando a task criativa **realmente executou** (`n_exec > 0`).
+- **add_idea** agora deduplica (não cria 3x a mesma ideia).
+- `_save_ideas` agora loga OK/falha (antes era `except: pass`).
+- Restaurados patches `FIX-FS`, `BYPASS-APPROVAL`, `FIX-NOME-v5`, `FIX-STRIP-v6`, `FIX-VERIFY`, `CREATIVE-PLAN`, `CREATIVE-BOOTSTRAP`, `CREATIVE-FEEDBACK` no `autonomous_engine.py` (do commit `2590d51`, corrigida indentação do REFLEXION).
+
+### Chore
+- `ideias_criativas.json` removido do tracking (é runtime). Adicionado ao `.gitignore`.
+- Cache poluído de ideias resetado (`sucesso=True` → `None`).
+
+## 13/Dez/2026
+
+### Features
+- **Dashboard SSE** (`/system_stats_stream`) via Blueprint em `dashboard_routes.py` — CPU, RAM, Motor 8080 em tempo real.
+- **Menu interativo** ⚙️ no `chat.html`.
+- **GRIM** integrado (`plugin_seguranca.py`, `/scan_seguranca`) — filtra falsos positivos de webshell.
+- **Secrets Vault** (`core/secrets_vault.py`) — RSA-2048.
+- **Code Critic** (`core/code_critic.py`) — validação estática GDScript/Luau.
+- **Roblox Pipeline** (`core/roblox_pipeline.py`) + **Godot Pipeline** atualizado com Code Critic.
+
+### Fixes
+- `pkg install python-cryptography` (nativo) resolveu o `cryptography` incompatível com Termux.
+
+## 12/Dez/2026
+
+### Fixes (sessão longa)
+- **Memória cross-turn**: `core/memoria_sessao.py` plugado no `/chat` (write + read).
+- **Fallback preserva persona + histórico**: `fallback_manager` aceita `messages` array e usa `systemInstruction` no Gemini.
+- `/chat/status` sem 500 — `_KAEL_ULTIMO_AVISO_TRAVA` declarado.
+- `/tarefa` funcional (dispatcher genérico inserido antes do `_int_apps`).
+- **P0.2**: `_plan_task` usa cloud (Gemini/Groq) em vez do Qwen 0.5B local.
+- **P0.3**: `creative_generate` escolhe por score (diversidade + tamanho).
+- **P0.4**: `get_ideas_for_genre` prioriza `sucesso=True`.
+
+### Docs
+- Roadmap atualizado com Strix, GRIM, Code Council, awesome-gamedev-skills.
+- `STATUS_ATUAL.md` inicial.
+
+## Histórico anterior
+Ver `git log --oneline -30`.

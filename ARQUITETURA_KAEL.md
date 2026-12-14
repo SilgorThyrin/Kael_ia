@@ -66,3 +66,30 @@ Body: message
 - Fluxo: detectar linguagem -> prompt few-shot com regras -> cloud (fallback_manager.gerar_resposta_cloud, retorna str) -> validar -> se reprovar: local 0.5B (:8080 /v1/chat/completions) -> validar
 - Validacao: sintaxe (chaves/self./def/end), semantica (move_and_slide, velocity.z, _input_process, part:Connect, hit.Part), anti-eco (difflib > 0.9 vs exemplo)
 - Retorno: {"sucesso", "codigo", "linguagem", "modo": "dinamico", "origem": "cloud|local"}
+
+
+## 📦 NOVOS_MODULOS_14DEZ
+
+### Segurança
+-  — RSA-2048 (cofre)
+-  — GRIM local ()
+
+### Validação de Código
+-  — validação estática GDScript/Luau
+-  — pipeline Godot + Code Critic
+-  — pipeline Roblox + Code Critic
+
+### Dashboards
+-  — SSE 
+-  — menu ⚙️ interativo
+
+### Loop Autônomo
+-  — patches: FIX-FS, BYPASS-APPROVAL, FIX-NOME-v5, FIX-STRIP-v6, FIX-VERIFY, FIX-PRIORITY, CREATIVE-PLAN, CREATIVE-BOOTSTRAP, CREATIVE-FEEDBACK v3
+
+### Memória
+-  — cross-turn
+-  — dedup + log de save
+-  — runtime (não commitar)
+
+### Fallback Cloud
+-  —  array +  (Gemini)
