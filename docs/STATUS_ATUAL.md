@@ -25,3 +25,10 @@
 - Magnitude: https://github.com/magnitudedev/magnitude
 - Hardware: Android Termux + PC Windows GTX 1060 6GB
 
+
+## Geracao Dinamica via LLM (Fase 2, item 2) - CONCLUIDO
+- Rota: POST /gerar_codigo_llm {objetivo, linguagem}
+- core/gerador_dinamico.py v5: cloud-first, local 0.5B = fallback
+- Validador sintatico+semantico + anti-eco (difflib > 0.9)
+- Testes: GDScript (gravidade+pulo) e Lua (Touched) = origem cloud, sucesso true
+- Commits: 4da3523, 281d2c0
