@@ -55,10 +55,12 @@ Licao: 0.5B local nao sustenta geracao de codigo (eco do exemplo + APIs inventad
 ## 📈 PROGRESSO_14DEZ
 - ✅ Fase 1 completa
 - ✅ Fase 2 item 2: geração dinâmica via LLM (`/gerar_codigo_llm`)
-- ✅ Creative Feedback v3 (só marca ideias em tasks criativas que executaram)
+- ✅ Creative Feedback v4 (marca só as ideias usadas via `used_by_tasks`)
 - ✅ Dashboard SSE + menu ⚙️ (Fase 4 parcial)
 - ✅ GRIM local + RSA Vault
 - ✅ Memory cross-turn
+- ✅ Bug B: parse resiliente no _plan_task (fence + retry + fallback)
+- ✅ _save_ideas dedup por texto (9→18 corrigido)
 - ⏳ Fase 2 item 1: Godot-Python Bridge
 - ⏳ Fase 2 item 3: Magnitude Engine no PC
 - ⏳ Fase 2 item 4: Novos templates (plataforma 2D, inventário, IA)

@@ -3,6 +3,22 @@
 
 
 
+## 🆕 Atualizações finais (14/Dez/2026 — commits b7447da → 9083825)
+- CREATIVE-FEEDBACK v4 (used_by_tasks preciso, não mais gênero inteiro)
+- add_idea dedup + task_id + preserva sucesso
+- _save_ideas dedup por texto (corrigiu 9→18)
+- Bug B fechado: parse resiliente no `_plan_task` (fence em qualquer posição, retry, fallback)
+- REFLEXION: `tarefa` → `description`
+- `import re` no `autonomous_engine.py`
+- Git limpo: `main` em 9083825
+
+## 🔧 Manutenção
+Ver `docs/MAINTENANCE.md` — comandos, onde fica cada arquivo, problemas conhecidos, armadilhas.
+Ver `docs/CHANGELOG.md` — histórico completo por data.
+
+---
+
+
 ## 🆕 Últimas mudanças (14/Dez/2026)
 - CREATIVE-FEEDBACK v3 (só marca ideia se task criativa executou)
 - add_idea deduplica

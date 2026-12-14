@@ -40,7 +40,7 @@ Body: message
 
 ## Patches Aplicados (autonomous_engine.py)
 - FIX-FS, BYPASS-APPROVAL, CREATIVE-PLAN
-- CREATIVE-BOOTSTRAP, CREATIVE-FEEDBACK v3
+- CREATIVE-BOOTSTRAP, CREATIVE-FEEDBACK v4 (used_by_tasks)
 - FIX-VERIFY, FIX-PRIORITY, FIX-NOME-v5
 - FIX-STRIP-v6, FIX-PLAN-v1
 
@@ -83,7 +83,7 @@ Body: message
 - `ui/chat.html` — menu ⚙️ interativo
 
 ### Loop Autônomo
-- `core/autonomous_engine.py` — patches: FIX-FS, BYPASS-APPROVAL, FIX-NOME-v5, FIX-STRIP-v6, FIX-VERIFY, FIX-PRIORITY, CREATIVE-PLAN, CREATIVE-BOOTSTRAP, CREATIVE-FEEDBACK v3
+- `core/autonomous_engine.py` — patches: FIX-FS, BYPASS-APPROVAL, FIX-NOME-v5, FIX-STRIP-v6, FIX-VERIFY, FIX-PRIORITY, CREATIVE-PLAN, CREATIVE-BOOTSTRAP, CREATIVE-FEEDBACK v4 (used_by_tasks)
 
 ### Memória
 - `core/memoria_sessao.py` — cross-turn
@@ -92,3 +92,9 @@ Body: message
 
 ### Fallback Cloud
 - `core/fallback_manager.py` — `messages` array + `systemInstruction` (Gemini)
+
+### Parse Resiliente (Bug B fix — 14/Dez)
+- `_plan_task`: `_extrair_json_plano()` extrai JSON de fence/texto/quote-simples/trailing-comma
+- Retry com prompt estrito se falhar; fallback final = 1 subtarefa = descrição
+- `add_idea` + `_save_ideas`: dedup por `(genero, ideia)`; `used_by_tasks` rastreia por task_id
+- `_save_ideas`: retorna OK/falha no log (não mais `except: pass`)

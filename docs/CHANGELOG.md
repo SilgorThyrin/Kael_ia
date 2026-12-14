@@ -14,6 +14,14 @@ Histórico de mudanças por data.
 - `ideias_criativas.json` removido do tracking (é runtime). Adicionado ao `.gitignore`.
 - Cache poluído de ideias resetado (`sucesso=True` → `None`).
 
+### Refinamentos (mesma data)
+- **CREATIVE-FEEDBACK v4**: só marca ideias usadas via `used_by_tasks` (não mais todas do gênero).
+- **add_idea**: campo `task_id` + `used_by_tasks` (lista). `sucesso` preservado se `None`.
+- **_save_ideas**: dedup por `(genero, ideia)` em vez de `timestamp` (corrigiu 9→18 duplicação).
+- **Bug B (parse resiliente)**: `_plan_task` aceita fence em qualquer posição, texto antes/depois, single-quote, trailing comma. Retry com prompt estrito se falhar. Fallback: 1 subtarefa = descrição.
+- **REFLEXION**: `tarefa` → `description` (era NameError silencioso).
+- **import re** no `autonomous_engine.py` (linha 31).
+
 ## 13/Dez/2026
 
 ### Features
