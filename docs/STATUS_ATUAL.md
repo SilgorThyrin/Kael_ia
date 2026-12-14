@@ -84,3 +84,12 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - Pipeline: detectar linguagem -> few-shot prompt -> cloud -> validar (regex) -> salvar SKILL.md + codigo
 - Testado: kael-scratch (origem: cloud, sintaxe valida, --help funcional)
 - Modulo: core/gerador_dinamico.py v5 (cloud-first, anti-eco, validador sintatico/semantico)
+
+## Fase 2 - Item 2 CONCLUIDO (2026-12-15)
+### Geracao Dinamica via LLM + CLI-Anything
+- **Endpoints:** `/gerar_codigo_llm` (codigo puro), `/gerar_cli` (CLI completo com SKILL.md)
+- **Pipeline:** detectar linguagem -> few-shot prompt -> cloud-first -> validar (AST + regras semanticas + anti-eco) -> teste --help -> salvar
+- **Validador:** core/validador_codigo.py (Python/GDScript/Lua) + testes/validacao/ (6/6 OK)
+- **CLI-Hub:** 0.4.1 instalado, harness Godot 4.x pronto, Kael pode gerar CLIs proprios
+- **Limitacao conhecida:** Gemini 429 em picos de demanda (fallback desce para 4-hydrogen)
+- **Proximo:** Godot-Python Bridge (item 1) ou tunel WebSocket Mobile↔PC (Fase 3)
