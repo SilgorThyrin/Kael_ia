@@ -693,8 +693,9 @@ class AutonomousEngine:
                         print(f"[CREATIVE-BOOTSTRAP] falhou: {_be}")
                 if _ideias:
                     _ideias_ctx = "\nIDEIAS CRIATIVAS SUGERIDAS:\n" + "\n".join(f"- {i}" for i in _ideias)
+                    _cur_tid = getattr(self, "current_task", None)
                     for _i in _ideias:
-                        _cre.add_idea(_gen, _i, "plan_autonomo", sucesso=None)
+                        _cre.add_idea(_gen, _i, "plan_autonomo", sucesso=None, task_id=_cur_tid)
                     print(f"[CREATIVE-PLAN] {len(_ideias)} ideias injetadas")
         except Exception as _e:
             print(f"[CREATIVE-PLAN] falhou: {_e}")
@@ -967,7 +968,7 @@ class AutonomousEngine:
                     _ok = (status == "completed")
                     _count = 0
                     for _i in getattr(_cre, "_ideas_cache", []):
-                        if _i.get("genero") == _gen and _i.get("fonte") in ("plan_autonomo", "sintese_criativa", "comando_ideia"):
+                        if _i.get("genero") == _gen and task_id in _i.get("used_by_tasks", []):
                             _i["sucesso"] = _ok
                             _count += 1
                     if _count:
