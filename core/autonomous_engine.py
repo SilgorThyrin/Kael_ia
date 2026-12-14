@@ -932,24 +932,35 @@ class AutonomousEngine:
 
     def _finish_task(self, task_id, status, result=None, error=None):
         """Finaliza a tarefa no banco."""
-        # CREATIVE-FEEDBACK v2: só marca ideias em tasks criativas (evita poluir cache)
+        # CREATIVE-FEEDBACK v3: só marca ideias em tasks criativas E com execução real
         try:
             _cre = getattr(self.ctx, "creativity_engine", None)
             if _cre and status in ("completed", "failed"):
-                # Pega descrição da task para decidir se é criativa
                 try:
                     _conn_fb = sqlite3.connect(self.db_path)
-                    _row = _conn_fb.execute("SELECT description FROM tasks WHERE id=?", (task_id,)).fetchone()
-                    _conn_fb.close()
+                    _row = _conn_fb.execute(
+                        "SELECT description FROM tasks WHERE id=?",
+                        (task_id,)
+                    ).fetchone()
                     _desc = (_row[0] if _row else "").lower()
+                    _n_exec = _conn_fb.execute(
+                        "SELECT COUNT(*) FROM subtasks WHERE task_id=? AND status IN ('completed','failed')",
+                        (task_id,)
+                    ).fetchone()[0]
+                    _conn_fb.close()
                 except Exception:
                     _desc = ""
+                    _n_exec = 0
+                
                 _creative_words = ("mecânica", "mecanica", "gameplay", "design",
                                     "criativ", "feature", "sistema de jogo",
                                     "ideia", "propor", "inovar")
                 _is_creative = any(w in _desc for w in _creative_words)
+                
                 if not _is_creative:
                     print(f"[CREATIVE-FEEDBACK] Task não-criativa ('{_desc[:40]}'), pulando marcação", flush=True)
+                elif status == "failed" and _n_exec == 0:
+                    print(f"[CREATIVE-FEEDBACK] Task falhou sem executar (infra), preservando estado", flush=True)
                 else:
                     _gen = self.ctx.project_path.name
                     _ok = (status == "completed")
@@ -960,7 +971,7 @@ class AutonomousEngine:
                             _count += 1
                     if _count:
                         _cre._save_ideas()
-                        print(f"[CREATIVE-FEEDBACK] {_count} ideias marcadas sucesso={_ok} (task criativa)", flush=True)
+                        print(f"[CREATIVE-FEEDBACK] {_count} ideias marcadas sucesso={_ok} (task criativa, exec={_n_exec})", flush=True)
         except Exception as _e:
             print(f"[CREATIVE-FEEDBACK] falhou: {_e}", flush=True)
 
