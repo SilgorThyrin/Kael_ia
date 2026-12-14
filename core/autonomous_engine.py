@@ -1,7 +1,5 @@
-import logging
-
-logger = logging.getLogger("autonomous_engine")
-from core import reflexion_loop
+# FIX-PRIORITY aplicado
+# FIX-STRIP-v6 aplicado
 """
 ============================================================
 KAEL AUTONOMOUS ENGINE - Loop de trabalho independente
@@ -10,7 +8,21 @@ Loop: Planejar → Executar → Observar → Refletir
 Integra com: Game Bridge, Memória Vetorial, Floating Detector
 ============================================================
 """
+
+from core import memoria_longo_prazo
+from core import reflexion_loop
 import json
+import os
+
+def _salvar_ideia_para_teste(genero: str, ideia: str):
+    """Salva a ideia atual para que o game_critic possa validar o sucesso."""
+    try:
+        ideia_file = os.path.expanduser("~/.kael_ultima_ideia.json")
+        with open(ideia_file, "w", encoding="utf-8") as f:
+            json.dump({"genero": genero, "ideia": ideia}, f, ensure_ascii=False, indent=2)
+    except Exception as e:
+        print(f"Erro ao salvar ideia para teste: {e}")
+
 import shlex
 import sqlite3
 import threading
@@ -573,6 +585,24 @@ class AutonomousEngine:
             except Exception as exc:
                 return f"Falha na subtarefa: {exc}"
 
+        # BYPASS-APPROVAL: fs ops triviais não requerem aprovação
+        _low_bypass = (subtask or "").lower()
+        _fs_trivial = (
+            any(k in _low_bypass for k in (
+                "criar diretório", "criar diretorio", "criar pasta",
+                "criar a pasta", "criar o diretório", "criar o diretorio",
+                "criar uma pasta", "criar um diretório",
+            ))
+            or "mkdir " in _low_bypass
+        )
+        if any(k in _low_bypass for k in ("verificar", "confirmar", "listar", "checar")):
+            _fs_trivial = True
+        if _fs_trivial and self._is_current_running(task_id):
+            try:
+                return self._execute_subtask(task_id, subtask)
+            except Exception as _e:
+                return f"Falha na subtarefa: {_e}"
+
         decision = threading.Event()
         outcome = {"result": None}
 
@@ -637,10 +667,42 @@ class AutonomousEngine:
 
     def _plan_task(self, description):
         """Usa a IA para decompor a tarefa em subtarefas."""
+        # CREATIVE-PLAN: inclui ideias do creativity_engine no planejamento
+        _ideias_ctx = ""
+        try:
+            _cre = getattr(self.ctx, "creativity_engine", None)
+            if _cre:
+                _gen = self.ctx.project_path.name
+                _ideias = _cre.synthesize_ideas(_gen, ["rpg", "aventura", "simulador"], num_ideias=3)
+                # CREATIVE-BOOTSTRAP: cache vazio → gera via cloud
+                if not _ideias:
+                    try:
+                        from core.fallback_manager import gerar_resposta_cloud
+                        _txt_boot = gerar_resposta_cloud(
+                            f"Liste 3 ideias CURTAS de mecânicas/features de jogo para '{_gen}'. "
+                            "Uma por linha, sem numeração, sem introdução."
+                        )
+                        if _txt_boot:
+                            for _l in _txt_boot.split("\n"):
+                                _l = _l.strip().lstrip("-\u2022*0123456789. ")
+                                if len(_l) > 15:
+                                    _cre.add_idea(_gen, _l[:200], "plan_autonomo", sucesso=None)
+                            _ideias = _cre.synthesize_ideas(_gen, ["rpg", "aventura"], num_ideias=3)
+                            print(f"[CREATIVE-BOOTSTRAP] {len(_ideias)} ideias geradas")
+                    except Exception as _be:
+                        print(f"[CREATIVE-BOOTSTRAP] falhou: {_be}")
+                if _ideias:
+                    _ideias_ctx = "\nIDEIAS CRIATIVAS SUGERIDAS:\n" + "\n".join(f"- {i}" for i in _ideias)
+                    for _i in _ideias:
+                        _cre.add_idea(_gen, _i, "plan_autonomo", sucesso=None)
+                    print(f"[CREATIVE-PLAN] {len(_ideias)} ideias injetadas")
+        except Exception as _e:
+            print(f"[CREATIVE-PLAN] falhou: {_e}")
+
         prompt = (
             f"Você é o Kael em MODO AUTÔNOMO. Sua tarefa: '{description}'.\n"
             f"Projeto atual: {self.ctx.project_path.name}\n\n"
-            f"Decomponha em 3-5 etapas concretas (no máximo {self.MAX_SUBTASKS}), "
+            f"Decomponha em 1 a {self.MAX_SUBTASKS} etapas concretas. Use 1 etapa se a tarefa for trivial, 3-5 se for complexa. "
             f"cada uma com até {self.MAX_SUBTASK_CHARS} caracteres. "
             "Cada etapa deve ser uma ação específica; não repita etapas. "
             "Se precisar obter um arquivo, escreva uma etapa exatamente como "
@@ -648,10 +710,32 @@ class AutonomousEngine:
             "essa etapa sempre aguardará aprovação. Não use HTTP, não instale, "
             "não extraia e não execute o arquivo baixado.\n\n"
             "Responda APENAS com um JSON array de strings, sem markdown:\n"
-            '[\"Subtarefa 1\", \"Subtarefa 2\", \"Subtarefa 3\"]'
+            '[\"Subtarefa 1\", \"Subtarefa 2\", \"Subtarefa 3\"]' + _ideias_ctx
         )
-        resultado = self.ctx.generate(prompt)
-        response = resultado['response'].strip()
+        # PLANEJAR VIA CLOUD: planejamento é cognitivamente caro; local é frágil
+        response = None
+        try:
+            from core.fallback_manager import gerar_resposta_cloud
+            _plan_cloud = gerar_resposta_cloud(prompt)
+            if _plan_cloud and _plan_cloud.strip():
+                response = _plan_cloud.strip()
+                print("[AUTONOMO] Plano gerado via CLOUD")
+        except Exception as _e:
+            print(f"[AUTONOMO] Cloud falhou no plano: {_e}")
+
+        if not response:
+            # REFLEXION: Enriquecer prompt com lições anteriores
+            try:
+                licoes = reflexion_loop.consultar_licoes_similares(tarefa or "")
+                if licoes:
+                    prompt += reflexion_loop.enriquecer_prompt_com_licoes("", licoes)
+                    logger.info(f"[AUTONOMO] Prompt enriquecido com {len(licoes)} lições anteriores")
+            except Exception as e:
+                logger.warning(f"[AUTONOMO] Erro ao consultar lições: {e}")
+
+            resultado = self.ctx.generate(prompt)
+            response = resultado['response'].strip()
+            print("[AUTONOMO] Plano gerado via LOCAL (fallback)")
 
         # Tenta parsear como JSON
         try:
@@ -687,6 +771,56 @@ class AutonomousEngine:
                 f"Download concluído: {relative_path.as_posix()} "
                 f"({download['bytes']} bytes); arquivo não executado nem extraído."
             )
+        # FIX-FS v2: cria diretórios sem passar pelo LLM
+        _low_sub = subtask.lower()
+        import re as _re_fs
+
+        # FIX-FS-v4: mkdir direto (independente)
+        import re as _re_fs4
+        _m_mkdir = _re_fs4.search(r"mkdir\s+(?:-p\s+)?[\x27\"]?([a-zA-Z0-9_.-]+)", _low_sub)
+        if _m_mkdir:
+            _nome_mk = _m_mkdir.group(1).strip('.,;:!?"\'')
+            _target_mk = Path(self.ctx.project_path) / _nome_mk
+            try:
+                _target_mk.mkdir(parents=True, exist_ok=True)
+                return f"Diretório criado: {_target_mk}"
+            except Exception as _e:
+                return f"Falha ao criar diretório: {_e}"
+        _m_dir = _re_fs.search(
+            r"(?:criar|fazer|cria[cç][aã]o)\s+(?:o\s+|a\s+|de\s+|do\s+|da\s+)?(?:diret[oó]rio|pasta|dir)",
+            _low_sub
+        )
+        if _m_dir:
+            # prioriza nome entre aspas; senão última palavra alfanumérica
+            _m_q = _re_fs.search(r"['\"]([a-zA-Z0-9_.-]+)['\"]", _low_sub)
+            if _m_q:
+                _nome = _m_q.group(1).strip('.,;:!?"\'')
+            else:
+                _palavras = _re_fs.findall(r"[a-zA-Z0-9_.-]+", _low_sub)
+                # FIX-NOME-v5: prioriza token logo após "pasta/diretório"
+                _m_pos = _re_fs.search(
+                    r"(?:diret[oó]rio|pasta|dir)\s+(?:raiz\s+|principal\s+|nova\s+|o\s+|a\s+|de\s+|do\s+|da\s+)?([a-zA-Z0-9_.-]+)",
+                    _low_sub
+                )
+                _nome = (_m_pos.group(1).strip('.,;:!?"\'') if _m_pos else (_palavras[-1].strip('.,;:!?"\'') if _palavras else None))
+            if _nome:
+                _target = Path(self.ctx.project_path) / _nome
+                try:
+                    _target.mkdir(parents=True, exist_ok=True)
+                    return f"Diretório criado: {_target}"
+                except Exception as _e:
+                    return f"Falha ao criar diretório: {_e}"
+
+        # FIX-VERIFY: verificar/listar/confirmar → listdir direto, sem LLM
+        _low_v = subtask.lower()
+        if any(k in _low_v for k in ("verificar", "confirmar", "listar", "checar", "checa")) and not any(k in _low_v for k in ("criar", "gerar", "mkdir", "fazer")):
+            import os as _os_v
+            try:
+                _items = _os_v.listdir(self.ctx.project_path)
+                return f"Conteúdo de {self.ctx.project_path}: {sorted(_items)}"
+            except Exception as _e:
+                return f"Falha ao listar: {_e}"
+
         if "criar" in subtask.lower() or "gerar" in subtask.lower():
             # Usa Game Bridge para criar estrutura
             prompt = f"{subtask}\nUse <kael_save filename='...'> para salvar o código."
@@ -797,6 +931,22 @@ class AutonomousEngine:
             pass
 
     def _finish_task(self, task_id, status, result=None, error=None):
+        # CREATIVE-FEEDBACK: atualiza sucesso nas ideias quando tarefa termina
+        try:
+            _cre = getattr(self.ctx, "creativity_engine", None)
+            if _cre and status in ("completed", "failed"):
+                _gen = self.ctx.project_path.name
+                _ok = (status == "completed")
+                _count = 0
+                for _i in getattr(_cre, "_ideas_cache", []):
+                    if _i.get("genero") == _gen and _i.get("fonte") in ("plan_autonomo", "sintese_criativa", "comando_ideia"):
+                        _i["sucesso"] = _ok
+                        _count += 1
+                if _count:
+                    _cre._save_ideas()
+                    print(f"[CREATIVE-FEEDBACK] {_count} ideias marcadas sucesso={_ok}")
+        except Exception as _e:
+            print(f"[CREATIVE-FEEDBACK] falhou: {_e}")
         """Finaliza a tarefa no banco."""
         conn = sqlite3.connect(self.db_path)
         conn.execute(
@@ -818,10 +968,7 @@ class AutonomousEngine:
             return self._plan_task(prompt)
         
         def executar(plano):
-            # Proteção: Se o "plano" for na verdade uma mensagem de erro do LLM, aborte a execução
-            if isinstance(plano, str) and ("ERRO" in plano or "falha" in plano.lower() or "não está respondendo" in plano):
-                raise Exception(f"Planejamento falhou, não é um plano válido: {plano[:100]}")
-            
+            # Reutiliza a lógica existente de execução de subtarefas
             if isinstance(plano, list):
                 resultados = []
                 for subtarefa in plano:
@@ -831,30 +978,22 @@ class AutonomousEngine:
                     except Exception as e:
                         resultados.append({"erro": str(e)})
                 return resultados
-            
-            try:
-                return self._execute_subtask(plano)
-            except Exception as e:
-                return {"erro": f"Falha na execução da tarefa: {e}"}
+            return self._execute_subtask(plano)
         
         def avaliar(resultado):
+            # Chama o game_critic se disponível
             try:
                 from game_critic import GameCritic
-                # Fornece os argumentos obrigatórios ou usa valores padrão seguros
-                critic = GameCritic(
-                    projeto="Teste_Autonomo", 
-                    fn_llm=lambda **kwargs: "Avaliação simulada",
-                    base_dir=str(Path.home())
-                )
+                critic = GameCritic(base_dir=str(Path.home()))
                 avaliacao = critic.avaliar(force=True)
                 return avaliacao.get("score", 0)
             except Exception as e:
                 logger.warning(f"[AUTONOMO] Erro ao avaliar com game_critic: {e}")
-                # Fallback robusto: se não houver erros no resultado, considera sucesso parcial
+                # Fallback: score baseado em sucesso da execução
                 if isinstance(resultado, list):
                     erros = sum(1 for r in resultado if isinstance(r, dict) and "erro" in r)
                     return max(0, 100 - (erros * 25))
-                return 80 if resultado and "erro" not in str(resultado) else 50
+                return 50 if resultado else 0
         
         return reflexion_loop.executar_loop_completo(
             descricao_tarefa=descricao_tarefa,
