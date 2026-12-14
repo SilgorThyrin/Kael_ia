@@ -89,7 +89,7 @@ class CreativityEngine:
                     os.fsync(f.fileno())
                     fcntl.flock(f.fileno(), fcntl.LOCK_UN)
                 os.replace(tmp_path, self.ideas_path)
-                print(f"[CREATIVITY] _save_ideas OK ({len(self._ideas_cache)} ideias, merge={len(disco) - len([i for i in disco if i.get('timestamp') in ids_cache])})", flush=True)
+                print(f"[CREATIVITY] _save_ideas OK ({len(self._ideas_cache)} ideias)", flush=True)
             except Exception:
                 if os.path.exists(tmp_path):
                     os.unlink(tmp_path)
