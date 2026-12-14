@@ -1101,6 +1101,17 @@ def pesquisar():
     res = orchestrator.responder(query)
     return jsonify(res)
 
+
+@app.route('/gerar_codigo_llm', methods=['POST'])
+def gerar_codigo_llm_endpoint():
+    from flask import request, jsonify
+    from core.gerador_dinamico import gerar_codigo_llm
+    d = request.get_json(silent=True) or {}
+    obj = d.get('objetivo', '').strip()
+    if not obj:
+        return jsonify({"sucesso": False, "erro": "objetivo obrigatorio"}), 400
+    return jsonify(gerar_codigo_llm(obj, d.get('linguagem')))
+
 if __name__ == '__main__':
     
 
