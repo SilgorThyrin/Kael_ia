@@ -32,3 +32,9 @@
 - Validador sintatico+semantico + anti-eco (difflib > 0.9)
 - Testes: GDScript (gravidade+pulo) e Lua (Touched) = origem cloud, sucesso true
 - Commits: 4da3523, 281d2c0
+
+## Estado consolidado (2026-12-14)
+- Endpoints: /chat, /pesquisa, /gerar_codigo (6 templates), /gerar_codigo_llm (dinamico, cloud-first)
+- Fase 2: item 2 CONCLUIDO e validado (GDScript pulo+gravidade / Lua Touched, origem cloud)
+- Proximo: item 1 - Godot-Python Bridge (confirmar Godot headless no PC: versao/caminho)
+- Pendencias: plugin correcao_autonoma desativado (import quebrado); curl_cffi incompativel com Termux (contornado)

@@ -59,3 +59,10 @@ Body: message
 - GitHub: https://github.com/SilgorThyrin/Kael_ia
 - Magnitude (Fase 2): https://github.com/magnitudedev/magnitude
 
+
+## Modulo Geracao Dinamica (2026-12-14)
+- Arquivo: core/gerador_dinamico.py (v5, standalone: re, requests, difflib)
+- Rota: POST /gerar_codigo_llm {objetivo, linguagem} — /gerar_codigo (templates) segue intacto
+- Fluxo: detectar linguagem -> prompt few-shot com regras -> cloud (fallback_manager.gerar_resposta_cloud, retorna str) -> validar -> se reprovar: local 0.5B (:8080 /v1/chat/completions) -> validar
+- Validacao: sintaxe (chaves/self./def/end), semantica (move_and_slide, velocity.z, _input_process, part:Connect, hit.Part), anti-eco (difflib > 0.9 vs exemplo)
+- Retorno: {"sucesso", "codigo", "linguagem", "modo": "dinamico", "origem": "cloud|local"}

@@ -35,3 +35,5 @@
 4. **DISPATCH** → kael_executor.executar(acao, **parametros)
 5. **RESULTADO** → Se "sucesso": avança. Se "falha": ReasoningEngine.save_lesson()
 6. **LOOP** → Repete até critério de sucesso ou limite de iterações.
+
+## 2026-12-14: + core/gerador_dinamico.py (v5) e rota POST /gerar_codigo_llm (geracao dinamica cloud-first, validador + anti-eco). Fase 2 item 2 concluido.

@@ -44,3 +44,10 @@
 - APIs cloud: 3 (Groq, Gemini, NVIDIA)
 - Ideias criativas: 15 (12 marcadas sucesso=True)
 
+
+## Atualizacao 2026-12-14 - Fase 2
+- [x] Item 2: Geracao dinamica via LLM - rota /gerar_codigo_llm, cloud-first + validador + anti-eco (commits 4da3523, 281d2c0, 584272f)
+- [ ] Item 1: Godot-Python Bridge (testes automaticos) <- PROXIMO
+- [ ] Item 3: Magnitude Engine (PC Windows / GTX 1060)
+- [ ] Item 4: Novos templates (plataforma 2D, inventario, IA de inimigos)
+Licao: 0.5B local nao sustenta geracao de codigo (eco do exemplo + APIs inventadas). Codigo = cloud-first; validacao estatica nao substitui execucao real (papel do Bridge).
