@@ -5,6 +5,8 @@ Motor de criatividade para tornar o Kael mais inovador e criativo.
 """
 
 import json
+import fcntl
+import tempfile
 import os
 import random
 import time
@@ -55,11 +57,42 @@ class CreativityEngine:
             self._ideas_cache = []
 
     def _save_ideas(self):
+        """Salva ideias com lock de arquivo e merge com disco."""
         try:
-            with open(self.ideas_path, "w", encoding="utf-8") as f:
-                json.dump(self._ideas_cache[-200:], f, ensure_ascii=False, indent=2)
-        except Exception:
-            pass
+            # Recarrega do disco para não perder mudanças de outras instâncias
+            disco = []
+            try:
+                with open(self.ideas_path, "r", encoding="utf-8") as f:
+                    fcntl.flock(f.fileno(), fcntl.LOCK_SH)
+                    disco = json.load(f)
+                    fcntl.flock(f.fileno(), fcntl.LOCK_UN)
+            except Exception:
+                pass
+            
+            # Merge: mantém as do cache em memória + adiciona novas do disco
+            ids_cache = {i.get("timestamp") for i in self._ideas_cache}
+            for item in disco:
+                if item.get("timestamp") not in ids_cache:
+                    self._ideas_cache.append(item)
+            
+            # Salva atomicamente com lock exclusivo
+            dir_name = os.path.dirname(self.ideas_path)
+            fd, tmp_path = tempfile.mkstemp(dir=dir_name, suffix=".tmp")
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8") as f:
+                    fcntl.flock(f.fileno(), fcntl.LOCK_EX)
+                    json.dump(self._ideas_cache[-200:], f, ensure_ascii=False, indent=2)
+                    f.flush()
+                    os.fsync(f.fileno())
+                    fcntl.flock(f.fileno(), fcntl.LOCK_UN)
+                os.replace(tmp_path, self.ideas_path)
+                print(f"[CREATIVITY] _save_ideas OK ({len(self._ideas_cache)} ideias, merge={len(disco) - len([i for i in disco if i.get('timestamp') in ids_cache])})", flush=True)
+            except Exception:
+                if os.path.exists(tmp_path):
+                    os.unlink(tmp_path)
+                raise
+        except Exception as _e:
+            print(f"[CREATIVITY] _save_ideas FALHOU: {type(_e).__name__}: {_e}", flush=True)
 
     def add_idea(self, genero: str, ideia: str, fonte: str, sucesso: Optional[bool] = None):
         ideia_norm = (ideia or "").strip()

@@ -932,6 +932,7 @@ class AutonomousEngine:
 
     def _finish_task(self, task_id, status, result=None, error=None):
         """Finaliza a tarefa no banco."""
+        print(f"[DEBUG _finish_task] task_id={task_id}, status={status}", flush=True)
         # CREATIVE-FEEDBACK v3: só marca ideias em tasks criativas E com execução real
         try:
             _cre = getattr(self.ctx, "creativity_engine", None)
@@ -970,8 +971,11 @@ class AutonomousEngine:
                             _i["sucesso"] = _ok
                             _count += 1
                     if _count:
+                        print(f"[DEBUG] Salvando {_count} ideias com sucesso={_ok}", flush=True)
                         _cre._save_ideas()
                         print(f"[CREATIVE-FEEDBACK] {_count} ideias marcadas sucesso={_ok} (task criativa, exec={_n_exec})", flush=True)
+                    else:
+                        print(f"[DEBUG] Nenhuma ideia encontrada para gênero={_gen}", flush=True)
         except Exception as _e:
             print(f"[CREATIVE-FEEDBACK] falhou: {_e}", flush=True)
 
