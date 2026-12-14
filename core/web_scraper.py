@@ -1,6 +1,7 @@
 """Web scraper resiliente usando requests + Scrapling Selector (sem curl_cffi)."""
 import re
 import requests
+from core.curl_fetcher import fetch_url
 from urllib.parse import urljoin
 from scrapling.parser import Selector
 

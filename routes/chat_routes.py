@@ -20,7 +20,7 @@ try:
 except Exception:
     PLUGINS_KAEL = {}
 from routes.chat_helpers import detectar_intencao_codigo, detectar_pedido_execucao, executar_pedido, extrair_objetivo_da_mensagem
-from core.natural_language_executor import executar_tarefa_inteligente
+from core.natural_language_executor import NaturalLanguageExecutor
 from core.resource_dashboard import get_status_completo, formatar_para_humano
 from core.rate_limiter import limiter
 from core.kael_sleep import kael_sleep_manager
@@ -37,8 +37,8 @@ def _eh_intencao_de_codigo(mensagem):
 
 def _tarefa_de_codigo_bg(mensagem, projeto_path):
     try:
-        from core.natural_language_executor import executar_tarefa_inteligente
-        executar_tarefa_inteligente(objetivo=mensagem, caminho_projeto=projeto_path)
+        from core.natural_language_executor import NaturalLanguageExecutor
+        NaturalLanguageExecutor(objetivo=mensagem, caminho_projeto=projeto_path)
     except Exception as e:
         print("erro na tarefa de codigo: " + str(e))
 def _salvar_estado_autonomo(status, resultado=""):

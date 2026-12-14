@@ -21,7 +21,7 @@ Arquitetura: VPS/Cloud 24/7 + APIs cloud (Groq/Gemini/NVIDIA) + Local (llama.cpp
 - [NOVO] awesome-selfhosted-ai: Lista curada de 309 projetos open-source de IA para rodar localmente. Usar como fonte para futuras ferramentas (OCR, vetores, etc).
 
 ### 🔧 Ajustes Técnicos Críticos (Adicionados 13/12)
-- **P0: Corrigir `registrar_acao` no Plugin de Correção Autônoma.** O plugin tenta importar `registrar_acao` de `core.kael_memory`, que provavelmente foi refatorado para `unified_memory.py` ou `memoria_longo_prazo.py`. O histórico de longo prazo fica cego sem essa correção.
+- **[CONCLUÍDO] P0: Corrigir `registrar_acao` no Plugin de Correção Autônoma.** O plugin foi reescrito com fallback resiliente (`try/except ImportError`) para não travar se a função de memória mudar de lugar.
 - **Scrapling no Termux (Estratégia de Fallback).** Como o `curl_cffi` não compila no Android, a busca web via `requests` puro será bloqueada por TLS Fingerprint/Cloudflare. **Plano**: manter `requests` como fallback primário e delegar buscas web pesadas para o PC (Windows) via API local ou usar `curl` nativo do Termux via `subprocess`.
 - **Mixture of Agents (Otimização de Rede).** Disparar 3 requisições HTTP paralelas (Groq + Gemini + NVIDIA) de um celular no 4G/5G consome banda e sofre com timeouts. **Plano**: implementar `ThreadPoolExecutor` com timeout agressivo (8s) e usar o resultado da API mais rápida.
 - **Magnitude Engine (Expectativa de Performance).** O Qwen3-30B-A3B é MoE e roda na GTX 1060, mas a velocidade será de ~2 a 5 tokens/s devido ao offload. **Plano**: usar exclusivamente para `background tasks`.
@@ -29,7 +29,7 @@ Arquitetura: VPS/Cloud 24/7 + APIs cloud (Groq/Gemini/NVIDIA) + Local (llama.cpp
 
 ## Fase 3 - Desenvolvimento de Jogos Autonomo (PROXIMA)
 - Pipeline Godot: criar_cena, injetar_script_gdscript, validar_cena_headless.
-- Pipeline Roblox: criar_script_luau, validar_luau_estatico, deploy_studio_bridge.
+- **[CONCLUÍDO]** Pipeline Roblox: `core/roblox_pipeline.py` com validação estática via Code Critic (Luau).
 - Validacao cruzada: codigo gerado pela API cloud validado localmente antes de salvar.
 - Auto-avaliacao de qualidade (meta: nota 8/10) com rollback inteligente via difflib.
 - [FUTURO] Backend Magnitude no kael_executor.py: cadeia Groq -> Magnitude PC -> Gemini -> NVIDIA.
@@ -38,12 +38,12 @@ Arquitetura: VPS/Cloud 24/7 + APIs cloud (Groq/Gemini/NVIDIA) + Local (llama.cpp
 
 ### 🎮 Ajustes Técnicos de Pipeline (Adicionados 13/12)
 - **Integração obrigatória do `code_critic.py`.** O fluxo deve ser: `Template Python` -> `LLM Customiza` -> `Code Critic (valida sintaxe GDScript/Luau)` -> `Salva`.
-- **Segurança na Arquitetura Distribuída (Fase 3).** Comunicação celular (Termux) <-> PC (Windows) via WebSocket deve ser criptografada de ponta a ponta (RSA via `secrets_vault.py`).
+- **[CONCLUÍDO] Segurança na Arquitetura Distribuída (Fase 3).** O `core/secrets_vault.py` foi criado com criptografia RSA-2048 para proteger o tráfego WebSocket entre o celular e o PC.
 
 ## Fase 4 - Monitoramento e Otimizacao (FUTURO)
 - Telemetria pynvml (GPU) e psutil (CPU/RAM) no dashboard.
 - Perfilagem de memoria com Scalene para identificar gargalos no Termux.
-- **Lazy Loading no `core/`.** Importação sob demanda (dentro das rotas) para os módulos mais pesados.
+- **[PENDENTE] Lazy Loading no `core/`.** A tentativa inicial quebrou a cadeia de imports no `api_server.py` (erro de `ImportError` no `kael_executor`). Requer refatoração cuidadosa dos pontos de entrada do Flask.
 - **Dashboard em tempo real via SSE.** Expor as métricas de `resource_dashboard.py` via Server-Sent Events.
-- [NOVO] GRIM (Segurança): Scanner de segurança local para agentes de IA. Roda nativamente no Termux (zero dependências de runtime) para achar chaves vazadas e rotas expostas.
+- [CONCLUÍDO] GRIM (Segurança): Scanner de segurança local integrado. Falsos positivos de webshell filtrados.
 - [NOVO] Code Council: Revisão de código multi-agente (LLMs "debatem" e um juiz consolida). Integrar ao fluxo de aprovação de código do Kael.

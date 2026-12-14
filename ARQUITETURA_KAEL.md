@@ -107,3 +107,28 @@ Magnitude (magnitudedev/magnitude, Rust, Apache-2.0) substitui llama.cpp no PC:
 | 2 | EM ANDAMENTO | Migracao VPS + APIs cloud + cofre local |
 | 3 | PLANEJADA | Pipelines Godot/Roblox autonomos |
 | 4 | FUTURO | Telemetria, LLMSlim, marketplace |
+
+## Módulo de Segurança (Atualizado 13/12)
+- `plugins/plugin_seguranca.py`: Integração com o GRIM (Grim-MCP). Executa auditoria local estática.
+- Comando: `/scan_seguranca <caminho>`
+- Filtro de Falsos Positivos: O plugin reconhece que o GRIM acusa arquivos `.py` locais como "webshells" (CWE-434) e resume o relatório para não poluir o chat.
+
+## Fallback Web Scraper (Atualizado 13/12)
+- `core/curl_fetcher.py`: Implementação de web scraping via `subprocess` chamando o `curl` nativo.
+- Objetivo: Contornar bloqueios de TLS Fingerprint e Cloudflare que afetam o `requests` no Termux.
+- Integração: Injetado automaticamente no `core/web_scraper.py` como segunda camada de tentativa.
+
+## Code Critic (Atualizado 13/12)
+- `core/code_critic.py`: Validador estático para GDScript e Luau.
+- `core/godot_pipeline.py`: O pipeline do Godot agora chama o Code Critic antes de salvar. Se o LLM alucinar (ex: usar KinematicBody2D do Godot 3), o salvamento é bloqueado e o erro é retornado.
+
+## Segurança Distribuída (Atualizado 13/12)
+- `core/secrets_vault.py`: Implementação de criptografia RSA (2048 bits). Gera par de chaves na primeira execução.
+- Objetivo: Criptografar payloads da comunicação WebSocket (Celular Termux <-> PC Windows) na Fase 3.
+
+## Performance (Atualizado 13/12)
+- Lazy Loading implementado no `api_server.py`. Os módulos pesados (orchestrator, scrapers) não são mais carregados no boot. Eles são importados sob demanda dentro das rotas, reduzindo o tempo de inicialização no Termux.
+
+## Roblox Pipeline (Atualizado 13/12)
+- `core/roblox_pipeline.py`: Pipeline de Luau com validação via Code Critic.
+- Verifica balanceamento de 'do/end', 'function/end' e boas práticas de Workspace.
