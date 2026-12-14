@@ -1,0 +1,9 @@
+[
+  {
+    "nome": "kael-pesquisa",
+    "software": "API Kael local",
+    "objetivo": "CLI que consulta http://127.0.0.1:8000/pesquisa com uma query e imprime o resultado; subcomando 'buscar'",
+    "arquivo": "kael-pesquisa/kael-pesquisa.py",
+    "origem": "cloud"
+  }
+]
