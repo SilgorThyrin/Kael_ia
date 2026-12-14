@@ -24,6 +24,7 @@ Arquitetura: VPS/Cloud 24/7 + APIs cloud (Groq/Gemini/NVIDIA) + Local (llama.cpp
 - **Scrapling no Termux (Estratégia de Fallback).** Como o `curl_cffi` não compila no Android, a busca web via `requests` puro será bloqueada por TLS Fingerprint/Cloudflare em sites como DuckDuckGo e documentações técnicas. **Plano**: manter `requests` como fallback primário e delegar buscas web pesadas para o PC (Windows) via API local ou usar `curl` nativo do Termux via `subprocess`.
 - **Mixture of Agents (Otimização de Rede).** Disparar 3 requisições HTTP paralelas (Groq + Gemini + NVIDIA) de um celular no 4G/5G consome banda e sofre com timeouts. **Plano**: implementar `ThreadPoolExecutor` com timeout agressivo (8s) e usar o resultado da API mais rápida, cancelando as demais para economizar quota.
 - **Magnitude Engine (Expectativa de Performance).** O Qwen3-30B-A3B é MoE e roda na GTX 1060, mas a velocidade será de ~2 a 5 tokens/s devido ao offload de SSD/RAM. **Plano**: usar o Magnitude exclusivamente para `background tasks` (gerar scripts longos, refatorações), mantendo o chat em tempo real no Groq/Gemini via celular.
+- **Strix Integration (Segurança Autônoma).** Adicionar o Strix como plugin de pentest via API Cloud (`https://app.strix.ai/api/v1`), pois o Docker não roda no Termux. O Kael poderá escanear vulnerabilidades em projetos gerados antes do deploy.
 
 ## Fase 3 - Desenvolvimento de Jogos Autonomo (PROXIMA)
 - Pipeline Godot: criar_cena, injetar_script_gdscript, validar_cena_headless.
