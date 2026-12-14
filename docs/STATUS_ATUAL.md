@@ -78,3 +78,9 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - Kael pode gerar CLIs próprios via core/cli_generator.py
 - Primeiro CLI: cli_generated/kael-pesquisa/kael-pesquisa.py
 - Wrapper seguro: core/cli_tools.py (subprocess sem shell)
+
+## Geracao via LLM (Fase 2, item 2) - COMPLETO
+- Endpoint POST /gerar_cli: gera CLIs dinamicos via LLM cloud (Gemini/Groq) + validacao de sintaxe
+- Pipeline: detectar linguagem -> few-shot prompt -> cloud -> validar (regex) -> salvar SKILL.md + codigo
+- Testado: kael-scratch (origem: cloud, sintaxe valida, --help funcional)
+- Modulo: core/gerador_dinamico.py v5 (cloud-first, anti-eco, validador sintatico/semantico)

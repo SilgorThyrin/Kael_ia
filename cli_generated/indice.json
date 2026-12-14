@@ -5,5 +5,12 @@
     "objetivo": "CLI que consulta http://127.0.0.1:8000/pesquisa com uma query e imprime o resultado; subcomando 'buscar'",
     "arquivo": "kael-pesquisa/kael-pesquisa.py",
     "origem": "cloud"
+  },
+  {
+    "nome": "kael-scratch",
+    "software": "filesystem",
+    "objetivo": "criar arquivo vazio em /tmp/test",
+    "arquivo": "kael-scratch/kael-scratch.py",
+    "origem": "cloud"
   }
 ]
