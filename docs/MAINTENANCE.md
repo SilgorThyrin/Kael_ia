@@ -96,6 +96,9 @@ Guia prático. Última atualização: 14/Dez/2026.
 
 6. **NÃO commitar** `kael_knowledge/`, `data/`, `*.bak`, `.env`, `config_apis.json`.
 
+
+7. **SEMPRE quote o EOF** em heredocs que contenham backticks (`exemplo`). Use `<< 'EOF'` (aspas simples), nunca `<< EOF`. Sem quotes, o bash expande `` `exemplo` `` como comando antes do Python ver o texto — resultado: conteúdo silenciosamente vazio. Foi exatamente o que aconteceu em 14/Dez nos arquivos de status/roadmap/arquitetura.
+
 ## 🧪 Fluxo para aplicar patch
 
 1. Backup: `cp arquivo.py arquivo.py.bak_YYYYMMDD`

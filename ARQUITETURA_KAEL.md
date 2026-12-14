@@ -67,29 +67,28 @@ Body: message
 - Validacao: sintaxe (chaves/self./def/end), semantica (move_and_slide, velocity.z, _input_process, part:Connect, hit.Part), anti-eco (difflib > 0.9 vs exemplo)
 - Retorno: {"sucesso", "codigo", "linguagem", "modo": "dinamico", "origem": "cloud|local"}
 
-
 ## 📦 NOVOS_MODULOS_14DEZ
 
 ### Segurança
--  — RSA-2048 (cofre)
--  — GRIM local ()
+- `core/secrets_vault.py` — RSA-2048 (cofre)
+- `plugins/plugin_seguranca.py` — GRIM local (`/scan_seguranca`)
 
 ### Validação de Código
--  — validação estática GDScript/Luau
--  — pipeline Godot + Code Critic
--  — pipeline Roblox + Code Critic
+- `core/code_critic.py` — validação estática GDScript/Luau
+- `core/godot_pipeline.py` — pipeline Godot + Code Critic
+- `core/roblox_pipeline.py` — pipeline Roblox + Code Critic
 
 ### Dashboards
--  — SSE 
--  — menu ⚙️ interativo
+- `routes/dashboard_routes.py` — SSE `/system_stats_stream`
+- `ui/chat.html` — menu ⚙️ interativo
 
 ### Loop Autônomo
--  — patches: FIX-FS, BYPASS-APPROVAL, FIX-NOME-v5, FIX-STRIP-v6, FIX-VERIFY, FIX-PRIORITY, CREATIVE-PLAN, CREATIVE-BOOTSTRAP, CREATIVE-FEEDBACK v3
+- `core/autonomous_engine.py` — patches: FIX-FS, BYPASS-APPROVAL, FIX-NOME-v5, FIX-STRIP-v6, FIX-VERIFY, FIX-PRIORITY, CREATIVE-PLAN, CREATIVE-BOOTSTRAP, CREATIVE-FEEDBACK v3
 
 ### Memória
--  — cross-turn
--  — dedup + log de save
--  — runtime (não commitar)
+- `core/memoria_sessao.py` — cross-turn
+- `core/creativity_engine.py` — dedup + log de save
+- `kael_knowledge/ideias_criativas.json` — runtime (não commitar)
 
 ### Fallback Cloud
--  —  array +  (Gemini)
+- `core/fallback_manager.py` — `messages` array + `systemInstruction` (Gemini)

@@ -52,10 +52,9 @@
 - [ ] Item 4: Novos templates (plataforma 2D, inventario, IA de inimigos)
 Licao: 0.5B local nao sustenta geracao de codigo (eco do exemplo + APIs inventadas). Codigo = cloud-first; validacao estatica nao substitui execucao real (papel do Bridge).
 
-
 ## 📈 PROGRESSO_14DEZ
 - ✅ Fase 1 completa
-- ✅ Fase 2 item 2: geração dinâmica via LLM ()
+- ✅ Fase 2 item 2: geração dinâmica via LLM (`/gerar_codigo_llm`)
 - ✅ Creative Feedback v3 (só marca ideias em tasks criativas que executaram)
 - ✅ Dashboard SSE + menu ⚙️ (Fase 4 parcial)
 - ✅ GRIM local + RSA Vault
@@ -66,4 +65,4 @@ Licao: 0.5B local nao sustenta geracao de codigo (eco do exemplo + APIs inventad
 - ⏳ Fase 3: WebSocket Mobile↔PC
 - ⏳ Fase 4: Telemetria pynvml, Scalene
 
-Ver , , .
+Ver `docs/STATUS_ATUAL.md`, `docs/CHANGELOG.md`, `docs/MAINTENANCE.md`.

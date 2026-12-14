@@ -1,18 +1,19 @@
 # KAEL IA - STATUS COMPLETO
 **Data:** 14/Dez/2026 | **Commit:** 8c4f185
 
+
 ## 🆕 Últimas mudanças (14/Dez/2026)
 - CREATIVE-FEEDBACK v3 (só marca ideia se task criativa executou)
 - add_idea deduplica
-- Restaurados patches do  no  + indentação do REFLEXION
--  no 
+- Restaurados patches do `2590d51` no `autonomous_engine.py` + indentação do REFLEXION
+- `ideias_criativas.json` no `.gitignore`
 - Dashboard SSE + menu ⚙️ (13/Dez)
 - GRIM + RSA Vault + Code Critic + Roblox Pipeline (13/Dez)
 - Memory cross-turn + fallback persona (12/Dez)
 
 ## 🔧 Manutenção
-Ver  — comandos, onde fica cada arquivo, problemas conhecidos, armadilhas.
-Ver  — histórico completo por data.
+Ver `docs/MAINTENANCE.md` — comandos, onde fica cada arquivo, problemas conhecidos, armadilhas.
+Ver `docs/CHANGELOG.md` — histórico completo por data.
 
 ---
 
