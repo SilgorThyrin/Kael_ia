@@ -72,3 +72,9 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - Fase 2: item 2 CONCLUIDO e validado (GDScript pulo+gravidade / Lua Touched, origem cloud)
 - Proximo: item 1 - Godot-Python Bridge (confirmar Godot headless no PC: versao/caminho)
 - Pendencias: plugin correcao_autonoma desativado (import quebrado); curl_cffi incompativel com Termux (contornado)
+
+## CLI-Anything integrado (2026-12-15)
+- cli-hub instalado no Termux, harness Godot 4.x pronto
+- Kael pode gerar CLIs próprios via core/cli_generator.py
+- Primeiro CLI: cli_generated/kael-pesquisa/kael-pesquisa.py
+- Wrapper seguro: core/cli_tools.py (subprocess sem shell)

@@ -68,3 +68,12 @@ Licao: 0.5B local nao sustenta geracao de codigo (eco do exemplo + APIs inventad
 - ⏳ Fase 4: Telemetria pynvml, Scalene
 
 Ver `docs/STATUS_ATUAL.md`, `docs/CHANGELOG.md`, `docs/MAINTENANCE.md`.
+
+## Atualizacao 2026-12-15 - CLI-Anything integrado
+- [x] CLI-Hub instalado no Termux (cli-anything-hub 0.4.1)
+- [x] Harness Godot instalado (cli-anything-godot 1.0.0)
+- [x] Wrapper seguro: core/cli_tools.py (subprocess + allowlist)
+- [x] Gerador de CLIs próprios: core/cli_generator.py (usa /gerar_codigo_llm cloud-first)
+- [x] Primeiro CLI gerado: kael-pesquisa (consulta /pesquisa)
+- [ ] Endpoint /gerar_cli <- PROXIMO
+- [ ] Integrar execução real via túnel WebSocket Mobile↔PC (Fase 3)
