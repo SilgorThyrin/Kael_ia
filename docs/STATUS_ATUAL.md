@@ -252,3 +252,10 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - Endpoints `/otimizar_dispositivo/analise` e `/otimizar_dispositivo/executar`.
 - 4 testes unitários; suíte 191 OK; boot limpo.
 - Próximo: #22 Agente de CI/CD e Release (ou #21 Visão se preferir).
+
+## #21 Revisor de UI/UX com Visão - CONCLUÍDO (2026-12-15)
+- `core/ui_vision_reviewer.py`: análise heurística de screenshots (resolução, proporção) com fallback seguro se o módulo de visão não estiver ativo.
+- Gera prompt automático para o LLM refatorar o código de UI com base nos problemas visuais.
+- Endpoint `/revisar_ui`.
+- 4 testes unitários; suíte 195 OK; boot limpo.
+- Próximo e último: #22 Agente de CI/CD e Release.

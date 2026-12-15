@@ -1561,6 +1561,29 @@ def otimizar_executar():
     except Exception as e:
         return jsonify({"sucesso": False, "erro": str(e)}), 500
 
+
+# --- #21 Revisor de UI/UX com Visao ---
+@app.route('/revisar_ui', methods=['POST'])
+def revisar_ui():
+    from flask import request, jsonify
+    from core.ui_vision_reviewer import analisar_screenshot, gerar_prompt_correcao_ui
+    d = request.get_json(silent=True) or {}
+    caminho = d.get('caminho_imagem', '').strip()
+    contexto = d.get('contexto_codigo', '')
+    if not caminho:
+        return jsonify({"sucesso": False, "erro": "caminho_imagem obrigatorio"}), 400
+    try:
+        resultado = analisar_screenshot(caminho, contexto)
+        if resultado.get("sucesso"):
+            resultado["prompt_correcao"] = gerar_prompt_correcao_ui(
+                resultado.get("problemas_encontrados", []),
+                resultado.get("sugestoes", []),
+                d.get('linguagem', 'gdscript')
+            )
+        return jsonify(resultado)
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
 if __name__ == '__main__':
     
 

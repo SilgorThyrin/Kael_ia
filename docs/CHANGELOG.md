@@ -133,3 +133,8 @@ Ver `git log --oneline -30`.
 - `core/device_optimizer.py`: análise de storage, processos órfãos e limpeza de caches
 - Endpoints `/otimizar_dispositivo/analise` e `/otimizar_dispositivo/executar`
 - 4 testes; suíte 191 OK
+
+### #21 Revisor de UI/UX com Visão (15/Dez)
+- `core/ui_vision_reviewer.py`: análise de screenshots (resolução, proporção) + geração de prompt de correção
+- Endpoint `/revisar_ui`
+- 4 testes; suíte 195 OK
