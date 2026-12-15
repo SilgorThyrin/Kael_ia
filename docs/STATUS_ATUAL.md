@@ -93,3 +93,22 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - **CLI-Hub:** 0.4.1 instalado, harness Godot 4.x pronto, Kael pode gerar CLIs proprios
 - **Limitacao conhecida:** Gemini 429 em picos de demanda (fallback desce para 4-hydrogen)
 - **Proximo:** Godot-Python Bridge (item 1) ou tunel WebSocket Mobile↔PC (Fase 3)
+
+## Roadmap de Melhorias (2026-12-15)
+### Alta Prioridade
+- #1 Reativar Plugin Correção Autônoma (debug import)
+- #2 Memória Vetorial sqlite-vec (busca semântica)
+- #3 Compressão de Contexto LLMSlim (economia 40-60% tokens)
+- #4 Dashboard de Métricas (CustomTkinter + gráficos)
+
+### Média Prioridade
+- #5 Sistema de Skills Expandido
+- #6 RAG Local Aprimorado (embeddings)
+- #7 Loop Autônomo com Avaliação de Qualidade (nota 0-10)
+
+### Baixa Prioridade
+- #8 Godot-Python Bridge (PC Windows)
+- #9 Túnel WebSocket Mobile↔PC (Fase 3)
+- #10 Telemetria + Otimização (Scalene)
+
+### Próximo Passo: #1 Correção Autônoma

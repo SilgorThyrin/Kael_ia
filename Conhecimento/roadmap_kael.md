@@ -77,3 +77,34 @@ Ver `docs/STATUS_ATUAL.md`, `docs/CHANGELOG.md`, `docs/MAINTENANCE.md`.
 - [x] Primeiro CLI gerado: kael-pesquisa (consulta /pesquisa)
 - [ ] Endpoint /gerar_cli <- PROXIMO
 - [ ] Integrar execução real via túnel WebSocket Mobile↔PC (Fase 3)
+
+## Fase 2 - Melhorias Prioritárias (2026-12-15)
+### Alta Prioridade (Termux agora)
+- [ ] **#1 Reativar Plugin Correção Autônoma** — debug do import quebrado, Kael corrige erros sozinho
+- [ ] **#2 Memória Vetorial (sqlite-vec)** — busca semântica real, memória de longo prazo inteligente
+- [ ] **#3 Compressão de Contexto (LLMSlim)** — reduz tokens 40-60%, economiza API cloud
+- [ ] **#4 Dashboard de Métricas** — CustomTkinter + gráficos (uso API, latência, qualidade código)
+
+### Média Prioridade
+- [ ] **#5 Sistema de Skills Expandido** — Kael aprende novas capacidades dinamicamente
+- [ ] **#6 RAG Local Aprimorado** — embeddings locais para busca mais precisa
+- [ ] **#7 Loop Autônomo com Avaliação de Qualidade** — nota 0-10, decide se continua ou para
+
+### Baixa Prioridade (precisa PC ou mais tempo)
+- [ ] **#8 Godot-Python Bridge** — valida GDScript no Godot headless (PC Windows)
+- [ ] **#9 Túnel WebSocket Mobile↔PC** — delega tarefas pesadas ao PC (GTX 1060)
+- [ ] **#10 Telemetria + Otimização (Scalene)** — identifica gargalos de performance
+
+### Ordem de Execução Sugerida
+1. #1 Correção Autônoma (baixo esforço, alto impacto)
+2. #2 sqlite-vec (média complexidade, autonomia real)
+3. #3 LLMSlim (economia de tokens = menos custo cloud)
+4. #4 Dashboard (visualização do progresso)
+5. #5-7 Skills/RAG/Qualidade (refinamento)
+6. #8-10 PC/Distribuído (quando sincronizar com Windows)
+
+### Lições Aprendidas
+- 0.5B local não sustenta geração de código (eco do exemplo + APIs inventadas)
+- Codigo = cloud-first (Groq→Gemini→NVIDIA), local 0.5B = fallback
+- Validação estática (AST/regex) não substitui execução real (papel do Bridge)
+- Loop de feedback real (3 tentativas) corrige erros de runtime automaticamente
