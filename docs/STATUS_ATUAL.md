@@ -3,6 +3,15 @@
 
 
 
+## 🥉 Hybrid RAG (15/Dez — commit d45bb2e)
+- `core/hybrid_rag.py` — RRF (k=60) funde FTS5 + TF-IDF
+- Hook em `kael_search.py` (fallback = RAG puro)
+- ⚠️ `kael_search.py` tem import quebrado pré-existente (`RagScraper` não existe em `rag_scraper.py`) — hook está dead code até corrigir
+- **245 tests OK**
+
+---
+
+
 ## 🥈 Tool Guardrails + Failure Budget (15/Dez — commit 1ccc1a3)
 - `core/tool_guard.py` — bloqueio pré-execução (`rm -rf`, `sudo`, `/system/`, `..`, `format`, `diskpart`)
 - `parse_result()` — diferencia falha retryable vs negada vs vague_success (<15 chars)

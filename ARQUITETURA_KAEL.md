@@ -116,3 +116,9 @@ Body: message
 ### Tool Guardrails + Failure Budget (15/Dez)
 - `core/tool_guard.py` — `validar_subtask()` (10 padrões bloqueados + 5 paths proibidos + path traversal) e `parse_result()` (13 markers)
 - `autonomous_engine`: pre-execution guard antes de `_set_subtask_status(running)`; failure budget no `_run_loop` (3 consecutivas → pause)
+
+
+### Hybrid RAG (15/Dez)
+- `core/hybrid_rag.py` — `_rrf_merge(listas, k=60)`, `_norm_fts5`, `_norm_vetorial`, `buscar_hibrido(query, top_k=10)`
+- `kael_search.py` chama `buscar_hibrido` (fallback = RAG local puro)
+- Pendente: `kael_search.py` importa `RagScraper` (removido em refactor de `rag_scraper.py`) — hook só ativa após corrigir

@@ -189,3 +189,9 @@ Ver `git log --oneline -30`.
 - **8 tests novos** em `tests/test_tool_guard.py`
 - Mock do `test_autonomous_engine` ajustado (`"ok"` → `"Diretório criado com sucesso"` — `parse_result` corretamente flagra respostas <15 chars como vague_success)
 - **236 tests OK** (228 → 236)
+
+### Hybrid RAG (15/Dez)
+- **`core/hybrid_rag.py`**: `buscar_hibrido(query, top_k)` funde FTS5 (`rag_local`) + TF-IDF (`memoria_vetorial`) via RRF (k=60)
+- Hook em `kael_search.py` (fallback = RAG local puro) — **nota: kael_search tem import quebrado pré-existente**
+- **9 tests** em `tests/test_hybrid_rag.py`
+- **245 tests OK** (236 → 245)
