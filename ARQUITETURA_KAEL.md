@@ -121,4 +121,8 @@ Body: message
 ### Hybrid RAG (15/Dez)
 - `core/hybrid_rag.py` — `_rrf_merge(listas, k=60)`, `_norm_fts5`, `_norm_vetorial`, `buscar_hibrido(query, top_k=10)`
 - `kael_search.py` chama `buscar_hibrido` (fallback = RAG local puro)
-- Pendente: `kael_search.py` importa `RagScraper` (removido em refactor de `rag_scraper.py`) — hook só ativa após corrigir
+- **FIX aplicado (15/Dez — commit 7ffb6e9)**: 4 imports/chamadas corrigidas
+  - `RagScraper` → `RAGScraper`
+  - `rag_scraper.search()` → `rag_scraper.buscar_contexto()`
+  - `rag_scraper.index_document()` → `rag_scraper.rag.indexar_arquivo()`
+- Hook Hybrid RAG **ATIVO**: `KaelSearch.search()` retorna `method=hybrid_rag`

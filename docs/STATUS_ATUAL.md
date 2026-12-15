@@ -3,6 +3,29 @@
 
 
 
+## 📌 SNAPSHOT ATUAL (15/Dez/2026)
+
+| Métrica | Valor |
+|---|---|
+| Último commit | `7ffb6e9` (fix kael_search) |
+| Tests | **245 OK** |
+| Vulnerabilidades (auditor) | **0** em 116 arquivos do `core/` |
+| Fases concluídas | 1, 2 (item 2), 7 |
+| Fase em andamento | 2 (item 1 Godot Bridge pendente) |
+
+### Entregas desta sessão (15/Dez)
+- **#27** Verify-First — `core/verifier.py` + hook `_run_loop` (pós-execução)
+- **#28** Tool Guardrails + Failure Budget — `core/tool_guard.py` (pré-execução + budget 3)
+- **#29** Hybrid RAG — `core/hybrid_rag.py` (RRF k=60 FTS5 + TF-IDF) + hook `kael_search.py`
+
+### Fila (próximas melhorias avançadas)
+- **#3.1** Consolidação de Memória (requer decisões de design)
+- **#4** MCP Client Local
+- **#5** Reflexion Medido + Handoff
+
+---
+
+
 ## 🔧 Fix kael_search (15/Dez)
 - 4 imports/chamadas quebradas corrigidas (`RAGScraper`, `buscar_contexto`, `rag.indexar_arquivo`)
 - Hybrid RAG agora ativo de verdade (não mais dead code)
