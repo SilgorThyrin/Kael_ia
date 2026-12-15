@@ -92,3 +92,9 @@ Ver `git log --oneline -30`.
 - `core/refatorador.py`: AST-based code smell detection + LLM refactoring + test validation
 - Endpoints `/refatorar/analise` e `/refatorar`
 - 7 testes; suíte 166 OK
+
+### #12 Memórias de Aprendizado (15/Dez)
+- `core/memorias_aprendizado.py`: cache inteligente de soluções nota ≥ 8
+- Hooks no gerador: reutiliza soluções similares, economiza API cloud
+- Endpoints `/aprendizado/*`
+- 8 testes; suíte 159 OK

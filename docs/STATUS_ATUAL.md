@@ -204,3 +204,10 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - Endpoints `/refatorar/analise` (só detecta) e `/refatorar` (detecta + refatora + valida)
 - 7 testes unitários; suíte 166 OK; boot limpo
 - Próximo: #16 Revisão Multi-Especialista
+
+## #12 Memórias de Aprendizado - CONCLUÍDO (2026-12-15)
+- `core/memorias_aprendizado.py`: cache de soluções nota ≥ 8 com similaridade TF-IDF
+- Hooks no `gerador_dinamico.py`: consulta cache antes de chamar cloud, salva após sucesso
+- Endpoints `/aprendizado/salvar`, `/aprendizado/buscar`, `/aprendizado/listar`
+- Prova real: `origem: cache_aprendizado | tentativas: 0` (zero tokens gastos)
+- 8 testes unitários; suíte 159 OK

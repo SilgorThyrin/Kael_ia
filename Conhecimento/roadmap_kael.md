@@ -118,7 +118,7 @@ Ver `docs/STATUS_ATUAL.md`, `docs/CHANGELOG.md`, `docs/MAINTENANCE.md`.
 ## Fase 5 — Novas Melhorias #11–#18 (2026-12-15)
 ### Novas
 - [x] **#11 Loop Autônomo com Planejamento Multi-Passo** ✅ — decompõe objetivo em subtarefas ordenadas; gera+valida cada uma; integra código final (core/planner_multistep.py)
-- [ ] **#12 Memórias de Aprendizado** — salva {objetivo, código, nota>=8} p/ reutilizar em objetivos similares (estende #2)
+- [x] **#12 Memórias de Aprendizado** ✅ — salva {objetivo, código, nota>=8} p/ reutilizar em objetivos similares (estende #2)
 - [x] **#13 Gerador de Testes Automáticos** ✅ — gera testes unitários do código gerado e roda até passar
 - [x] **#14 Refatorador Inteligente** ✅ — detecta duplicação/funções longas/complexidade e refatora mantendo testes
 - [ ] **#15 Documentação Automática** — docstrings/README/diagramas Mermaid gerados e atualizados
