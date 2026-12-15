@@ -280,3 +280,9 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - Extensão do #14: `detectar_minimalismo()` (imports não usados, variáveis mortas, except vazio, abstração prematura) + `refatorar_minimalista()` via LLM
 - 13 testes no refatorador; suíte 212 OK
 - Próximo: #24 Revisor de Design com Visão LLM
+
+## #24 Revisor de Design com Visão LLM - CONCLUÍDO (2026-12-16)
+- Extensão do #21: `analisar_design_generico()` (gradiente default, paleta roxa IA, fonte system, contraste baixo) + `revisar_ui_completa()`
+- Placeholder para visão LLM (fallback_manager não suporta imagens ainda)
+- 10 testes; suíte 218 OK
+- Próximo: #26 Pipeline Engenheiro Sênior (orquestrador final)

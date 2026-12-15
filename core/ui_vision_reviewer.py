@@ -1,6 +1,7 @@
 """Revisor de UI/UX com Visão Computacional: analisa screenshots e sugere melhorias."""
 import base64
 import os
+import re
 from pathlib import Path
 from typing import List, Dict, Optional
 
@@ -94,3 +95,87 @@ SUGESTÕES DE MELHORIA:
 Por favor, gere o código {linguagem} corrigido para resolver esses problemas de UI/UX. 
 Foque em: cores de contraste, tamanhos de fonte, alinhamento e espaçamento.
 """
+
+
+# --- #24 REGRAS ANTI-DESIGN-GENÉRICO ---
+REGRAS_DESIGN_GENERICO = [
+    {"tipo": "gradiente_default", "padrao": r"linear-gradient\(to\s+bottom", "severidade": "baixo", "msg": "Gradiente linear padrão (cara de template)."},
+    {"tipo": "paleta_roxa_ia", "padrao": r"#8B5CF6|#7C3AED|#6D28D9", "severidade": "baixo", "msg": "Paleta roxa típica de UI gerada por IA."},
+    {"tipo": "fonte_system", "padrao": r"font-family:\s*system-ui", "severidade": "baixo", "msg": "Fonte system-ui genérica."},
+    {"tipo": "contraste_baixo", "padrao": r"color:\s*#9CA3AF.*background:\s*#F3F4F6", "severidade": "alto", "msg": "Contraste baixo (texto cinza claro em fundo cinza claro)."},
+]
+
+
+def analisar_design_generico(codigo_css: str) -> List[Dict]:
+    """Detecta padrões de design genérico no CSS/estilo."""
+    problemas = []
+    for regra in REGRAS_DESIGN_GENERICO:
+        if re.search(regra["padrao"], codigo_css, re.IGNORECASE):
+            problemas.append({
+                "tipo": regra["tipo"],
+                "severidade": regra["severidade"],
+                "mensagem": regra["msg"],
+                "sugestao": "Personalizar com identidade visual única."
+            })
+    return problemas
+
+
+def analisar_screenshot_com_vision(caminho_imagem: str, contexto_codigo: str = "", llm=None) -> Dict:
+    """
+    Analisa screenshot usando modelo de visão (Gemini via fallback_manager).
+    Fallback para análise heurística se não houver modelo de visão.
+    """
+    if not os.path.exists(caminho_imagem):
+        return {"sucesso": False, "erro": "Imagem não encontrada"}
+    
+    # Tentar análise com modelo de visão
+    try:
+        if llm is None:
+            from core.fallback_manager import gerar_resposta_cloud
+            llm = gerar_resposta_cloud
+        
+        # Codificar imagem em base64
+        with open(caminho_imagem, "rb") as img:
+            img_base64 = base64.b64encode(img.read()).decode("utf-8")
+        
+        prompt = f"""Analise esta interface de usuário e identifique problemas de design/UX.
+
+Foque em:
+- Contraste de cores (acessibilidade WCAG)
+- Alinhamento e espaçamento
+- Hierarquia visual
+- Consistência de elementos
+- Legibilidade de texto
+
+Contexto do código (se disponível):
+{contexto_codigo[:500]}
+
+Responda em JSON:
+{{"problemas": ["lista de problemas"], "sugestoes": ["lista de sugestões"], "score_ux": 0-10}}
+"""
+        # Nota: fallback_manager não suporta imagens diretamente, então usamos apenas análise heurística
+        # Esta função serve como placeholder para quando houver suporte a visão
+        raise NotImplementedError("Modelo de visão ainda não suportado no fallback_manager")
+        
+    except (ImportError, NotImplementedError, Exception):
+        # Fallback para análise heurística existente
+        return analisar_screenshot(caminho_imagem, contexto_codigo)
+
+
+def revisar_ui_completa(caminho_imagem: str, codigo_css: str = "", contexto_codigo: str = "", llm=None) -> Dict:
+    """
+    Revisão completa de UI: análise visual + detecção de design genérico.
+    """
+    resultado = analisar_screenshot_com_vision(caminho_imagem, contexto_codigo, llm=llm)
+    
+    if not resultado.get("sucesso"):
+        return resultado
+    
+    # Adicionar análise de design genérico
+    if codigo_css:
+        problemas_generics = analisar_design_generico(codigo_css)
+        resultado["problemas_generics"] = problemas_generics
+        if problemas_generics:
+            resultado["score_ux"] = max(0, resultado.get("score_ux", 10) - len(problemas_generics) * 0.5)
+    
+    return resultado

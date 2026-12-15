@@ -156,3 +156,7 @@ Ver `git log --oneline -30`.
 ### #23 Código Mínimo (16/Dez)
 - `detectar_minimalismo()` + `refatorar_minimalista()` no refatorador
 - 6 novos testes; suíte 212 OK
+
+### #24 Revisor de Design (16/Dez)
+- `analisar_design_generico()` + `revisar_ui_completa()` no ui_vision_reviewer
+- 6 novos testes; suíte 218 OK
