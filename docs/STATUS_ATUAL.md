@@ -177,3 +177,11 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - Prova real: Ecos_de_Aethelgard → 2 arquivos, 13 chunks; "montar" → MountService:Montar (106-138) com corpo completo
 - 7 testes novos; suíte 140 OK; boot limpo
 - Roadmap Termux completo (#1–#7). Restam #8/#9 (PC) e #10 (parcial sem GPU)
+
+## #11 Loop Autônomo com Planejamento Multi-Passo - CONCLUÍDO (2026-12-15)
+- core/planner_multistep.py: decompor_objetivo() (LLM→JSON array) + executar_plano() (gera+valida cada subtarefa) + montar_codigo_final()
+- Endpoint /gerar_codigo_planejado (POST: objetivo, linguagem)
+- Aditivo ao api_server.py (nenhuma API existente alterada)
+- 5 testes unitários (fakes p/ CI-safe)
+- Suíte 145 OK; boot limpo
+- Próximo: #12 Memórias de Aprendizado

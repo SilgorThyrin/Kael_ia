@@ -1282,6 +1282,23 @@ def rag_buscar():
     except Exception as e:
         return jsonify({"sucesso": False, "erro": str(e)}), 500
 
+
+# --- #11 Planejador Multi-Passo ---
+@app.route('/gerar_codigo_planejado', methods=['POST'])
+def gerar_codigo_planejado():
+    from flask import request, jsonify
+    from core.planner_multistep import executar_plano
+    d = request.get_json(silent=True) or {}
+    objetivo = d.get('objetivo', '').strip()
+    if not objetivo:
+        return jsonify({"sucesso": False, "erro": "objetivo obrigatorio"}), 400
+    linguagem = d.get('linguagem', 'python')
+    try:
+        res = executar_plano(objetivo, linguagem)
+        return jsonify(res)
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
 if __name__ == '__main__':
     
 

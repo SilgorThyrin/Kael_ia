@@ -76,3 +76,8 @@ Ver `git log --oneline -30`.
 - buscar_chunks: prefix match + sanitização + bm25 → arquivo:símbolo:linhas
 - Endpoints /rag/indexar, /rag/buscar; 7 testes; suíte 140 OK
 - Prova: Ecos_de_Aethelgard 13 chunks; "montar" → MountService:Montar 106-138
+
+### #11 Planejador multi-passo (15/Dez)
+- core/planner_multistep.py: decompor→gerar→validar cada subtarefa, consolidar código final
+- Endpoint /gerar_codigo_planejado
+- 5 testes; suíte 145 OK
