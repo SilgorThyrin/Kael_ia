@@ -1,0 +1,135 @@
+"""Auditor de Segurança e Dependências: varredura estática de vulnerabilidades."""
+import ast
+import re
+import os
+from pathlib import Path
+from typing import List, Dict
+
+# Regras de segurança (Regex para GDScript/Lua, AST para Python)
+REGRAS_SEGURANCA = {
+    "python": [
+        {"tipo": "exec_eval", "padrao": r"\b(exec|eval)\s*\(", "severidade": "critico", "msg": "Uso de exec() ou eval() é perigoso e permite injeção de código."},
+        {"tipo": "hardcode_secret", "padrao": r"(password|senha|api_key|token)\s*=\s*['\"][^'\"]+['\"]", "severidade": "alto", "msg": "Credencial ou segredo hardcoded no código."},
+        {"tipo": "assert_producao", "padrao": r"\bassert\s+", "severidade": "medio", "msg": "Asserts podem ser desativados com -O e não devem ser usados para validação de segurança."}
+    ],
+    "gdscript": [
+        {"tipo": "hardcode_secret", "padrao": r"(password|senha|api_key|token)\s*=\s*['\"][^'\"]+['\"]", "severidade": "alto", "msg": "Credencial hardcoded no GDScript."},
+        {"tipo": "unsafe_http", "padrao": r"HTTPClient\.connect_to_host\(['\"]http://", "severidade": "medio", "msg": "Requisição HTTP insegura (sem HTTPS)."}
+    ],
+    "lua": [
+        {"tipo": "exec_load", "padrao": r"\b(loadstring|load)\s*\(", "severidade": "critico", "msg": "Uso de loadstring/load é perigoso e permite injeção de código."},
+        {"tipo": "global_pollution", "padrao": r"^[a-zA-Z_][a-zA-Z0-9_]*\s*=\s*", "severidade": "baixo", "msg": "Variável global não declarada com 'local' (poluição do escopo global)."} # Simplificado, AST seria melhor, mas regex pega o básico
+    ]
+}
+
+
+def auditar_arquivo_python(caminho: str) -> List[Dict]:
+    """Audita arquivo Python usando AST."""
+    vulnerabilidades = []
+    try:
+        with open(caminho, 'r', encoding='utf-8') as f:
+            codigo = f.read()
+            linhas = codigo.split('\n')
+        
+        tree = ast.parse(codigo)
+        for node in ast.walk(tree):
+            # Detectar exec/eval
+            if isinstance(node, ast.Call):
+                if isinstance(node.func, ast.Name) and node.func.id in ('exec', 'eval'):
+                    vulnerabilidades.append({
+                        "arquivo": caminho, "linha": node.lineno, "severidade": "critico",
+                        "tipo": "exec_eval", "mensagem": "Uso de exec() ou eval() detectado.",
+                        "sugestao": "Remover e usar métodos seguros de parse/avaliação."
+                    })
+            
+            # Detectar hardcode de senhas em atribuições
+            elif isinstance(node, ast.Assign):
+                for target in node.targets:
+                    if isinstance(target, ast.Name) and any(kw in target.id.lower() for kw in ['password', 'senha', 'api_key', 'token', 'secret']):
+                        if isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
+                            vulnerabilidades.append({
+                                "arquivo": caminho, "linha": node.lineno, "severidade": "alto",
+                                "tipo": "hardcode_secret", "mensagem": f"Segredo hardcoded na variável '{target.id}'.",
+                                "sugestao": "Usar variáveis de ambiente (os.environ) ou o SecretsVault do Kael."
+                            })
+    except SyntaxError:
+        pass # Ignora arquivos com erro de sintaxe (o validador de código já pega isso)
+    except Exception:
+        pass
+    return vulnerabilidades
+
+
+def auditar_arquivo_regex(caminho: str, linguagem: str) -> List[Dict]:
+    """Audita arquivos GDScript/Lua usando Regex."""
+    vulnerabilidades = []
+    regras = REGRAS_SEGURANCA.get(linguagem, [])
+    
+    try:
+        with open(caminho, 'r', encoding='utf-8') as f:
+            linhas = f.readlines()
+        
+        for i, linha in enumerate(linhas, 1):
+            for regra in regras:
+                # Ignora comentários
+                if linha.strip().startswith('#') or linha.strip().startswith('--'):
+                    continue
+                
+                if re.search(regra["padrao"], linha, re.IGNORECASE):
+                    vulnerabilidades.append({
+                        "arquivo": caminho, "linha": i, "severidade": regra["severidade"],
+                        "tipo": regra["tipo"], "mensagem": regra["msg"],
+                        "sugestao": "Revisar e remover a prática insegura."
+                    })
+    except Exception:
+        pass
+    return vulnerabilidades
+
+
+def auditar_diretorio(diretorio: str) -> Dict:
+    """
+    Varre um diretório em busca de vulnerabilidades.
+    Retorna: {sucesso, total_arquivos, vulnerabilidades: [...], resumo: {critico: X, alto: Y, ...}}
+    """
+    dirp = Path(diretorio)
+    if not dirp.exists():
+        return {"sucesso": False, "erro": "Diretório não encontrado"}
+    
+    todas_vulns = []
+    arquivos_varridos = 0
+    
+    # Varredura Python
+    for arquivo in dirp.rglob("*.py"):
+        if any(parte.startswith('.') or parte in ['venv', '__pycache__'] for parte in arquivo.parts):
+            continue
+        todas_vulns.extend(auditar_arquivo_python(str(arquivo)))
+        arquivos_varridos += 1
+        
+    # Varredura GDScript
+    for arquivo in dirp.rglob("*.gd"):
+        if any(parte.startswith('.') for parte in arquivo.parts):
+            continue
+        todas_vulns.extend(auditar_arquivo_regex(str(arquivo), "gdscript"))
+        arquivos_varridos += 1
+        
+    # Varredura Lua
+    for arquivo in dirp.rglob("*.lua"):
+        if any(parte.startswith('.') for parte in arquivo.parts):
+            continue
+        todas_vulns.extend(auditar_arquivo_regex(str(arquivo), "lua"))
+        arquivos_varridos += 1
+
+    # Ordenar por severidade
+    ordem = {"critico": 0, "alto": 1, "medio": 2, "baixo": 3}
+    todas_vulns.sort(key=lambda x: ordem.get(x["severidade"], 9))
+    
+    # Resumo
+    resumo = {"critico": 0, "alto": 0, "medio": 0, "baixo": 0}
+    for v in todas_vulns:
+        resumo[v["severidade"]] = resumo.get(v["severidade"], 0) + 1
+
+    return {
+        "sucesso": True,
+        "arquivos_varridos": arquivos_varridos,
+        "vulnerabilidades": todas_vulns,
+        "resumo": resumo
+    }

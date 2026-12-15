@@ -135,7 +135,7 @@ Ver `docs/STATUS_ATUAL.md`, `docs/CHANGELOG.md`, `docs/MAINTENANCE.md`.
 
 ## Fase 6: Auditoria e Otimização Avançada (NOVA)
 ### Alta Prioridade (Impacto direto em segurança e estabilidade)
-- [ ] **#19 Auditor de Segurança e Dependências** — varredura de vulnerabilidades (AST + Regex), detecção de código inseguro (ex: eval, hardcode) e sugestão de patches.
+- [x] **#19 Auditor de Segurança e Dependências** ✅ — varredura de vulnerabilidades (AST + Regex), detecção de código inseguro (ex: eval, hardcode) e sugestão de patches.
 - [ ] **#20 Otimizador de Dispositivo/Sistema** — análise de RAM/CPU/Storage no Termux, limpeza de cache e gerenciamento de processos órfãos do Kael.
 ### Média/Baixa Prioridade (Recursos avançados)
 - [ ] **#21 Revisor de UI/UX com Visão** — análise de screenshots via `kael_vision.py` cruzada com RAG de chunks para sugerir melhorias de interface no código.

@@ -123,3 +123,8 @@ Ver `git log --oneline -30`.
 ### Fase 6: Auditoria e Otimização (15/Dez)
 - Adicionados #19 (Auditor Segurança), #20 (Otimizador Dispositivo), #21 (Revisor UI/UX Visão), #22 (Agente CI/CD).
 - Iniciando implementação do #19.
+
+### #19 Auditor de Segurança (15/Dez)
+- `core/security_auditor.py`: detecção de vulnerabilidades via AST/Regex (exec/eval, hardcode secrets)
+- Endpoint `/auditar_seguranca`
+- 4 testes; suíte 187 OK

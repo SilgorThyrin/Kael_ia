@@ -1522,6 +1522,19 @@ def tarefas_acao(acao):
     except Exception as e:
         return jsonify({"sucesso": False, "erro": str(e)}), 500
 
+
+# --- #19 Auditor de Seguranca e Dependencias ---
+@app.route('/auditar_seguranca', methods=['POST'])
+def auditar_seguranca():
+    from flask import request, jsonify
+    from core.security_auditor import auditar_diretorio
+    d = request.get_json(silent=True) or {}
+    diretorio = d.get('diretorio', os.path.expanduser('~/Projetos/Ecos_de_Aethelgard')).strip()
+    try:
+        return jsonify(auditar_diretorio(diretorio))
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
 if __name__ == '__main__':
     
 

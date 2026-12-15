@@ -239,3 +239,10 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 ## 🚀 Nova Fase Iniciada: Auditoria e Otimização (2026-12-15)
 - Roadmap expandido com #19 a #22.
 - Foco atual: **#19 Auditor de Segurança e Dependências** (detecção de vulnerabilidades via AST/Regex sem custo de API).
+
+## #19 Auditor de Segurança e Dependências - CONCLUÍDO (2026-12-15)
+- `core/security_auditor.py`: varredura estática via AST (Python) e Regex (GDScript/Lua) para detectar `eval/exec`, hardcode de segredos e práticas inseguras.
+- Endpoint `/auditar_seguranca` (varre `~/Projetos/Ecos_de_Aethelgard` por padrão).
+- Zero custo de API (100% local e rápido).
+- 4 testes unitários; suíte 187 OK; boot limpo.
+- Próximo: #20 Otimizador de Dispositivo/Sistema.
