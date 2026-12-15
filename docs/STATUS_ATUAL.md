@@ -198,3 +198,9 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - Endpoint `/gerar_testes` (POST: código) → retorna testes + resultado de execução
 - Suíte: 159 testes OK; boot limpo
 - Próximo: #14 Refatorador Inteligente
+
+## #14 Refatorador Inteligente - CONCLUÍDO (2026-12-15)
+- `core/refatorador.py`: detecção via AST (função longa, complexidade ciclomática, muitos parâmetros, duplicação) + refatoração via LLM + validação por testes (#13)
+- Endpoints `/refatorar/analise` (só detecta) e `/refatorar` (detecta + refatora + valida)
+- 7 testes unitários; suíte 166 OK; boot limpo
+- Próximo: #16 Revisão Multi-Especialista

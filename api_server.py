@@ -1358,6 +1358,36 @@ def gerar_testes_endpoint():
     except Exception as e:
         return jsonify({"sucesso": False, "erro": str(e)}), 500
 
+
+# --- #14 Refatorador Inteligente ---
+@app.route('/refatorar/analise', methods=['POST'])
+def refatorar_analise():
+    from flask import request, jsonify
+    from core.refatorador import detectar_smells
+    d = request.get_json(silent=True) or {}
+    codigo = d.get('codigo', '').strip()
+    if not codigo:
+        return jsonify({"sucesso": False, "erro": "codigo obrigatorio"}), 400
+    try:
+        smells = detectar_smells(codigo)
+        return jsonify({"sucesso": True, "smells": smells, "total": len(smells)})
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
+@app.route('/refatorar', methods=['POST'])
+def refatorar_endpoint():
+    from flask import request, jsonify
+    from core.refatorador import refatorar_com_testes
+    d = request.get_json(silent=True) or {}
+    codigo = d.get('codigo', '').strip()
+    if not codigo:
+        return jsonify({"sucesso": False, "erro": "codigo obrigatorio"}), 400
+    try:
+        res = refatorar_com_testes(codigo)
+        return jsonify(res)
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
 if __name__ == '__main__':
     
 

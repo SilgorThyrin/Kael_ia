@@ -87,3 +87,8 @@ Ver `git log --oneline -30`.
 - Hook pós-geração: testes automáticos para Python nota ≥ 8
 - Endpoint `/gerar_testes`
 - 6 testes unitários; suíte 159 OK
+
+### #14 Refatorador Inteligente (15/Dez)
+- `core/refatorador.py`: AST-based code smell detection + LLM refactoring + test validation
+- Endpoints `/refatorar/analise` e `/refatorar`
+- 7 testes; suíte 166 OK
