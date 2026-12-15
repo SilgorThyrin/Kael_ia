@@ -32,8 +32,28 @@ class KaelSearch:
             "method": ""
         }
         
-        # 1. Tentar RAG local primeiro
-        print(f"🔍 Buscando no RAG local: {query}")
+        # 1. Tentar Hybrid RAG (FTS5 + vetorial via RRF), fallback para RAG local puro
+        print(f"🔍 Buscando no Hybrid RAG: {query}")
+        try:
+            from core.hybrid_rag import buscar_hibrido
+            hybrid = buscar_hibrido(query, top_k=max_results)
+            if hybrid:
+                local_results = [
+                    {"caminho": h.get("id", ""),
+                     "conteudo": h.get("content", ""),
+                     "score": h.get("rrf_score", 0)}
+                    for h in hybrid
+                ]
+                resultado["sources"] = [{"type": h["source"], "content": h["content"]} for h in hybrid]
+                resultado["method"] = "hybrid_rag"
+                resultado["response"] = self._format_response(local_results)
+                print(f"✅ Encontrado {len(hybrid)} resultado(s) via Hybrid RAG")
+                return resultado
+        except Exception as e:
+            print(f"[HYBRID-RAG] falhou: {e} — usando path antigo", flush=True)
+
+        # 1b. Fallback: RAG local puro (código original)
+        print(f"🔍 Buscando no RAG local (fallback): {query}")
         local_results = self.rag_scraper.search(query, top_k=max_results)
         
         if local_results and len(local_results) > 0:
