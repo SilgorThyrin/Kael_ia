@@ -81,3 +81,9 @@ Ver `git log --oneline -30`.
 - core/planner_multistep.py: decompor→gerar→validar cada subtarefa, consolidar código final
 - Endpoint /gerar_codigo_planejado
 - 5 testes; suíte 145 OK
+
+### #13 Gerador de Testes (15/Dez)
+- `core/gerador_testes.py`: AST extraction + LLM test generation + sandbox execution
+- Hook pós-geração: testes automáticos para Python nota ≥ 8
+- Endpoint `/gerar_testes`
+- 6 testes unitários; suíte 159 OK

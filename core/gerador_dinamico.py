@@ -45,6 +45,20 @@ def _extrair_codigo(texto: str) -> str:
 
 def gerar_codigo_llm(objetivo: str, linguagem: str = "python", max_tentativas: int = 3) -> dict:
     regras = REGRAS.get(linguagem, REGRAS["python"])
+
+    # Cache de aprendizado (#12): reutiliza solucao nota>=8 se muito similar
+    try:
+        from core.memorias_aprendizado import get_memoria_aprendizado
+        hits = get_memoria_aprendizado().buscar(objetivo, top_k=1, threshold_similaridade=0.85)
+        if hits and hits[0].get("linguagem") == linguagem:
+            get_memoria_aprendizado().incrementar_uso(hits[0]["codigo_hash"])
+            return {"sucesso": True, "codigo": hits[0]["codigo"], "linguagem": linguagem,
+                    "origem": "cache_aprendizado", "tentativas": 0, "historico": [],
+                    "avaliacao_qualidade": {"nota": hits[0]["nota"],
+                                            "justificativa": "reutilizado do cache de aprendizado",
+                                            "sugestao_melhoria": "nenhuma"}}
+    except Exception:
+        pass
     
     prompt = f"""Gere código {linguagem} para: {objetivo}
 
@@ -92,6 +106,19 @@ Responda APENAS com o código, sem explicações."""
                     continue
                 
                 # Sucesso total com alta qualidade
+                # Hook #13: gerar testes automaticamente para Python
+                testes_result = {}
+                if linguagem == "python" and avaliacao["nota"] >= 8:
+                    try:
+                        from core.gerador_testes import gerar_e_validar
+                        testes_result = gerar_e_validar(codigo)
+                    except Exception:
+                        pass
+                try:
+                    from core.memorias_aprendizado import get_memoria_aprendizado
+                    get_memoria_aprendizado().salvar(objetivo, codigo, avaliacao["nota"], linguagem)
+                except Exception:
+                    pass
                 return {
                     "sucesso": True,
                     "codigo": codigo,

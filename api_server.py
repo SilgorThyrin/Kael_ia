@@ -1299,6 +1299,65 @@ def gerar_codigo_planejado():
     except Exception as e:
         return jsonify({"sucesso": False, "erro": str(e)}), 500
 
+
+# --- #12 Memorias de Aprendizado ---
+@app.route('/aprendizado/salvar', methods=['POST'])
+def aprendizado_salvar():
+    from flask import request, jsonify
+    from core.memorias_aprendizado import get_memoria_aprendizado
+    d = request.get_json(silent=True) or {}
+    objetivo = d.get('objetivo', '').strip(); codigo = d.get('codigo', '').strip()
+    if not objetivo or not codigo:
+        return jsonify({"sucesso": False, "erro": "objetivo e codigo obrigatorios"}), 400
+    try:
+        ok = get_memoria_aprendizado().salvar(objetivo, codigo, float(d.get('nota', 0)), d.get('linguagem', 'python'))
+        return jsonify({"sucesso": ok, "salvo": ok})
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
+@app.route('/aprendizado/buscar', methods=['POST'])
+def aprendizado_buscar():
+    from flask import request, jsonify
+    from core.memorias_aprendizado import get_memoria_aprendizado
+    d = request.get_json(silent=True) or {}
+    query = d.get('query', '').strip()
+    if not query:
+        return jsonify({"sucesso": False, "erro": "query obrigatoria"}), 400
+    try:
+        res = get_memoria_aprendizado().buscar(query, d.get('top_k', 3), d.get('threshold', 0.3))
+        return jsonify({"sucesso": True, "resultados": res})
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
+@app.route('/aprendizado/listar', methods=['GET'])
+def aprendizado_listar():
+    from flask import jsonify
+    from core.memorias_aprendizado import get_memoria_aprendizado
+    try:
+        m = get_memoria_aprendizado()
+        return jsonify({"sucesso": True, "total": len(m.listar()), "stats": m.estatisticas(),
+                        "memorias": [{"objetivo": x["objetivo"], "nota": x["nota"],
+                                      "usos": x.get("usos", 0), "linguagem": x["linguagem"]}
+                                     for x in m.listar()]})
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
+
+# --- #13 Gerador de Testes Automaticos ---
+@app.route('/gerar_testes', methods=['POST'])
+def gerar_testes_endpoint():
+    from flask import request, jsonify
+    from core.gerador_testes import gerar_e_validar
+    d = request.get_json(silent=True) or {}
+    codigo = d.get('codigo', '').strip()
+    if not codigo:
+        return jsonify({"sucesso": False, "erro": "codigo obrigatorio"}), 400
+    try:
+        res = gerar_e_validar(codigo)
+        return jsonify(res)
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
 if __name__ == '__main__':
     
 

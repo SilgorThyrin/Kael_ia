@@ -191,3 +191,10 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - Endpoint `/gerar_codigo_planejado` (POST: objetivo, linguagem) → retorna plano de execução + código final
 - Usa `core/gerador_dinamico.py` para cada subtarefa
 - Commit: `089bfff`
+
+## #13 Gerador de Testes Automáticos - CONCLUÍDO (2026-12-15)
+- `core/gerador_testes.py`: extrai funções via AST, gera testes unittest via LLM, executa em sandbox
+- Hook no `gerador_dinamico.py`: após código Python com nota ≥ 8, gera+valida testes automaticamente
+- Endpoint `/gerar_testes` (POST: código) → retorna testes + resultado de execução
+- Suíte: 159 testes OK; boot limpo
+- Próximo: #14 Refatorador Inteligente
