@@ -86,7 +86,7 @@ Ver `docs/STATUS_ATUAL.md`, `docs/CHANGELOG.md`, `docs/MAINTENANCE.md`.
 - [x] **#4 Dashboard de Métricas (CustomTkinter)** ✅ — CustomTkinter + gráficos (uso API, latência, qualidade código)
 
 ### Média Prioridade
-- [ ] **#5 Sistema de Skills Expandido** — Kael aprende novas capacidades dinamicamente
+- [x] **#5 Sistema de Skills Expandido** ✅ — Kael aprende novas capacidades dinamicamente
 - [ ] **#6 RAG Local Aprimorado** — embeddings locais para busca mais precisa
 - [x] **#7 Loop Autônomo com Avaliação de Qualidade (Nota 0-10)** ✅ — nota 0-10, decide se continua ou para
 

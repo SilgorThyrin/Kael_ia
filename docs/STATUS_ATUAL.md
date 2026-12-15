@@ -154,3 +154,12 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - Resultado: O Kael agora age como um "desenvolvedor júnior" que revisa o próprio trabalho antes de entregar
 - Fallback de APIs validado em cenário real de alta demanda (Groq 429/404 → Gemini 503 → Gemini lite OK)
 - Próximo: #5 Sistema de Skills Expandido ou #6 RAG Local Aprimorado
+
+## #5 Skills + fix regressão ContextCompressor - CONCLUÍDO (2026-12-15)
+- core/skill_manager.py: store dinâmico keyword→instruções + endpoints /skill/ensinar, /skill/listar; injeção no /chat por buscar_relevantes
+- FIX: cat > havia sobrescrito a classe ContextCompressor (build_context/compress) usada por kael_context.py e studio_bridge.py → compressor desligado em runtime (AVISO no boot)
+- Merge backward-compatible: classe original restaurada do git 2590d51 + funções LLMSlim coexistem
+- test_context_compressor_class.py recuperado → suíte 128→131 OK, sem perder cobertura
+- Boot confirmado no Termux: "[OK] Compressor de contexto carregado"
+- SkillManager antigo (manifesto/capabilities) não é chamado em produção; API nova mantida. set_enabled do cmd_plugin é do plugin_manager (intacto)
+- Próximo: #6 RAG Local Aprimorado

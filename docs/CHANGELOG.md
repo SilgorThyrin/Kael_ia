@@ -58,3 +58,9 @@ Histórico de mudanças por data.
 
 ## Histórico anterior
 Ver `git log --oneline -30`.
+
+### Fix regressão + #5 (15/Dez)
+- Restaura classe ContextCompressor sobrescrita por engano; funde com funções LLMSlim (coexistem)
+- test_context_compressor_class.py recuperado → 131 tests OK (era 128)
+- Boot sem AVISO de compressor (confirmado no Termux)
+- #5 Skills dinâmicas concluído (store + endpoints + injeção no chat)
