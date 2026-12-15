@@ -275,3 +275,8 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - Verificador de dependências vulneráveis (lista CVE offline)
 - 10 testes; suíte 206 OK
 - Próximo: #23 Código Mínimo (Ponytail-style)
+
+## #23 Código Mínimo - CONCLUÍDO (2026-12-16)
+- Extensão do #14: `detectar_minimalismo()` (imports não usados, variáveis mortas, except vazio, abstração prematura) + `refatorar_minimalista()` via LLM
+- 13 testes no refatorador; suíte 212 OK
+- Próximo: #24 Revisor de Design com Visão LLM

@@ -152,3 +152,7 @@ Ver `git log --oneline -30`.
 ### #25 Auditor de Segurança Pro (16/Dez)
 - +7 regras regex Python + verificador de dependências CVE offline
 - 10 testes; suíte 206 OK
+
+### #23 Código Mínimo (16/Dez)
+- `detectar_minimalismo()` + `refatorar_minimalista()` no refatorador
+- 6 novos testes; suíte 212 OK
