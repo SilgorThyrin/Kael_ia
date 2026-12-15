@@ -186,13 +186,13 @@ Próximo: Fase 2 item 1 — Godot-Python Bridge
 - [x] tool_guard.py
 - [x] hook no _run_loop (guard + budget)
 
-### 🥉 #3 Hybrid RAG + Consolidação de Memória
+### 🥉 #3 Hybrid RAG (CONCLUÍDO — consolidação em #3.1)
 - `core/hybrid_rag.py` — FTS5 + TF-IDF fundidos (RRF, k=60)
 - Metadata boost (projeto, data, tipo)
 - `consolidar_memoria()` periódica (agrupa, sumariza cloud, decay)
-- [ ] hybrid_rag.py
-- [ ] hook no _plan_task + orchestrator
-- [ ] consolidar_memoria.py
+- [x] hybrid_rag.py (FTS5 + TF-IDF via RRF k=60)
+- [x] hook em kael_search.py (fallback = RAG local puro)
+- [ ] consolidar_memoria.py → movido para **#3.1** (requer decisões de design: agrupar, sumarizar, decay, storage)
 
 ### #4 MCP Client Local
 - `core/mcp_client.py` — stdio MCP servers (config/mcp.json)
