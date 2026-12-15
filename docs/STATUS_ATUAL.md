@@ -235,3 +235,7 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - **#1 a #18** implementados, testados e documentados.
 - Kael agora possui: correção autônoma, memória vetorial, compressão de contexto, dashboard, skills dinâmicas, RAG por chunks, avaliação de qualidade, planejamento multi-passo, memórias de aprendizado, testes automáticos, refatorador inteligente, revisão multi-especialista, documentação automática, integração Git e agendador de tarefas.
 - Suíte: 183 testes OK. Boot limpo. Zero regressões.
+
+## 🚀 Nova Fase Iniciada: Auditoria e Otimização (2026-12-15)
+- Roadmap expandido com #19 a #22.
+- Foco atual: **#19 Auditor de Segurança e Dependências** (detecção de vulnerabilidades via AST/Regex sem custo de API).

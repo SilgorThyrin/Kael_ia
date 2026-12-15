@@ -119,3 +119,7 @@ Ver `git log --oneline -30`.
 - Endpoints `/tarefas/agendar`, `/tarefas/listar`, `/tarefas/<acao>`
 - 4 testes; suíte 183 OK
 - **ROADMAP TERMUX (#1-#18) 100% CONCLUÍDO** 🎉
+
+### Fase 6: Auditoria e Otimização (15/Dez)
+- Adicionados #19 (Auditor Segurança), #20 (Otimizador Dispositivo), #21 (Revisor UI/UX Visão), #22 (Agente CI/CD).
+- Iniciando implementação do #19.

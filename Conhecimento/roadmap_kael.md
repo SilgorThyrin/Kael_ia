@@ -132,3 +132,13 @@ Ver `docs/STATUS_ATUAL.md`, `docs/CHANGELOG.md`, `docs/MAINTENANCE.md`.
 - Revisão Multi-Modelo ≠ #7 (avaliador único) → #16 extensão
 - Executor Background já existia parcialmente → #18 extensão
 - Planejamento #11 ≠ _plan_task (agente NL) → novo (decomposição de código)
+
+## Fase 6: Auditoria e Otimização Avançada (NOVA)
+### Alta Prioridade (Impacto direto em segurança e estabilidade)
+- [ ] **#19 Auditor de Segurança e Dependências** — varredura de vulnerabilidades (AST + Regex), detecção de código inseguro (ex: eval, hardcode) e sugestão de patches.
+- [ ] **#20 Otimizador de Dispositivo/Sistema** — análise de RAM/CPU/Storage no Termux, limpeza de cache e gerenciamento de processos órfãos do Kael.
+### Média/Baixa Prioridade (Recursos avançados)
+- [ ] **#21 Revisor de UI/UX com Visão** — análise de screenshots via `kael_vision.py` cruzada com RAG de chunks para sugerir melhorias de interface no código.
+- [ ] **#22 Agente de CI/CD e Release** — hook de pré-commit, geração automática de CHANGELOG, tagging e validação de qualidade antes do push.
+### Ordem de Execução
+#19 (Segurança do Projeto) → #20 (Estabilidade do Termux) → #22 (Automação) → #21 (Visão Computacional)
