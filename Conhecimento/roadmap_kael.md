@@ -164,3 +164,56 @@ Ver `docs/STATUS_ATUAL.md`, `docs/CHANGELOG.md`, `docs/MAINTENANCE.md`.
 - ✅ **222 tests OK**
 
 Próximo: Fase 2 item 1 — Godot-Python Bridge
+
+---
+
+## 🚀 MELHORIAS AVANÇADAS (15/Dez/2026)
+
+### 🥇 #1 Verify-First (EM IMPLEMENTAÇÃO)
+- Novo `core/verifier.py` — verificação independente sem LLM (sintaxe Python/GDScript/Luau + conteúdo mínimo)
+- Hook em `autonomous_engine._run_loop`: snapshot mtimes antes/depois da subtarefa
+- Se falha → `needs_review` + task pausa; se OK → `completed`
+- `_result_failed` (keyword-matching) passa a ser complementar, não autoridade
+- [x] verifier.py criado
+- [x] hook no _run_loop
+- [x] 6 testes novos
+
+### 🥈 #2 Tool Guardrails + Failure Budget (próximo)
+- Retorno estruturado das tools: `{ok, erro, hint, retryable}`
+- `core/tool_guard.py` — validação pre-tool-call (schema/tipos/paths)
+- Failure budget: 3 falhas consecutivas → pausa + needs_review
+- [ ] padronizar retorno de tools
+- [ ] tool_guard.py
+- [ ] hook no _execute_subtask
+
+### 🥉 #3 Hybrid RAG + Consolidação de Memória
+- `core/hybrid_rag.py` — FTS5 + TF-IDF fundidos (RRF, k=60)
+- Metadata boost (projeto, data, tipo)
+- `consolidar_memoria()` periódica (agrupa, sumariza cloud, decay)
+- [ ] hybrid_rag.py
+- [ ] hook no _plan_task + orchestrator
+- [ ] consolidar_memoria.py
+
+### #4 MCP Client Local
+- `core/mcp_client.py` — stdio MCP servers (config/mcp.json)
+- `tools/list` → registry; `tools/call` → execute
+- Aprovação por ferramenta via permission_policy
+- [ ] mcp_client.py
+- [ ] integração registry
+- [ ] 3 MCP servers testados
+
+### #5 Reflexion Medido + Handoff
+- Lição com métrica: `{id, vezes_aplicada, vezes_sucesso, eficacia}`
+- Poda automática (eficacia < 30% após 5 usos → remove)
+- Handoff: context_compressor detecta >80% janela → sumariza + reinicia sessão
+- [ ] tracking em reflexion_loop
+- [ ] handoff no context_compressor
+
+### Upgrades em módulos existentes
+- `_result_failed` (keywords) → retorno estruturado (via #2)
+- `reflexion_loop` → tracking de eficácia (via #5)
+- `rag_local` (FTS5) → hybrid RAG (via #3)
+- `context_compressor` → handoff (via #5)
+- `skill_manager` → bridge para MCP (via #4)
+- `code_critic` → base do Verify-First (via #1)
+- `fallback_manager` → classificação transient vs hard para retry

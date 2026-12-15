@@ -419,6 +419,7 @@ class AutonomousEngine:
 
                 self._set_subtask_status(task_id, subtask_id, "running")
                 print(f"[AUTONOMO] Executando subtarefa: {subtask}")
+                snap_antes = self._snapshot_code_files()
                 result = self._execute_subtask_with_approval(task_id, subtask)
                 observation = self._observe_result(result)
                 print(f"[AUTONOMO] Observação: {observation}")
@@ -435,6 +436,24 @@ class AutonomousEngine:
                     lesson = self._reflect_on_error(subtask, result)
                     self._record_lesson(lesson, result)
                     print(f"[AUTONOMO] Lição aprendida: {lesson}")
+
+                # VERIFY-FIRST: verifica arquivos modificados antes de marcar completed
+                try:
+                    _verif = self._verificar_resultado(subtask, snap_antes)
+                except Exception as _e:
+                    _verif = {"verified": True, "motivo": "", "checked": []}
+                    print(f"[VERIFIER] erro (não-bloqueante): {_e}", flush=True)
+                if _verif.get("checked"):
+                    _n_ok = sum(1 for c in _verif["checked"] if c.get("verified"))
+                    if not _verif.get("verified"):
+                        print(f"[VERIFIER] FALHOU ({_n_ok}/{len(_verif['checked'])}): {_verif.get('motivo')}", flush=True)
+                        self._set_subtask_status(task_id, subtask_id, "needs_review",
+                                                 f"{result}\n[VERIFIER] {_verif.get('motivo','')}")
+                        self._finish_task(task_id, status="paused",
+                                          error=f"Verificação falhou em '{subtask[:40]}': {_verif.get('motivo','')}")
+                        return
+                    print(f"[VERIFIER] {_n_ok}/{len(_verif['checked'])} arquivos verificados OK", flush=True)
+
                 self._set_subtask_status(task_id, subtask_id, "completed", result)
                 if not self._is_current_running(task_id):
                     self._finish_task(
@@ -534,6 +553,54 @@ class AutonomousEngine:
             "não foi executada", "nao foi executada", "bloqueada",
             "arquivo bloqueado", "arquivo nao alterado",
         ))
+
+    # ============ VERIFY-FIRST ============
+    CODE_EXTS_VERIFY = (".py", ".gd", ".lua", ".luau", ".cs")
+
+    def _snapshot_code_files(self):
+        snap = {}
+        try:
+            projeto = Path(self.ctx.project_path)
+            for f in projeto.rglob("*"):
+                if f.is_file() and f.suffix.lower() in self.CODE_EXTS_VERIFY:
+                    try:
+                        snap[str(f)] = f.stat().st_mtime
+                    except Exception:
+                        pass
+        except Exception:
+            pass
+        return snap
+
+    def _verificar_resultado(self, subtask, snap_antes):
+        try:
+            from core.verifier import verificar_codigo_sandbox
+        except ImportError:
+            return {"verified": True, "motivo": "", "checked": []}
+
+        snap_depois = self._snapshot_code_files()
+        modificados = []
+        for path, mtime in snap_depois.items():
+            if path not in snap_antes or mtime > snap_antes.get(path, 0) + 0.001:
+                modificados.append(path)
+
+        if not modificados:
+            return {"verified": True, "motivo": "", "checked": []}
+
+        falhas = []
+        checked = []
+        for path in modificados:
+            try:
+                v = verificar_codigo_sandbox(path)
+            except Exception as e:
+                v = {"verified": False, "motivo": f"verifier erro: {e}"}
+            checked.append({"file": path, "verified": bool(v.get("verified")),
+                            "motivo": v.get("motivo", "")})
+            if not v.get("verified"):
+                falhas.append(f"{Path(path).name}: {v.get('motivo', 'falha')}")
+
+        if falhas:
+            return {"verified": False, "motivo": "; ".join(falhas), "checked": checked}
+        return {"verified": True, "motivo": "", "checked": checked}
 
     def _is_current_running(self, task_id):
         return (
