@@ -207,7 +207,7 @@ class AutonomousEngineTests(unittest.TestCase):
         self.engine.running = True
         self.engine.current_task = task_id
         self.engine._execute_subtask_with_approval = (
-            lambda current_id, description: executed.append(description) or "ok"
+            lambda current_id, description: executed.append(description) or "Diretório criado com sucesso"
         )
         self.engine._summarize_task = lambda current_id: "2/2 steps done"
 

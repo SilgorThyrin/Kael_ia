@@ -48,6 +48,8 @@ class AutonomousEngine:
         self.thread = None
         self.pending_approval_id = None
         self._task_lock = threading.Lock()
+        self._failure_count = 0
+        self._max_failures = 3
 
     def _init_db(self):
         """Create or safely migrate the local task and checkpoint tables."""
@@ -353,6 +355,7 @@ class AutonomousEngine:
 
     def _run_loop(self, task_id, description):
         """Run persisted plan steps and checkpoint every terminal step."""
+        self._failure_count = 0  # reset por execução
         try:
             conn = sqlite3.connect(self.db_path, timeout=10)
             row = conn.execute(
@@ -417,6 +420,27 @@ class AutonomousEngine:
                     )
                     return
 
+                # TOOL-GUARD: validação pré-execução
+                try:
+                    from core.tool_guard import validar_subtask
+                    _guard = validar_subtask(subtask)
+                except Exception as _e:
+                    _guard = {"ok": True, "erro": "", "erro_code": "", "hint": "", "retryable": True}
+                    print(f"[TOOL-GUARD] erro na validação (não-bloqueante): {_e}", flush=True)
+
+                if not _guard.get("ok"):
+                    print(f"[TOOL-GUARD] BLOQUEADO: {_guard.get('erro_code')} — {_guard.get('erro')}", flush=True)
+                    self._set_subtask_status(
+                        task_id, subtask_id, "needs_review",
+                        f"BLOQUEADO pelo tool_guard [{_guard.get('erro_code')}]: {_guard.get('erro')}\n"
+                        f"hint: {_guard.get('hint')}",
+                    )
+                    self._finish_task(
+                        task_id, status="paused",
+                        error=f"Tool guard bloqueou subtask: {_guard.get('erro_code')}",
+                    )
+                    return
+
                 self._set_subtask_status(task_id, subtask_id, "running")
                 print(f"[AUTONOMO] Executando subtarefa: {subtask}")
                 snap_antes = self._snapshot_code_files()
@@ -424,14 +448,35 @@ class AutonomousEngine:
                 observation = self._observe_result(result)
                 print(f"[AUTONOMO] Observação: {observation}")
 
-                if self._result_failed(result):
-                    self._set_subtask_status(task_id, subtask_id, "needs_review", result)
-                    self._finish_task(
-                        task_id,
-                        status="paused",
-                        error=f"A etapa '{subtask}' falhou ou foi interrompida; revise antes de repetir.",
-                    )
-                    return
+                # TOOL-GUARD: parse estruturado + failure budget
+                try:
+                    from core.tool_guard import parse_result
+                    _parsed = parse_result(result)
+                except Exception as _e:
+                    _parsed = {"ok": not self._result_failed(result), "erro_code": "guard_erro",
+                               "hint": "", "retryable": True}
+                    print(f"[TOOL-GUARD] erro no parse (não-bloqueante): {_e}", flush=True)
+
+                if not _parsed.get("ok"):
+                    self._failure_count += 1
+                    _retry = _parsed.get("retryable", True)
+                    print(f"[FAILURE-BUDGET] falha {self._failure_count}/{self._max_failures} "
+                          f"({_parsed.get('erro_code')}, retryable={_retry})", flush=True)
+
+                    if not _retry or self._failure_count >= self._max_failures:
+                        self._set_subtask_status(task_id, subtask_id, "needs_review", result)
+                        _motivo = _parsed.get("erro_code") if not _retry else f"failure_budget ({self._max_failures})"
+                        self._finish_task(
+                            task_id,
+                            status="paused",
+                            error=f"'{subtask[:40]}' falhou [{_motivo}]; revise antes de repetir.",
+                        )
+                        return
+
+                    self._set_subtask_status(task_id, subtask_id, "failed", result)
+                    continue
+
+                self._failure_count = 0
                 if "erro" in observation.lower() or "falha" in observation.lower():
                     lesson = self._reflect_on_error(subtask, result)
                     self._record_lesson(lesson, result)

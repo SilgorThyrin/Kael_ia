@@ -178,13 +178,13 @@ Próximo: Fase 2 item 1 — Godot-Python Bridge
 - [x] hook no _run_loop
 - [x] 6 testes novos
 
-### 🥈 #2 Tool Guardrails + Failure Budget (próximo)
+### 🥈 #2 Tool Guardrails + Failure Budget (EM IMPLEMENTAÇÃO)
 - Retorno estruturado das tools: `{ok, erro, hint, retryable}`
 - `core/tool_guard.py` — validação pre-tool-call (schema/tipos/paths)
 - Failure budget: 3 falhas consecutivas → pausa + needs_review
-- [ ] padronizar retorno de tools
-- [ ] tool_guard.py
-- [ ] hook no _execute_subtask
+- [x] padronizar retorno de tools (parse_result)
+- [x] tool_guard.py
+- [x] hook no _run_loop (guard + budget)
 
 ### 🥉 #3 Hybrid RAG + Consolidação de Memória
 - `core/hybrid_rag.py` — FTS5 + TF-IDF fundidos (RRF, k=60)
