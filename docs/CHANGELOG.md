@@ -2,6 +2,12 @@
 
 Histórico de mudanças por data.
 
+### Testes (15/Dez)
+- **CI verde: 128 tests OK** (120 → 128)
+- `test_context_compressor.py` reescrito para API atual (`comprimir_historico` + `estatisticas_compressao`) — 7 casos
+- `test_skill_manager.py` reescrito para API atual (`adicionar/remover/buscar_relevantes/listar`) — 6 casos
+- Removido `corrigir_imports.py` (script obsoleto)
+
 ## 14/Dez/2026
 
 ### Fixes

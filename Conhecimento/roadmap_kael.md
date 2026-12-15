@@ -108,3 +108,6 @@ Ver `docs/STATUS_ATUAL.md`, `docs/CHANGELOG.md`, `docs/MAINTENANCE.md`.
 - Codigo = cloud-first (Groq→Gemini→NVIDIA), local 0.5B = fallback
 - Validação estática (AST/regex) não substitui execução real (papel do Bridge)
 - Loop de feedback real (3 tentativas) corrige erros de runtime automaticamente
+
+## 🧪 CI (15/Dez)
+- 128 tests OK (commit `1d2bc70`)

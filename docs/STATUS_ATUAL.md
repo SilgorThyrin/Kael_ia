@@ -3,6 +3,14 @@
 
 
 
+## 🧪 CI Verde (15/Dez/2026)
+- **128 tests OK** (unittest discover)
+- `test_context_compressor` + `test_skill_manager` reescritos para API atual
+- Commit `1d2bc70`
+
+---
+
+
 ## 🆕 Atualizações finais (14/Dez/2026 — commits b7447da → 9083825)
 - CREATIVE-FEEDBACK v4 (used_by_tasks preciso, não mais gênero inteiro)
 - add_idea dedup + task_id + preserva sucesso
