@@ -125,3 +125,10 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - Testes: 4/4 passando (adicionar/buscar/listar/remover)
 - Sem dependências externas (numpy falhou no Termux, embeddings Gemini 404)
 - Próximo: #3 Compressão de Contexto (LLMSlim)
+
+## #4 Dashboard de Métricas - CONCLUÍDO (2026-12-15)
+- `core/metricas_api.py`: Rastreamento de requisições, latência, erros e provedores (JSON persistente)
+- `core/fallback_manager.py`: Integrado para registrar métricas em tempo real a cada chamada
+- `routes/dashboard_routes.py`: Endpoints `/api/dashboard/data`, `/api/dashboard/limpar` e streaming SSE
+- `kael_dashboard.py`: Aplicativo desktop em CustomTkinter (modo escuro) mostrando CPU, RAM, Motor 8080 e histórico de API
+- Próximo: #3 Compressão de Contexto (LLMSlim) ou #5 Sistema de Skills Expandido

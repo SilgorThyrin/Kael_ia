@@ -1,6 +1,8 @@
-"""Fallback manager - lê APIs reais de config_apis.json via api_manager._load()."""
+"""Fallback manager com rastreamento de métricas."""
 import requests
+import time
 from core.api_manager import _load
+from core.metricas_api import get_metricas
 
 MODELOS_FALLBACK = {
     "groq": ["qwen/qwen3.8-27b", "llama-3.3-70b-versatile", "mixtral-8x7b-32768"],
@@ -64,12 +66,12 @@ def gerar_resposta_cloud(messages_or_msg, sys_prompt=""):
     cfg = _load()
     providers = cfg.get("providers", {})
     ordem = ["groq", "gemini", "nvidia", "apinex"]
+    metricas = get_metricas()
 
     for prov_nome in ordem:
         prov = providers.get(prov_nome, {})
         api_key = prov.get("api_key")
         if not api_key or len(api_key) < 10:
-            print(f"[FALLBACK] {prov_nome}: sem chave válida, pulando")
             continue
 
         modelos = MODELOS_FALLBACK.get(prov_nome, [])
@@ -79,17 +81,24 @@ def gerar_resposta_cloud(messages_or_msg, sys_prompt=""):
 
         base_url = prov.get("base_url") or BASE_URLS.get(prov_nome, "")
         if not base_url:
-            print(f"[FALLBACK] {prov_nome}: sem base_url, pulando")
             continue
 
         for modelo in modelos:
+            t0 = time.time()
             try:
                 print(f"[FALLBACK] Tentando {prov_nome} / {modelo} ({len(messages)} msgs)...")
                 if prov_nome == "gemini":
-                    return _chamar_gemini(api_key, modelo, messages)
+                    res = _chamar_gemini(api_key, modelo, messages)
                 else:
-                    return _chamar_openai_compat(api_key, base_url, modelo, messages)
+                    res = _chamar_openai_compat(api_key, base_url, modelo, messages)
+                
+                latencia = time.time() - t0
+                metricas.registrar(prov_nome, True, latencia)
+                return res
+                
             except Exception as e:
+                latencia = time.time() - t0
+                metricas.registrar(prov_nome, False, latencia)
                 print(f"[FALLBACK] {prov_nome}/{modelo} falhou: {e}")
                 continue
 
