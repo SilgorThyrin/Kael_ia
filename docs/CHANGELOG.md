@@ -98,3 +98,8 @@ Ver `git log --oneline -30`.
 - Hooks no gerador: reutiliza soluções similares, economiza API cloud
 - Endpoints `/aprendizado/*`
 - 8 testes; suíte 159 OK
+
+### #16 Revisão Multi-Especialista (15/Dez)
+- `core/revisor_multi.py`: 3 especialistas (segurança/performance/legibilidade) + nota ponderada + plano de ação
+- Endpoints `/revisar` e `/revisar/refatorar`
+- 4 testes; suíte 170 OK

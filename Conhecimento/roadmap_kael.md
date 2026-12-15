@@ -124,7 +124,7 @@ Ver `docs/STATUS_ATUAL.md`, `docs/CHANGELOG.md`, `docs/MAINTENANCE.md`.
 - [ ] **#15 Documentação Automática** — docstrings/README/diagramas Mermaid gerados e atualizados
 - [ ] **#17 Integração Git Inteligente** — commits/branches/PRs automáticos com mensagens descritivas
 ### Extensões (aprimoram existente, não duplicam)
-- [ ] **#16 Revisão Multi-Especialista** — segurança/perf/legibilidade por modelos distintos, consolidado (aprimora #7)
+- [x] **#16 Revisão Multi-Especialista** ✅ — segurança/perf/legibilidade por modelos distintos, consolidado (aprimora #7)
 - [ ] **#18 Agendador de Tarefas Longas** — background + notificações + pause/resume (aprimora autonomous)
 ### Ordem sugerida
 #11 → #12 → #13 (top-3) → #14 → #16 → #15 → #17 → #18

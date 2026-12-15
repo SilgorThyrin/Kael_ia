@@ -1388,6 +1388,34 @@ def refatorar_endpoint():
     except Exception as e:
         return jsonify({"sucesso": False, "erro": str(e)}), 500
 
+
+# --- #16 Revisao Multi-Especialista ---
+@app.route('/revisar', methods=['POST'])
+def revisar_endpoint():
+    from flask import request, jsonify
+    from core.revisor_multi import revisar_codigo
+    d = request.get_json(silent=True) or {}
+    codigo = d.get('codigo', '').strip()
+    if not codigo:
+        return jsonify({"sucesso": False, "erro": "codigo obrigatorio"}), 400
+    try:
+        return jsonify(revisar_codigo(codigo))
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
+@app.route('/revisar/refatorar', methods=['POST'])
+def revisar_refatorar_endpoint():
+    from flask import request, jsonify
+    from core.revisor_multi import revisar_com_refatoracao
+    d = request.get_json(silent=True) or {}
+    codigo = d.get('codigo', '').strip()
+    if not codigo:
+        return jsonify({"sucesso": False, "erro": "codigo obrigatorio"}), 400
+    try:
+        return jsonify(revisar_com_refatoracao(codigo))
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
 if __name__ == '__main__':
     
 

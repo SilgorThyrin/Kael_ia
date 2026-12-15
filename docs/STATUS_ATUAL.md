@@ -211,3 +211,10 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - Endpoints `/aprendizado/salvar`, `/aprendizado/buscar`, `/aprendizado/listar`
 - Prova real: `origem: cache_aprendizado | tentativas: 0` (zero tokens gastos)
 - 8 testes unitários; suíte 159 OK
+
+## #16 Revisão Multi-Especialista - CONCLUÍDO (2026-12-15)
+- `core/revisor_multi.py`: 3 revisores focados (segurança 40%, performance 30%, legibilidade 30%) + consolidação em nota única + plano de ação priorizado
+- Endpoints `/revisar` (só revisa) e `/revisar/refatorar` (revisa + refatora se nota < 8)
+- Prova real: código com `exec()/eval()` → nota 0.3, 15 problemas detectados
+- 4 testes unitários; suíte 170 OK; boot limpo
+- Próximo: #15 Documentação Automática ou #17 Integração Git Inteligente
