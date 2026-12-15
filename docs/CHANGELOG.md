@@ -128,3 +128,8 @@ Ver `git log --oneline -30`.
 - `core/security_auditor.py`: detecção de vulnerabilidades via AST/Regex (exec/eval, hardcode secrets)
 - Endpoint `/auditar_seguranca`
 - 4 testes; suíte 187 OK
+
+### #20 Otimizador de Dispositivo (15/Dez)
+- `core/device_optimizer.py`: análise de storage, processos órfãos e limpeza de caches
+- Endpoints `/otimizar_dispositivo/analise` e `/otimizar_dispositivo/executar`
+- 4 testes; suíte 191 OK

@@ -246,3 +246,9 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - Zero custo de API (100% local e rápido).
 - 4 testes unitários; suíte 187 OK; boot limpo.
 - Próximo: #20 Otimizador de Dispositivo/Sistema.
+
+## #20 Otimizador de Dispositivo/Sistema - CONCLUÍDO (2026-12-15)
+- `core/device_optimizer.py`: coleta métricas de storage/processos, detecta caches e processos órfãos do Kael, e gera plano de ação seguro.
+- Endpoints `/otimizar_dispositivo/analise` e `/otimizar_dispositivo/executar`.
+- 4 testes unitários; suíte 191 OK; boot limpo.
+- Próximo: #22 Agente de CI/CD e Release (ou #21 Visão se preferir).

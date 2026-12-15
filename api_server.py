@@ -1535,6 +1535,32 @@ def auditar_seguranca():
     except Exception as e:
         return jsonify({"sucesso": False, "erro": str(e)}), 500
 
+
+# --- #20 Otimizador de Dispositivo/Sistema ---
+@app.route('/otimizar_dispositivo/analise', methods=['GET'])
+def otimizar_analise():
+    from flask import jsonify
+    from core.device_optimizer import obter_metricas_sistema, gerar_plano_otimizacao
+    try:
+        metricas = obter_metricas_sistema()
+        plano = gerar_plano_otimizacao(metricas)
+        return jsonify({"sucesso": True, "metricas": metricas, "plano": plano})
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
+@app.route('/otimizar_dispositivo/executar', methods=['POST'])
+def otimizar_executar():
+    from flask import request, jsonify
+    from core.device_optimizer import executar_otimizacao
+    d = request.get_json(silent=True) or {}
+    acoes = d.get('acoes', [])
+    if not acoes:
+        return jsonify({"sucesso": False, "erro": "lista de acoes obrigatoria"}), 400
+    try:
+        return jsonify(executar_otimizacao(acoes))
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
 if __name__ == '__main__':
     
 
