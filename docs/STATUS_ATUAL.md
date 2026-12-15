@@ -269,3 +269,9 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 ## 🚀 Fase 7 Iniciada: Skills de Elite (2026-12-16)
 - Roadmap expandido #23-#26 (mapeadas das 5 skills famosas: Cloudflare Security, Matt Pocock, Impeccable, Ponytail, Hallmark).
 - Foco atual: **#25 Auditor de Segurança Pro** (extensão do #19 com regras extras + verificador de dependências).
+
+## #25 Auditor de Segurança Pro - CONCLUÍDO (2026-12-16)
+- Extensão do #19: +7 regras regex (subprocess shell=True, os.system, pickle, yaml.load, SQL injection, path traversal, http inseguro)
+- Verificador de dependências vulneráveis (lista CVE offline)
+- 10 testes; suíte 206 OK
+- Próximo: #23 Código Mínimo (Ponytail-style)

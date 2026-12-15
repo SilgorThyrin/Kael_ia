@@ -145,7 +145,7 @@ Ver `docs/STATUS_ATUAL.md`, `docs/CHANGELOG.md`, `docs/MAINTENANCE.md`.
 
 ## Fase 7: Skills de Elite (2026-12-16)
 ### Extensões (melhoram módulos existentes, sem duplicar)
-- [ ] **#25 Auditor de Segurança Pro (Cloudflare-style)** — extensão do #19: +regras AST/Regex (subprocess shell=True, os.system, pickle, yaml.load, SQL injection, path traversal) + verificador de dependências vulneráveis (requirements.txt vs lista CVE offline).
+- [x] **#25 Auditor de Segurança Pro (Cloudflare-style)** ✅
 - [ ] **#23 Princípio de Código Mínimo (Ponytail-style)** — extensão do #14 + prompt do gerador: detectar over-engineering, código morto, abstrações prematuras; regra "mínimo necessário" na geração.
 - [ ] **#24 Revisor de Design com Visão LLM (Impeccable + Hallmark)** — extensão do #21: rotear screenshot p/ modelo de visão (Gemini via fallback_manager) + regras anti-design-genérico (gradiente default, paleta roxa IA, fontes system, contraste WCAG).
 ### Orquestração

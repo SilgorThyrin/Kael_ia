@@ -148,3 +148,7 @@ Ver `git log --oneline -30`.
 ### Fase 7: Skills de Elite (16/Dez)
 - Adicionados #23 (Código Mínimo), #24 (Design Visão LLM), #25 (Segurança Pro), #26 (Pipeline Engenheiro).
 - Iniciando #25.
+
+### #25 Auditor de Segurança Pro (16/Dez)
+- +7 regras regex Python + verificador de dependências CVE offline
+- 10 testes; suíte 206 OK

@@ -102,6 +102,7 @@ def auditar_diretorio(diretorio: str) -> Dict:
         if any(parte.startswith('.') or parte in ['venv', '__pycache__'] for parte in arquivo.parts):
             continue
         todas_vulns.extend(auditar_arquivo_python(str(arquivo)))
+        todas_vulns.extend(auditar_arquivo_python_regex(str(arquivo)))
         arquivos_varridos += 1
         
     # Varredura GDScript
@@ -120,6 +121,7 @@ def auditar_diretorio(diretorio: str) -> Dict:
 
     # Ordenar por severidade
     ordem = {"critico": 0, "alto": 1, "medio": 2, "baixo": 3}
+    todas_vulns.extend(auditar_dependencias(diretorio))
     todas_vulns.sort(key=lambda x: ordem.get(x["severidade"], 9))
     
     # Resumo
@@ -133,3 +135,67 @@ def auditar_diretorio(diretorio: str) -> Dict:
         "vulnerabilidades": todas_vulns,
         "resumo": resumo
     }
+
+
+# --- #25 REGRAS PRO (regex linha a linha, Python) ---
+REGRAS_REGEX_PYTHON = [
+    {"tipo": "subprocess_shell", "padrao": r"shell\s*=\s*True", "severidade": "alto", "msg": "subprocess com shell=True permite injeção de comando."},
+    {"tipo": "os_system", "padrao": r"os\.system\s*\(", "severidade": "alto", "msg": "os.system() inseguro; prefira subprocess.run com lista."},
+    {"tipo": "pickle_loads", "padrao": r"pickle\.loads?\s*\(", "severidade": "critico", "msg": "pickle.loads() executa código arbitrário de dados não confiáveis."},
+    {"tipo": "yaml_unsafe", "padrao": r"yaml\.load\s*\([^)]*\)\s*$", "severidade": "critico", "msg": "yaml.load sem Loader=SafeLoader é inseguro."},
+    {"tipo": "sql_injection", "padrao": r"(execute|executemany)\s*\(\s*(f.|[^)]*\+|[^)]*\.format\(|[^)]*\{)", "severidade": "critico", "msg": "SQL com concatenação/format = risco de injeção. Use placeholders ? ou %s parametrizados."},
+    {"tipo": "path_traversal", "padrao": r"open\s*\([^)]*\+|os\.path\.join\([^)]*\+|\*\.\./", "severidade": "alto", "msg": "Montagem de caminho com concatenação pode permitir path traversal."},
+    {"tipo": "http_inseguro", "padrao": r"http://", "severidade": "baixo", "msg": "URL http:// (sem TLS). Prefira https://."},
+]
+
+# Lista offline de pacotes com CVEs conhecidos (simplificada, sem rede)
+DEPS_VULNERAVEIS = {
+    "requests": "<2.31.0", "pyyaml": "<6.0.1", "jinja2": "<3.1.3",
+    "flask": "<2.3.3", "urllib3": "<2.0.7", "pillow": "<10.2.0",
+}
+
+
+def auditar_arquivo_python_regex(caminho: str) -> List[Dict]:
+    """Regras PRO via regex para Python (linha a linha)."""
+    vulns = []
+    try:
+        with open(caminho, 'r', encoding='utf-8') as fh:
+            linhas = fh.readlines()
+        for i, linha in enumerate(linhas, 1):
+            s = linha.strip()
+            if s.startswith('#'):
+                continue
+            for r in REGRAS_REGEX_PYTHON:
+                if re.search(r["padrao"], linha):
+                    vulns.append({
+                        "arquivo": caminho, "linha": i, "severidade": r["severidade"],
+                        "tipo": r["tipo"], "mensagem": r["msg"],
+                        "sugestao": "Reescrever com API segura."
+                    })
+    except Exception:
+        pass
+    return vulns
+
+
+def auditar_dependencias(diretorio: str) -> List[Dict]:
+    """Verifica requirements.txt contra lista offline de CVEs conhecidos."""
+    vulns = []
+    req = Path(diretorio) / "requirements.txt"
+    if not req.exists():
+        return vulns
+    try:
+        for linha in req.read_text(encoding='utf-8').splitlines():
+            linha = linha.strip()
+            if not linha or linha.startswith('#'):
+                continue
+            nome = re.split(r'[=<>!~\[;]', linha)[0].strip().lower()
+            if nome in DEPS_VULNERAVEIS:
+                vulns.append({
+                    "arquivo": str(req), "linha": 0, "severidade": "alto",
+                    "tipo": "dep_vulneravel",
+                    "mensagem": f"'{nome}' tem CVE conhecido (fix em {DEPS_VULNERAVEIS[nome]}).",
+                    "sugestao": f"Atualizar {nome} para versão >= {DEPS_VULNERAVEIS[nome].replace('<','')}."
+                })
+    except Exception:
+        pass
+    return vulns
