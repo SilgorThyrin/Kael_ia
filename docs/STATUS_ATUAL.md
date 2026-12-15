@@ -224,3 +224,9 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - Endpoints `/documentar/docstring` e `/documentar/projeto`
 - 5 testes unitários; suíte 175 OK; boot limpo
 - Próximo: #17 Integração Git Inteligente
+
+## #17 Integração Git Inteligente - CONCLUÍDO (2026-12-15)
+- `core/git_manager.py`: commits automáticos com mensagens Conventional Commits (via LLM + diff), criação de branches de feature e geração de descrição de PR
+- Endpoints `/git/commit`, `/git/branch`, `/git/pr`
+- 4 testes unitários (com repo git temporário); suíte 179 OK; boot limpo
+- Próximo: #18 Agendador de Tarefas Longas

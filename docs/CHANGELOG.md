@@ -108,3 +108,8 @@ Ver `git log --oneline -30`.
 - `core/gerador_docs.py`: docstrings PEP 257, README, diagramas Mermaid
 - Endpoints `/documentar/docstring` e `/documentar/projeto`
 - 5 testes; suíte 175 OK
+
+### #17 Integração Git Inteligente (15/Dez)
+- `core/git_manager.py`: commits convencionais automáticos, branches feature, descrição de PR
+- Endpoints `/git/commit`, `/git/branch`, `/git/pr`
+- 4 testes; suíte 179 OK

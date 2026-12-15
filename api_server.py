@@ -1442,6 +1442,40 @@ def documentar_projeto_endpoint():
     except Exception as e:
         return jsonify({"sucesso": False, "erro": str(e)}), 500
 
+
+# --- #17 Integracao Git Inteligente ---
+@app.route('/git/commit', methods=['POST'])
+def git_commit_endpoint():
+    from flask import request, jsonify
+    from core.git_manager import commit_automatico
+    d = request.get_json(silent=True) or {}
+    arquivos = d.get('arquivos', [])
+    mensagem = d.get('mensagem', '')
+    try:
+        return jsonify(commit_automatico(arquivos, mensagem))
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
+@app.route('/git/branch', methods=['POST'])
+def git_branch_endpoint():
+    from flask import request, jsonify
+    from core.git_manager import criar_branch_feature
+    d = request.get_json(silent=True) or {}
+    nome = d.get('nome', 'nova-feature')
+    try:
+        return jsonify(criar_branch_feature(nome))
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
+@app.route('/git/pr', methods=['GET'])
+def git_pr_endpoint():
+    from flask import jsonify
+    from core.git_manager import gerar_descricao_pr
+    try:
+        return jsonify({"sucesso": True, "descricao": gerar_descricao_pr()})
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
 if __name__ == '__main__':
     
 

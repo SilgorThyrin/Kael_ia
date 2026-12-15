@@ -122,7 +122,7 @@ Ver `docs/STATUS_ATUAL.md`, `docs/CHANGELOG.md`, `docs/MAINTENANCE.md`.
 - [x] **#13 Gerador de Testes Automáticos** ✅ — gera testes unitários do código gerado e roda até passar
 - [x] **#14 Refatorador Inteligente** ✅ — detecta duplicação/funções longas/complexidade e refatora mantendo testes
 - [x] **#15 Documentação Automática** ✅ — docstrings/README/diagramas Mermaid gerados e atualizados
-- [ ] **#17 Integração Git Inteligente** — commits/branches/PRs automáticos com mensagens descritivas
+- [x] **#17 Integração Git Inteligente** ✅ — commits/branches/PRs automáticos com mensagens descritivas
 ### Extensões (aprimoram existente, não duplicam)
 - [x] **#16 Revisão Multi-Especialista** ✅ — segurança/perf/legibilidade por modelos distintos, consolidado (aprimora #7)
 - [ ] **#18 Agendador de Tarefas Longas** — background + notificações + pause/resume (aprimora autonomous)
