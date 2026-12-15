@@ -114,3 +114,21 @@ Ver `docs/STATUS_ATUAL.md`, `docs/CHANGELOG.md`, `docs/MAINTENANCE.md`.
 
 ## 🔧 Manutenção (15/Dez)
 - Groq modelos válidos; SecretsVault.obter_secret/salvar_secret; pesquisa_brave carrega; boot limpo; 133 tests OK
+
+## Fase 5 — Novas Melhorias #11–#18 (2026-12-15)
+### Novas
+- [ ] **#11 Loop Autônomo com Planejamento Multi-Passo** — decompõe objetivo em subtarefas ordenadas; gera+valida cada uma; integra código final (core/planner_multistep.py)
+- [ ] **#12 Memórias de Aprendizado** — salva {objetivo, código, nota>=8} p/ reutilizar em objetivos similares (estende #2)
+- [ ] **#13 Gerador de Testes Automáticos** — gera testes unitários do código gerado e roda até passar
+- [ ] **#14 Refatorador Inteligente** — detecta duplicação/funções longas/complexidade e refatora mantendo testes
+- [ ] **#15 Documentação Automática** — docstrings/README/diagramas Mermaid gerados e atualizados
+- [ ] **#17 Integração Git Inteligente** — commits/branches/PRs automáticos com mensagens descritivas
+### Extensões (aprimoram existente, não duplicam)
+- [ ] **#16 Revisão Multi-Especialista** — segurança/perf/legibilidade por modelos distintos, consolidado (aprimora #7)
+- [ ] **#18 Agendador de Tarefas Longas** — background + notificações + pause/resume (aprimora autonomous)
+### Ordem sugerida
+#11 → #12 → #13 (top-3) → #14 → #16 → #15 → #17 → #18
+### Duplicatas checadas (15/Dez)
+- Revisão Multi-Modelo ≠ #7 (avaliador único) → #16 extensão
+- Executor Background já existia parcialmente → #18 extensão
+- Planejamento #11 ≠ _plan_task (agente NL) → novo (decomposição de código)
