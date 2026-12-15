@@ -80,7 +80,7 @@ Ver `docs/STATUS_ATUAL.md`, `docs/CHANGELOG.md`, `docs/MAINTENANCE.md`.
 
 ## Fase 2 - Melhorias Prioritárias (2026-12-15)
 ### Alta Prioridade (Termux agora)
-- [ ] **#1 Reativar Plugin Correção Autônoma** — debug do import quebrado, Kael corrige erros sozinho
+- [x] **#1 Reativar Plugin Correção Autônoma** ✅ — debug do import quebrado, Kael corrige erros sozinho
 - [ ] **#2 Memória Vetorial (sqlite-vec)** — busca semântica real, memória de longo prazo inteligente
 - [ ] **#3 Compressão de Contexto (LLMSlim)** — reduz tokens 40-60%, economiza API cloud
 - [ ] **#4 Dashboard de Métricas** — CustomTkinter + gráficos (uso API, latência, qualidade código)

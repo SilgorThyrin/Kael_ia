@@ -112,3 +112,9 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - #10 Telemetria + Otimização (Scalene)
 
 ### Próximo Passo: #1 Correção Autônoma
+
+## #1 Correção Autônoma - CONCLUÍDO (2026-12-15)
+- Plugin `plugin_correcao_autonoma.py` reativado via registro manual no api_server.py
+- Endpoint `/corrigir_visual <caminho> <descrição>` funcionando
+- Teste real: corrigiu `return a - b` → `return a + b` via LLM cloud
+- Próximo: #2 Memória Vetorial (sqlite-vec)
