@@ -185,3 +185,9 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - 5 testes unitários (fakes p/ CI-safe)
 - Suíte 145 OK; boot limpo
 - Próximo: #12 Memórias de Aprendizado
+
+## #11 Loop Autônomo com Planejamento Multi-Passo - CONCLUÍDO (2026-12-15)
+- `core/planner_multistep.py`: decompõe objetivo em subtarefas ordenadas, gera código para cada uma, valida e consolida
+- Endpoint `/gerar_codigo_planejado` (POST: objetivo, linguagem) → retorna plano de execução + código final
+- Usa `core/gerador_dinamico.py` para cada subtarefa
+- Commit: `089bfff`
