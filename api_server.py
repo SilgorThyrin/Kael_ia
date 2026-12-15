@@ -170,6 +170,13 @@ def _kael_pensar_e_responder_com_ia(msg: str, think: bool = True, web_search: bo
             
             hist_text = "\n".join([f"{h.get('role', 'user')}: {str(h.get('content', ''))[:220]}" for h in hist_comprimido])
             sys_prompt += f"\n\nHISTÓRICO RECENTE (otimizado):\n{hist_text}"
+            
+        # Injetar Skills Relevantes
+        from core.skill_manager import get_skill_manager
+        skills_relevantes = get_skill_manager().buscar_relevantes(msg)
+        if skills_relevantes:
+            skills_text = "\n".join([f"- [{s['nome']}]: {s['instrucoes']}" for s in skills_relevantes])
+            sys_prompt += f"\n\n⚡ SKILLS ATIVAS (siga estas regras):\n{skills_text}"
     except Exception:
         pass
     if voice_mode:
@@ -1211,6 +1218,32 @@ def memoria_remover():
     try:
         ok = get_memoria().remover(mid)
         return jsonify({"sucesso": ok})
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
+
+@app.route('/skill/ensinar', methods=['POST'])
+def skill_ensinar():
+    from flask import request, jsonify
+    from core.skill_manager import get_skill_manager
+    d = request.get_json(silent=True) or {}
+    nome = d.get('nome', '').strip()
+    keywords = d.get('palavras_chave', '').strip()
+    instrucoes = d.get('instrucoes', '').strip()
+    if not nome or not instrucoes:
+        return jsonify({"sucesso": False, "erro": "nome e instrucoes obrigatorios"}), 400
+    try:
+        res = get_skill_manager().adicionar(nome, keywords, instrucoes)
+        return jsonify(res)
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
+@app.route('/skill/listar', methods=['GET'])
+def skill_listar():
+    from flask import jsonify
+    from core.skill_manager import get_skill_manager
+    try:
+        return jsonify({"sucesso": True, "skills": get_skill_manager().listar()})
     except Exception as e:
         return jsonify({"sucesso": False, "erro": str(e)}), 500
 
