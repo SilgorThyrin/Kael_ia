@@ -1618,6 +1618,22 @@ def ci_cd_release():
     except Exception as e:
         return jsonify({"sucesso": False, "erro": str(e)}), 500
 
+
+# --- #26 Pipeline Engenheiro Seniors ---
+@app.route('/pipeline_engenheiro', methods=['POST'])
+def pipeline_engenheiro_endpoint():
+    from flask import request, jsonify
+    from core.pipeline_engenheiro import pipeline_engenheiro
+    d = request.get_json(silent=True) or {}
+    codigo = d.get('codigo', '').strip()
+    arquivo = d.get('arquivo', 'codigo.py')
+    if not codigo:
+        return jsonify({"sucesso": False, "erro": "codigo obrigatorio"}), 400
+    try:
+        return jsonify(pipeline_engenheiro(codigo, arquivo=arquivo))
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
 if __name__ == '__main__':
     
 

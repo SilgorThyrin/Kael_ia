@@ -149,7 +149,7 @@ Ver `docs/STATUS_ATUAL.md`, `docs/CHANGELOG.md`, `docs/MAINTENANCE.md`.
 - [x] **#23 Princípio de Código Mínimo (Ponytail-style)** ✅
 - [x] **#24 Revisor de Design com Visão LLM (Impeccable + Hallmark)** ✅
 ### Orquestração
-- [ ] **#26 Pipeline Engenheiro Sênior (Matt Pocock)** — orquestra #13+#14+#16+#17+#22 num único comando /pipeline_engenheiro (gerar→testar→revisar→refatorar→commitar).
+- [x] **#26 Pipeline Engenheiro Sênior (Matt Pocock)** ✅
 ### Ordem de Execução
 #25 (segurança, alto impacto) → #23 (minimalismo) → #24 (visão LLM) → #26 (orquestrador)
 ### Duplicatas checadas (16/Dez)
