@@ -70,3 +70,9 @@ Ver `git log --oneline -30`.
 - fix SecretsVault: obter_secret/salvar_secret (resolve erro de boot do pesquisa_brave)
 - test_secrets_vault.py (round-trip + default), guardado por cryptography
 - Boot limpo; suíte 133 OK
+
+### #6 RAG por chunks (15/Dez)
+- core/rag_chunks.py: chunking por função/bloco (.py/.gd/.lua) + RAGChunks(RAGLocal) aditivo
+- buscar_chunks: prefix match + sanitização + bm25 → arquivo:símbolo:linhas
+- Endpoints /rag/indexar, /rag/buscar; 7 testes; suíte 140 OK
+- Prova: Ecos_de_Aethelgard 13 chunks; "montar" → MountService:Montar 106-138

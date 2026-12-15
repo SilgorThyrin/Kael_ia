@@ -169,3 +169,11 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - SecretsVault: obter_secret + salvar_secret (store cifrado .kael_keys/secrets.json + fallback config/env) → plugin pesquisa_brave volta a carregar; erro de boot extinto
 - Boot LIMPO; suíte 133 OK; VAULT round-trip OK; plugin import OK
 - skill_manager: API antiga (manifesto/capabilities) é dead code (não chamada em produção) — mantida API nova, não restaurada (risco/zero ganho)
+
+## #6 RAG Local Aprimorado - CONCLUÍDO (2026-12-15)
+- core/rag_chunks.py: chunk_codigo() por função/bloco (Python def/class, GDScript func, Lua function…end respeitando end aninhado) + RAGChunks(RAGLocal) ADITIVO (tabela chunks; rag_local.py intacto)
+- buscar_chunks: sanitização (#9) + prefix match (mount* → mountservice) + bm25 → arquivo:símbolo:faixa de linhas + trecho exato
+- Endpoints /rag/indexar, /rag/buscar
+- Prova real: Ecos_de_Aethelgard → 2 arquivos, 13 chunks; "montar" → MountService:Montar (106-138) com corpo completo
+- 7 testes novos; suíte 140 OK; boot limpo
+- Roadmap Termux completo (#1–#7). Restam #8/#9 (PC) e #10 (parcial sem GPU)

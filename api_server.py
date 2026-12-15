@@ -1247,6 +1247,41 @@ def skill_listar():
     except Exception as e:
         return jsonify({"sucesso": False, "erro": str(e)}), 500
 
+
+# --- RAG por chunks (#6) ---
+_rag_chunks = None
+def _get_rag_chunks():
+    global _rag_chunks
+    if _rag_chunks is None:
+        from core.rag_chunks import RAGChunks
+        _rag_chunks = RAGChunks()
+    return _rag_chunks
+
+@app.route('/rag/indexar', methods=['POST'])
+def rag_indexar():
+    from flask import request, jsonify
+    import os
+    d = request.get_json(silent=True) or {}
+    diretorio = d.get('diretorio') or os.path.expanduser('~/Projetos/Ecos_de_Aethelgard')
+    try:
+        stats = _get_rag_chunks().indexar_projeto_chunks(diretorio)
+        return jsonify({"sucesso": True, **stats})
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
+@app.route('/rag/buscar', methods=['POST'])
+def rag_buscar():
+    from flask import request, jsonify
+    d = request.get_json(silent=True) or {}
+    query = d.get('query', '').strip()
+    if not query:
+        return jsonify({"sucesso": False, "erro": "query obrigatoria"}), 400
+    try:
+        res = _get_rag_chunks().buscar_chunks(query, d.get('top_k', 5))
+        return jsonify({"sucesso": True, "resultados": res})
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
 if __name__ == '__main__':
     
 
