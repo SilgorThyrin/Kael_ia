@@ -182,3 +182,10 @@ Ver `git log --oneline -30`.
 - Falha de verificação → subtarefa `needs_review` + task `paused` (não mais `completed` silencioso)
 - **6 tests novos** em `tests/test_verifier.py`
 - **228 tests OK** (222 → 228)
+
+### Tool Guardrails + Failure Budget (15/Dez)
+- **`core/tool_guard.py`**: `validar_subtask()` (bloqueia rm -rf, sudo, /system/, .., format, diskpart, chmod 777) + `parse_result()` (diferencia falha retryable de negada/vague_success)
+- **`autonomous_engine.py`**: pre-execution guard + failure budget (3 falhas consecutivas → pause; negada → pause imediato)
+- **8 tests novos** em `tests/test_tool_guard.py`
+- Mock do `test_autonomous_engine` ajustado (`"ok"` → `"Diretório criado com sucesso"` — `parse_result` corretamente flagra respostas <15 chars como vague_success)
+- **236 tests OK** (228 → 236)

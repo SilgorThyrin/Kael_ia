@@ -111,3 +111,8 @@ Body: message
 - `core/verifier.py` — `verificar_codigo_sandbox(caminho, linguagem="auto")` → `{verified, checks, motivo, linguagem}`
 - `autonomous_engine`: `_snapshot_code_files()` (mtime de .py/.gd/.lua/.luau/.cs), `_verificar_resultado(subtask, snap_antes)`
 - Hook: antes de `_set_subtask_status(..., "completed")` — se `verified=False` → `needs_review` + `paused`
+
+
+### Tool Guardrails + Failure Budget (15/Dez)
+- `core/tool_guard.py` — `validar_subtask()` (10 padrões bloqueados + 5 paths proibidos + path traversal) e `parse_result()` (13 markers)
+- `autonomous_engine`: pre-execution guard antes de `_set_subtask_status(running)`; failure budget no `_run_loop` (3 consecutivas → pause)

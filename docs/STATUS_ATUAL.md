@@ -3,6 +3,15 @@
 
 
 
+## 🥈 Tool Guardrails + Failure Budget (15/Dez — commit 1ccc1a3)
+- `core/tool_guard.py` — bloqueio pré-execução (`rm -rf`, `sudo`, `/system/`, `..`, `format`, `diskpart`)
+- `parse_result()` — diferencia falha retryable vs negada vs vague_success (<15 chars)
+- Failure budget: 3 falhas consecutivas → pause; aprovação negada → pause imediato
+- **236 tests OK** (8 novos)
+
+---
+
+
 ## 🥇 Verify-First (15/Dez/2026 — commit 72ad54e)
 - `core/verifier.py` — verificação independente (sem LLM) de arquivos modificados
 - Hook no `autonomous_engine._run_loop`: snapshot mtime → verifica → só então `completed`
