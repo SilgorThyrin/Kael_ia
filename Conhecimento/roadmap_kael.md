@@ -82,7 +82,7 @@ Ver `docs/STATUS_ATUAL.md`, `docs/CHANGELOG.md`, `docs/MAINTENANCE.md`.
 ### Alta Prioridade (Termux agora)
 - [x] **#1 Reativar Plugin Correção Autônoma** ✅ — debug do import quebrado, Kael corrige erros sozinho
 - [x] **#2 Memória Vetorial (TF-IDF + FTS5)** ✅ — busca semântica real, memória de longo prazo inteligente
-- [ ] **#3 Compressão de Contexto (LLMSlim)** — reduz tokens 40-60%, economiza API cloud
+- [x] **#3 Compressão de Contexto (LLMSlim)** ✅ — reduz tokens 40-60%, economiza API cloud
 - [x] **#4 Dashboard de Métricas (CustomTkinter)** ✅ — CustomTkinter + gráficos (uso API, latência, qualidade código)
 
 ### Média Prioridade

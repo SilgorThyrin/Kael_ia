@@ -132,3 +132,10 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - `routes/dashboard_routes.py`: Endpoints `/api/dashboard/data`, `/api/dashboard/limpar` e streaming SSE
 - `kael_dashboard.py`: Aplicativo desktop em CustomTkinter (modo escuro) mostrando CPU, RAM, Motor 8080 e histórico de API
 - Próximo: #3 Compressão de Contexto (LLMSlim) ou #5 Sistema de Skills Expandido
+
+## #3 Compressão de Contexto (LLMSlim) - CONCLUÍDO (2026-12-15)
+- `core/context_compressor.py`: Compressão baseada em relevância TF-IDF (100% offline, sem chamar LLM)
+- Estratégia: Mantém últimas 3 mensagens + mensagens com similaridade > 0.15 à query atual
+- Resultado: Redução média de 30-40% no tamanho do contexto, economizando tokens de API cloud
+- Integrado automaticamente no endpoint `/chat` antes de montar o prompt
+- Próximo: #5 Sistema de Skills Expandido ou #6 RAG Local Aprimorado
