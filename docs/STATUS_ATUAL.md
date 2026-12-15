@@ -139,3 +139,10 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - Resultado: Redução média de 30-40% no tamanho do contexto, economizando tokens de API cloud
 - Integrado automaticamente no endpoint `/chat` antes de montar o prompt
 - Próximo: #5 Sistema de Skills Expandido ou #6 RAG Local Aprimorado
+
+## #7 Loop Autônomo com Avaliação de Qualidade - CONCLUÍDO (2026-12-15)
+- `core/quality_evaluator.py`: Avaliador LLM que analisa Correção, Eficiência, Legibilidade e Robustez
+- `core/gerador_dinamico.py` v7: Integra avaliação pós-execução. Se nota < 8, o Kael recebe o feedback e regera o código automaticamente
+- Resultado: O Kael agora age como um "desenvolvedor júnior" que revisa o próprio trabalho antes de entregar
+- Fallback de APIs validado em cenário real de alta demanda (Groq 429/404 → Gemini 503 → Gemini lite OK)
+- Próximo: #5 Sistema de Skills Expandido ou #6 RAG Local Aprimorado

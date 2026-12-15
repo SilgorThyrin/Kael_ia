@@ -88,7 +88,7 @@ Ver `docs/STATUS_ATUAL.md`, `docs/CHANGELOG.md`, `docs/MAINTENANCE.md`.
 ### Média Prioridade
 - [ ] **#5 Sistema de Skills Expandido** — Kael aprende novas capacidades dinamicamente
 - [ ] **#6 RAG Local Aprimorado** — embeddings locais para busca mais precisa
-- [ ] **#7 Loop Autônomo com Avaliação de Qualidade** — nota 0-10, decide se continua ou para
+- [x] **#7 Loop Autônomo com Avaliação de Qualidade (Nota 0-10)** ✅ — nota 0-10, decide se continua ou para
 
 ### Baixa Prioridade (precisa PC ou mais tempo)
 - [ ] **#8 Godot-Python Bridge** — valida GDScript no Godot headless (PC Windows)

@@ -1,9 +1,9 @@
-"""Gerador dinâmico v6: cloud-first + validação + loop de feedback real."""
+"""Gerador dinâmico v7: cloud-first + validação + execução real + avaliação de qualidade."""
 import re
-import difflib
 from core.fallback_manager import gerar_resposta_cloud
 from core.validador_codigo import validar
 from core.executor_sandbox import executar_codigo
+from core.quality_evaluator import avaliar_qualidade
 
 REGRAS = {
     "gdscript": {
@@ -44,17 +44,6 @@ def _extrair_codigo(texto: str) -> str:
     return texto
 
 def gerar_codigo_llm(objetivo: str, linguagem: str = "python", max_tentativas: int = 3) -> dict:
-    """
-    Gera código via LLM cloud-first com validação e loop de feedback real.
-    
-    Args:
-        objetivo: Descrição do que o código deve fazer
-        linguagem: python, gdscript, ou lua
-        max_tentativas: Máximo de tentativas com feedback
-    
-    Returns:
-        {"sucesso": bool, "codigo": str, "linguagem": str, "origem": str, "tentativas": int, "historico": list}
-    """
     regras = REGRAS.get(linguagem, REGRAS["python"])
     
     prompt = f"""Gere código {linguagem} para: {objetivo}
@@ -71,28 +60,38 @@ Responda APENAS com o código, sem explicações."""
     
     for tentativa in range(max_tentativas):
         try:
-            # Gera código via cloud
             codigo_bruto = gerar_resposta_cloud(prompt)
             codigo = _extrair_codigo(codigo_bruto)
             
-            # Validação estática
+            # 1. Validação estática
             validacao = validar(codigo, linguagem)
             if not validacao["sucesso"]:
                 erro_msg = f"Validação estática falhou: {validacao['erro']}"
-                historico.append({"tentativa": tentativa + 1, "erro": erro_msg, "codigo": codigo[:200]})
-                prompt += f"\n\nErro na tentativa {tentativa + 1}: {erro_msg}. Corrija."
+                historico.append({"tentativa": tentativa + 1, "tipo": "sintaxe", "erro": erro_msg})
+                prompt += f"\n\nErro de sintaxe na tentativa {tentativa + 1}: {erro_msg}. Corrija."
                 continue
             
-            # Loop de feedback real (só para Python)
+            # 2. Loop de feedback real (só para Python)
+            execucao = {"sucesso": True, "output": ""}
             if linguagem == "python":
                 execucao = executar_codigo(codigo, timeout=10)
                 if not execucao["sucesso"]:
                     erro_msg = f"Erro de runtime: {execucao['erro']}"
-                    historico.append({"tentativa": tentativa + 1, "erro": erro_msg, "codigo": codigo[:200]})
-                    prompt += f"\n\nErro na tentativa {tentativa + 1}: {erro_msg}. Corrija."
+                    historico.append({"tentativa": tentativa + 1, "tipo": "runtime", "erro": erro_msg})
+                    prompt += f"\n\nErro de execução na tentativa {tentativa + 1}: {erro_msg}. Corrija."
+                    continue
+            
+            # 3. Avaliação de Qualidade (se passou na execução)
+            if linguagem == "python" and execucao["sucesso"]:
+                avaliacao = avaliar_qualidade(objetivo, codigo, execucao["output"], linguagem)
+                
+                if avaliacao["nota"] < 8:
+                    erro_msg = f"Qualidade baixa (Nota {avaliacao['nota']}/10). Justificativa: {avaliacao['justificativa']}. Sugestão: {avaliacao['sugestao_melhoria']}"
+                    historico.append({"tentativa": tentativa + 1, "tipo": "qualidade", "erro": erro_msg})
+                    prompt += f"\n\nAvaliação de Qualidade na tentativa {tentativa + 1}: {erro_msg}. Melhore o código para atingir nota 10."
                     continue
                 
-                # Sucesso total
+                # Sucesso total com alta qualidade
                 return {
                     "sucesso": True,
                     "codigo": codigo,
@@ -100,10 +99,11 @@ Responda APENAS com o código, sem explicações."""
                     "origem": "cloud",
                     "tentativas": tentativa + 1,
                     "historico": historico,
-                    "output": execucao["output"]
+                    "output": execucao["output"],
+                    "avaliacao_qualidade": avaliacao
                 }
             else:
-                # GDScript/Lua: só validação estática
+                # GDScript/Lua: só validação estática (sem avaliação de qualidade por enquanto)
                 return {
                     "sucesso": True,
                     "codigo": codigo,
