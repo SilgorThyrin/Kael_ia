@@ -195,3 +195,12 @@ Ver `git log --oneline -30`.
 - Hook em `kael_search.py` (fallback = RAG local puro) — **nota: kael_search tem import quebrado pré-existente**
 - **9 tests** em `tests/test_hybrid_rag.py`
 - **245 tests OK** (236 → 245)
+
+### Fix kael_search (15/Dez)
+- **`core/kael_search.py`**: 4 fixes pré-existentes
+  - `RagScraper` → `RAGScraper` (rename do refactor)
+  - `rag_scraper.search()` → `rag_scraper.buscar_contexto()` (método real)
+  - `rag_scraper.index_document()` → `rag_scraper.rag.indexar_arquivo()` (delegar ao RAGLocal)
+- **Hook Hybrid RAG agora ATIVO** (não era dead code)
+- Import `from core.kael_search import KaelSearch` funcional
+- **245 tests OK**

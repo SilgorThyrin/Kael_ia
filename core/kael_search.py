@@ -5,7 +5,7 @@ Combina RAG local + Web scraping + APIs cloud
 import json
 from datetime import datetime
 from core.web_scraper import WebScraper
-from core.rag_scraper import RagScraper
+from core.rag_scraper import RAGScraper
 from core.reasoning import ReasoningEngine
 
 class KaelSearch:
@@ -13,7 +13,7 @@ class KaelSearch:
     
     def __init__(self, db_path="data/kael_memory.db"):
         self.web_scraper = WebScraper()
-        self.rag_scraper = RagScraper(db_path)
+        self.rag_scraper = RAGScraper(db_path)
         self.reasoning = ReasoningEngine(db_path)
         self.db_path = db_path
         
@@ -54,7 +54,7 @@ class KaelSearch:
 
         # 1b. Fallback: RAG local puro (código original)
         print(f"🔍 Buscando no RAG local (fallback): {query}")
-        local_results = self.rag_scraper.search(query, top_k=max_results)
+        local_results = self.rag_scraper.buscar_contexto(query, top_k=max_results)
         
         if local_results and len(local_results) > 0:
             resultado["sources"] = [{"type": "local", "content": r} for r in local_results]
@@ -132,7 +132,7 @@ class KaelSearch:
                     # Criar documento markdown simplificado
                     markdown = f"# {title}\n\nFonte: {url}\n\nQuery: {query}"
                     doc_id = f"web_{hash(url) % 100000}"
-                    self.rag_scraper.index_document(doc_id, markdown)
+                    self.rag_scraper.rag.indexar_arquivo(doc_id, markdown)
             print("💾 Resultados da web indexados no RAG")
         except Exception as e:
             print(f"⚠️ Erro ao indexar web results: {e}")

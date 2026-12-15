@@ -3,6 +3,14 @@
 
 
 
+## 🔧 Fix kael_search (15/Dez)
+- 4 imports/chamadas quebradas corrigidas (`RAGScraper`, `buscar_contexto`, `rag.indexar_arquivo`)
+- Hybrid RAG agora ativo de verdade (não mais dead code)
+- `from core.kael_search import KaelSearch` funcional
+
+---
+
+
 ## 🥉 Hybrid RAG (15/Dez — commit d45bb2e)
 - `core/hybrid_rag.py` — RRF (k=60) funde FTS5 + TF-IDF
 - Hook em `kael_search.py` (fallback = RAG puro)
