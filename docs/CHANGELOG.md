@@ -174,3 +174,11 @@ Ver `git log --oneline -30`.
 - Endpoint `/pipeline_engenheiro`
 - 4 testes; suíte 222 OK
 - **FASE 7 100% CONCLUÍDA** 🎉
+
+### Verify-First (15/Dez)
+- **`core/verifier.py`**: verificação independente sem LLM (`verificar_codigo_sandbox`)
+  - checa existência, conteúdo ≥10 chars, sintaxe (Python via ast, GDScript/Luau via code_critic)
+- **`autonomous_engine.py`**: `_snapshot_code_files()` + `_verificar_resultado()` + hook no `_run_loop`
+- Falha de verificação → subtarefa `needs_review` + task `paused` (não mais `completed` silencioso)
+- **6 tests novos** em `tests/test_verifier.py`
+- **228 tests OK** (222 → 228)

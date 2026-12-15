@@ -105,3 +105,9 @@ Body: message
 - `eh_falso_positivo()` — filtro aplicado em `auditar_diretorio()`.
 - Endpoint `/auditar_seguranca` (POST) em `api_server.py`.
 - Resultado atual: **0 vulnerabilidades** em 116 arquivos.
+
+
+### Verify-First (15/Dez)
+- `core/verifier.py` — `verificar_codigo_sandbox(caminho, linguagem="auto")` → `{verified, checks, motivo, linguagem}`
+- `autonomous_engine`: `_snapshot_code_files()` (mtime de .py/.gd/.lua/.luau/.cs), `_verificar_resultado(subtask, snap_antes)`
+- Hook: antes de `_set_subtask_status(..., "completed")` — se `verified=False` → `needs_review` + `paused`

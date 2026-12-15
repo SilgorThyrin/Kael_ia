@@ -3,6 +3,15 @@
 
 
 
+## 🥇 Verify-First (15/Dez/2026 — commit 72ad54e)
+- `core/verifier.py` — verificação independente (sem LLM) de arquivos modificados
+- Hook no `autonomous_engine._run_loop`: snapshot mtime → verifica → só então `completed`
+- Falha → `needs_review` + task `paused` com motivo
+- **228 tests OK** (6 novos)
+
+---
+
+
 ## 🛡️ Auditoria de Segurança (15/Dez/2026)
 - **0 vulnerabilidades** em 116 arquivos do `core/` (era 23 antes)
 - `core/security_auditor.py`: AST + regex + deps + whitelist documentada
