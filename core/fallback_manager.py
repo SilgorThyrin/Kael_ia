@@ -5,7 +5,7 @@ from core.api_manager import _load
 from core.metricas_api import get_metricas
 
 MODELOS_FALLBACK = {
-    "groq": ["qwen/qwen3.8-27b", "llama-3.3-70b-versatile", "mixtral-8x7b-32768"],
+    "groq": ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"],
     "gemini": ["gemini-3.5-flash", "gemini-3.6-flash", "gemini-4-hydrogen", "gemini-flash-lite-latest"],
     "nvidia": ["mistralai/mistral-large-4-1t-a52b", "nvidia/nemotron-3-ultra-550b-a55b", "minimaxai/minimax-m3.1-flash"],
     "apinex": ["free/deepseek-v4.1-flash", "deepseek-chat"],

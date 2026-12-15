@@ -163,3 +163,9 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - Boot confirmado no Termux: "[OK] Compressor de contexto carregado"
 - SkillManager antigo (manifesto/capabilities) não é chamado em produção; API nova mantida. set_enabled do cmd_plugin é do plugin_manager (intacto)
 - Próximo: #6 RAG Local Aprimorado
+
+## Manutenção: defeitos corrigidos (2026-12-15)
+- Groq: modelos mortos (llama-3.3-70b-versatile 404, mixtral-8x7b-32768 400) → válidos (qwen/qwen3.8-27b, openai/gpt-oss-120b, openai/gpt-oss-20b), confirmados via /models
+- SecretsVault: obter_secret + salvar_secret (store cifrado .kael_keys/secrets.json + fallback config/env) → plugin pesquisa_brave volta a carregar; erro de boot extinto
+- Boot LIMPO; suíte 133 OK; VAULT round-trip OK; plugin import OK
+- skill_manager: API antiga (manifesto/capabilities) é dead code (não chamada em produção) — mantida API nova, não restaurada (risco/zero ganho)

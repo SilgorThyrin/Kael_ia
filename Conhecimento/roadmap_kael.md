@@ -111,3 +111,6 @@ Ver `docs/STATUS_ATUAL.md`, `docs/CHANGELOG.md`, `docs/MAINTENANCE.md`.
 
 ## 🧪 CI (15/Dez)
 - 128 tests OK (commit `1d2bc70`)
+
+## 🔧 Manutenção (15/Dez)
+- Groq modelos válidos; SecretsVault.obter_secret/salvar_secret; pesquisa_brave carrega; boot limpo; 133 tests OK

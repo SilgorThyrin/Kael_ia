@@ -1,4 +1,6 @@
 import os
+import base64
+import json
 from cryptography.hazmat.primitives.asymmetric import rsa, padding
 from cryptography.hazmat.primitives import serialization, hashes
 
@@ -40,5 +42,47 @@ class SecretsVault:
             ciphertext,
             padding.OAEP(mgf=padding.MGF1(algorithm=hashes.SHA256()), algorithm=hashes.SHA256(), label=None)
         ).decode('utf-8')
+
+
+    def _secrets_path(self):
+        return os.path.join(self.key_dir, "secrets.json")
+
+    def _load_secrets(self):
+        try:
+            with open(self._secrets_path(), encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            return {}
+
+    def salvar_secret(self, service, key, value):
+        data = self._load_secrets()
+        data.setdefault(service, {})[key] = base64.b64encode(self.encrypt(value)).decode("ascii")
+        with open(self._secrets_path(), "w", encoding="utf-8") as f:
+            json.dump(data, f)
+        try:
+            os.chmod(self._secrets_path(), 0o600)
+        except Exception:
+            pass
+
+    def obter_secret(self, service, key, default=None):
+        data = self._load_secrets()
+        enc = data.get(service, {}).get(key)
+        if enc:
+            try:
+                return self.decrypt(base64.b64decode(enc))
+            except Exception:
+                pass
+        for path in ("data/secrets.json", "config_apis.json"):
+            try:
+                with open(path, encoding="utf-8") as f:
+                    d = json.load(f)
+            except Exception:
+                continue
+            if isinstance(d, dict):
+                svc = d.get(service) or d.get("providers", {}).get(service)
+                if isinstance(svc, dict) and key in svc:
+                    return svc[key]
+        return default
+
 
 vault = SecretsVault()

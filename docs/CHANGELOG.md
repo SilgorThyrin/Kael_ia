@@ -64,3 +64,9 @@ Ver `git log --oneline -30`.
 - test_context_compressor_class.py recuperado → 131 tests OK (era 128)
 - Boot sem AVISO de compressor (confirmado no Termux)
 - #5 Skills dinâmicas concluído (store + endpoints + injeção no chat)
+
+### Manutenção (15/Dez)
+- fix Groq: modelos mortos → válidos (gpt-oss-120b/20b)
+- fix SecretsVault: obter_secret/salvar_secret (resolve erro de boot do pesquisa_brave)
+- test_secrets_vault.py (round-trip + default), guardado por cryptography
+- Boot limpo; suíte 133 OK
