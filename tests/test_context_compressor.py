@@ -4,34 +4,52 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from core.context_compressor import ContextCompressor
+from core.context_compressor import comprimir_historico, estatisticas_compressao
 
 
 class ContextCompressorTests(unittest.TestCase):
-    def test_build_context_stays_within_limit_and_preserves_current_message(self):
-        compressor = ContextCompressor(max_chars=120)
+    def test_historico_curto_retorna_inalterado(self):
+        hist = [{"role": "user", "content": "oi"}]
+        out = comprimir_historico(hist, "qualquer coisa", max_mensagens=10)
+        self.assertEqual(out, hist)
 
-        result = compressor.build_context(
-            user_message="current request",
-            history=[{"role": "user", "content": "old " * 100}],
-            memories=[{"category": "project", "content": "memory " * 100}],
-            system_prompt="system",
-        )
+    def test_historico_vazio_retorna_vazio(self):
+        self.assertEqual(comprimir_historico([], "query"), [])
 
-        self.assertLessEqual(len(result), 120)
-        self.assertIn("=== SISTEMA ===\nsystem", result)
-        self.assertIn("Usuário: current request", result)
+    def test_mantem_ultimas_tres_sempre(self):
+        hist = [{"role": "user", "content": f"msg {i}"} for i in range(10)]
+        out = comprimir_historico(hist, "zzz_sem_match_zzz", max_mensagens=10)
+        self.assertGreaterEqual(len(out), 3)
+        self.assertIn(hist[-1], out)
+        self.assertIn(hist[-2], out)
+        self.assertIn(hist[-3], out)
 
-    def test_oversized_mandatory_context_fails_explicitly(self):
-        compressor = ContextCompressor(max_chars=20)
+    def test_preserva_mensagem_relevante(self):
+        hist = [
+            {"role": "user", "content": "como criar inimigo em godot com ia"},
+            {"role": "assistant", "content": "use CharacterBody2D e uma maquina de estados"},
+        ] + [{"role": "user", "content": f"ruido {i}"} for i in range(10)]
+        out = comprimir_historico(hist, "godot inimigo ia", max_mensagens=10)
+        self.assertIn(hist[0], out)
 
-        with self.assertRaisesRegex(ValueError, "excedem o limite"):
-            compressor.build_context("request", [], [], system_prompt="system")
+    def test_respeita_max_mensagens(self):
+        hist = [{"role": "user", "content": f"msg {i}"} for i in range(20)]
+        out = comprimir_historico(hist, "msg 5", max_mensagens=5)
+        self.assertLessEqual(len(out), 5)
 
-    def test_compress_never_adds_truncation_marker_past_limit(self):
-        compressor = ContextCompressor(max_chars=8)
+    def test_estatisticas_compressao_basicas(self):
+        orig = [{"role": "user", "content": "a" * 100}]
+        comp = []
+        stats = estatisticas_compressao(orig, comp)
+        self.assertEqual(stats["mensagens_originais"], 1)
+        self.assertEqual(stats["mensagens_comprimidas"], 0)
+        self.assertEqual(stats["mensagens_removidas"], 1)
+        self.assertEqual(stats["reducao_percentual"], 100.0)
 
-        self.assertEqual(len(compressor.compress("long content")), 8)
+    def test_estatisticas_compressao_vazio(self):
+        stats = estatisticas_compressao([], [])
+        self.assertEqual(stats["reducao_percentual"], 0.0)
+        self.assertEqual(stats["mensagens_removidas"], 0)
 
 
 if __name__ == "__main__":
