@@ -1200,3 +1200,15 @@ def gerar_cli():
             "sucesso": False,
             "erro": f"Erro interno: {str(e)}"
         }), 500
+
+# --- Plugin Correção Autônoma (registro manual) ---
+try:
+    from plugins.plugin_correcao_autonoma import handler as correcao_handler
+    registry.commands["/corrigir_visual"] = {
+        "handler": lambda ctx, args, flags: correcao_handler("/corrigir_visual", args),
+        "description": "Corrige arquivo de código via LLM",
+        "usage": "/corrigir_visual <caminho> <descrição do problema>"
+    }
+    print("[OK] Plugin Correção Autônoma registrado: /corrigir_visual")
+except Exception as e:
+    print(f"[AVISO] Plugin Correção Autônoma falhou: {e}")
