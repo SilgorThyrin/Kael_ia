@@ -154,3 +154,13 @@ Ver `docs/STATUS_ATUAL.md`, `docs/CHANGELOG.md`, `docs/MAINTENANCE.md`.
 #25 (segurança, alto impacto) → #23 (minimalismo) → #24 (visão LLM) → #26 (orquestrador)
 ### Duplicatas checadas (16/Dez)
 - #25 ≠ #19 (adiciona regras + deps) | #23 ≠ #14 (adiciona minimalismo) | #24 ≠ #21 (adiciona visão LLM real) | #26 = orquestrador dos existentes
+
+
+## 🛡️ SEGURANÇA — 15/Dez/2026
+- ✅ `core/security_auditor.py`: auditor interno (AST + regex + dependências)
+- ✅ Whitelist `FALSOS_POSITIVOS_KAEL` (auto-referência, loopback, sanitização)
+- ✅ **0 vulnerabilidades** em 116 arquivos do `core/` (era 23)
+- ✅ 4 fixes SQL/DDL (sem f-string)
+- ✅ **222 tests OK**
+
+Próximo: Fase 2 item 1 — Godot-Python Bridge

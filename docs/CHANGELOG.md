@@ -8,6 +8,14 @@ Histórico de mudanças por data.
 - `test_skill_manager.py` reescrito para API atual (`adicionar/remover/buscar_relevantes/listar`) — 6 casos
 - Removido `corrigir_imports.py` (script obsoleto)
 
+### Segurança (15/Dez)
+- **`core/security_auditor.py`**: auditor de segurança interno (AST + regex + deps).
+- **FALSOS_POSITIVOS_KAEL**: whitelist com 12 arquivos e tipos documentados (auto-referência de regras, loopback, sanitização).
+- **`eh_falso_positivo()`** filtra em `auditar_diretorio()`.
+- **Fixes**: `reasoning.py` (parâmetro SQL), `sandbox_executor.py` (sem f-string), `autonomous_engine.py` (DDL sem f-string).
+- **Auditoria final**: 23 → **0 vulnerabilidades** (116 arquivos).
+- **222 tests OK** (zero regressão).
+
 ## 14/Dez/2026
 
 ### Fixes

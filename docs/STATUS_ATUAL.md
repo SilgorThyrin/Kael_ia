@@ -3,6 +3,15 @@
 
 
 
+## 🛡️ Auditoria de Segurança (15/Dez/2026)
+- **0 vulnerabilidades** em 116 arquivos do `core/` (era 23 antes)
+- `core/security_auditor.py`: AST + regex + deps + whitelist documentada
+- **222 tests OK** (zero regressão)
+- 4 fixes aplicados: `reasoning.py`, `sandbox_executor.py`, `autonomous_engine.py`, `security_auditor.py`
+
+---
+
+
 ## 🧪 CI Verde (15/Dez/2026)
 - **128 tests OK** (unittest discover)
 - `test_context_compressor` + `test_skill_manager` reescritos para API atual

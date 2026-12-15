@@ -98,3 +98,10 @@ Body: message
 - Retry com prompt estrito se falhar; fallback final = 1 subtarefa = descrição
 - `add_idea` + `_save_ideas`: dedup por `(genero, ideia)`; `used_by_tasks` rastreia por task_id
 - `_save_ideas`: retorna OK/falha no log (não mais `except: pass`)
+
+### Auditor de Segurança (15/Dez)
+- `core/security_auditor.py` — audit de AST (`auditar_arquivo_python`), regex (`auditar_arquivo_python_regex`, `auditar_arquivo_regex`) e dependências (`auditar_dependencias`).
+- `FALSOS_POSITIVOS_KAEL` — whitelist por arquivo/tipo (auto-referência de regras regex, loopback `localhost`/`127.0.0.1`, sanitização por `re.sub`).
+- `eh_falso_positivo()` — filtro aplicado em `auditar_diretorio()`.
+- Endpoint `/auditar_seguranca` (POST) em `api_server.py`.
+- Resultado atual: **0 vulnerabilidades** em 116 arquivos.
