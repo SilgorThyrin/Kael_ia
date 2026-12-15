@@ -113,3 +113,9 @@ Ver `git log --oneline -30`.
 - `core/git_manager.py`: commits convencionais automáticos, branches feature, descrição de PR
 - Endpoints `/git/commit`, `/git/branch`, `/git/pr`
 - 4 testes; suíte 179 OK
+
+### #18 Agendador de Tarefas Longas (15/Dez) - FINAL DO ROADMAP TERMUX
+- `core/task_scheduler.py`: fila persistente, worker em background, pause/resume/cancel, notificações
+- Endpoints `/tarefas/agendar`, `/tarefas/listar`, `/tarefas/<acao>`
+- 4 testes; suíte 183 OK
+- **ROADMAP TERMUX (#1-#18) 100% CONCLUÍDO** 🎉

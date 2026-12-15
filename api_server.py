@@ -1476,6 +1476,52 @@ def git_pr_endpoint():
     except Exception as e:
         return jsonify({"sucesso": False, "erro": str(e)}), 500
 
+
+# --- #18 Agendador de Tarefas Longas ---
+@app.route('/tarefas/agendar', methods=['POST'])
+def tarefas_agendar():
+    from flask import request, jsonify
+    from core.task_scheduler import get_scheduler
+    d = request.get_json(silent=True) or {}
+    desc = d.get('descricao', '').strip()
+    cmd = d.get('comando', '').strip()
+    delay = d.get('delay_segundos', 0)
+    if not desc or not cmd:
+        return jsonify({"sucesso": False, "erro": "descricao e comando obrigatorios"}), 400
+    try:
+        return jsonify(get_scheduler().agendar(desc, cmd, delay))
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
+@app.route('/tarefas/listar', methods=['GET'])
+def tarefas_listar():
+    from flask import request, jsonify
+    from core.task_scheduler import get_scheduler
+    status = request.args.get('status')
+    try:
+        return jsonify({"sucesso": True, "tarefas": get_scheduler().listar(status)})
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
+@app.route('/tarefas/<acao>', methods=['POST'])
+def tarefas_acao(acao):
+    from flask import request, jsonify
+    from core.task_scheduler import get_scheduler
+    d = request.get_json(silent=True) or {}
+    task_id = d.get('task_id', '').strip()
+    if not task_id:
+        return jsonify({"sucesso": False, "erro": "task_id obrigatorio"}), 400
+    try:
+        if acao == 'pausar':
+            return jsonify(get_scheduler().pausar(task_id))
+        elif acao == 'retomar':
+            return jsonify(get_scheduler().retomar(task_id))
+        elif acao == 'cancelar':
+            return jsonify(get_scheduler().cancelar(task_id))
+        return jsonify({"sucesso": False, "erro": "acao invalida"}), 400
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
 if __name__ == '__main__':
     
 

@@ -230,3 +230,8 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - Endpoints `/git/commit`, `/git/branch`, `/git/pr`
 - 4 testes unitários (com repo git temporário); suíte 179 OK; boot limpo
 - Próximo: #18 Agendador de Tarefas Longas
+
+## 🏆 ROADMAP TERMUX 100% CONCLUÍDO (2026-12-15)
+- **#1 a #18** implementados, testados e documentados.
+- Kael agora possui: correção autônoma, memória vetorial, compressão de contexto, dashboard, skills dinâmicas, RAG por chunks, avaliação de qualidade, planejamento multi-passo, memórias de aprendizado, testes automáticos, refatorador inteligente, revisão multi-especialista, documentação automática, integração Git e agendador de tarefas.
+- Suíte: 183 testes OK. Boot limpo. Zero regressões.
