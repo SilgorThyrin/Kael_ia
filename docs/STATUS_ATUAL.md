@@ -118,3 +118,10 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - Endpoint `/corrigir_visual <caminho> <descrição>` funcionando
 - Teste real: corrigiu `return a - b` → `return a + b` via LLM cloud
 - Próximo: #2 Memória Vetorial (sqlite-vec)
+
+## #2 Memória Vetorial - CONCLUÍDO (2026-12-15)
+- `core/memoria_vetorial.py`: TF-IDF puro Python + SQLite FTS5 + similaridade cosseno
+- Endpoints: `/memoria/adicionar`, `/memoria/buscar`, `/memoria/listar`, `/memoria/remover`
+- Testes: 4/4 passando (adicionar/buscar/listar/remover)
+- Sem dependências externas (numpy falhou no Termux, embeddings Gemini 404)
+- Próximo: #3 Compressão de Contexto (LLMSlim)
