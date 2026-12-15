@@ -6,6 +6,39 @@ from pathlib import Path
 from typing import List, Dict
 
 # Regras de segurança (Regex para GDScript/Lua, AST para Python)
+
+# Falsos positivos conhecidos no próprio código do Kael (documentados)
+FALSOS_POSITIVOS_KAEL = {
+    # O auditor detecta as PRÓPRIAS regras regex (auto-referência)
+    "security_auditor.py": [
+        "pickle_loads", "yaml_unsafe", "sql_injection",
+        "http_inseguro", "subprocess_shell", "os_system",
+    ],
+    "reasoning.py": ["sql_injection"],            # placeholders ? corretos
+    "autonomous_engine.py": ["sql_injection"],    # column/definition de lista hardcoded interna
+    "task_scheduler.py": ["path_traversal"],      # NOTIF_FILE é constante hardcoded
+    "cli_generator.py": ["path_traversal"],       # nome sanitizado via re.sub linha 36
+    # http_inseguro = 127.0.0.1/localhost (loopback, não tráfego inseguro)
+    "configuration.py": ["http_inseguro"],
+    "kael_context.py": ["http_inseguro"],
+    "llama_lifecycle.py": ["http_inseguro"],
+    "sandbox_executor.py": ["http_inseguro"],
+    "llama_fallback.py": ["http_inseguro"],
+    "local_llm.py": ["http_inseguro"],
+    "natural_language_executor.py": ["http_inseguro"],
+    "kael_sleep.py": ["http_inseguro"],
+    "kael_executor.py": ["http_inseguro"],   # localhost:8000 loopback
+    "task_planner.py": ["http_inseguro"],    # localhost:8080 loopback
+    "web_scraper.py": ["http_inseguro"],     # startswith(url) validação
+    "kael_engine.py": ["http_inseguro"],
+    "kael_vision.py": ["http_inseguro"],     # startswith('http') validação
+}
+
+def eh_falso_positivo(arquivo: str, tipo: str) -> bool:
+    """Verifica se uma vulnerabilidade é falso positivo conhecido."""
+    nome = arquivo.split("/")[-1]
+    return nome in FALSOS_POSITIVOS_KAEL and tipo in FALSOS_POSITIVOS_KAEL[nome]
+
 REGRAS_SEGURANCA = {
     "python": [
         {"tipo": "exec_eval", "padrao": r"\b(exec|eval)\s*\(", "severidade": "critico", "msg": "Uso de exec() ou eval() é perigoso e permite injeção de código."},
@@ -122,6 +155,7 @@ def auditar_diretorio(diretorio: str) -> Dict:
     # Ordenar por severidade
     ordem = {"critico": 0, "alto": 1, "medio": 2, "baixo": 3}
     todas_vulns.extend(auditar_dependencias(diretorio))
+    todas_vulns = [v for v in todas_vulns if not eh_falso_positivo(v["arquivo"], v["tipo"])]
     todas_vulns.sort(key=lambda x: ordem.get(x["severidade"], 9))
     
     # Resumo

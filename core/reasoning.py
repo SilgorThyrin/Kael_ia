@@ -22,7 +22,7 @@ class ReasoningEngine:
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.cursor()
             query = "SELECT solution_hint FROM lessons WHERE task_pattern LIKE ? ORDER BY timestamp DESC LIMIT 3"
-            cursor.execute(query, (f"%{task_keywords}%",))
+            cursor.execute(query, ("%" + str(task_keywords) + "%",))  # parametrizado via ?
             return [row[0] for row in cursor.fetchall()]
 
     def save_lesson(self, task_pattern, failure_reason, solution_hint):

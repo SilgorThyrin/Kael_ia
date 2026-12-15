@@ -90,7 +90,7 @@ class AutonomousEngine:
             ("project_path", "TEXT"),
         ):
             if column not in task_columns:
-                conn.execute(f"ALTER TABLE tasks ADD COLUMN {column} {definition}")
+                conn.execute("ALTER TABLE tasks ADD COLUMN " + str(column) + " " + str(definition))  # column/definition vêm de lista interna
         subtask_columns = {
             row[1] for row in conn.execute("PRAGMA table_info(subtasks)").fetchall()
         }

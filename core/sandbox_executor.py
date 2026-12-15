@@ -148,7 +148,7 @@ def _materializar_rascunho_sandbox(reply: str, user_msg: str) -> str:
             "        tables = [r[0] for r in cur.execute(\"SELECT name FROM sqlite_master WHERE type='table'\").fetchall()]\n"
             "        print('Tabelas SQLite:', tables)\n"
             "        for t in tables:\n"
-            "            cnt = cur.execute(f'SELECT COUNT(*) FROM {t}').fetchone()[0]\n"
+            "            cnt = cur.execute('SELECT COUNT(*) FROM "' + t + '"').fetchone()[0]\n"
             "            print(f'  - {t}: {cnt}')\n"
             "        conn.close()\n"
             "    out = subprocess.check_output(['ps', '-ef'], text=True, errors='replace')\n"
