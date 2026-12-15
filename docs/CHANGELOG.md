@@ -144,3 +144,7 @@ Ver `git log --oneline -30`.
 - Endpoints `/ci_cd/status`, `/ci_cd/pre_commit`, `/ci_cd/release`
 - 5 testes; suíte 200 OK
 - **FASE 6 100% CONCLUÍDA** 🎉
+
+### Fase 7: Skills de Elite (16/Dez)
+- Adicionados #23 (Código Mínimo), #24 (Design Visão LLM), #25 (Segurança Pro), #26 (Pipeline Engenheiro).
+- Iniciando #25.

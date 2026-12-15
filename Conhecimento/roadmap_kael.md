@@ -142,3 +142,15 @@ Ver `docs/STATUS_ATUAL.md`, `docs/CHANGELOG.md`, `docs/MAINTENANCE.md`.
 - [ ] **#22 Agente de CI/CD e Release** — hook de pré-commit, geração automática de CHANGELOG, tagging e validação de qualidade antes do push.
 ### Ordem de Execução
 #19 (Segurança do Projeto) → #20 (Estabilidade do Termux) → #22 (Automação) → #21 (Visão Computacional)
+
+## Fase 7: Skills de Elite (2026-12-16)
+### Extensões (melhoram módulos existentes, sem duplicar)
+- [ ] **#25 Auditor de Segurança Pro (Cloudflare-style)** — extensão do #19: +regras AST/Regex (subprocess shell=True, os.system, pickle, yaml.load, SQL injection, path traversal) + verificador de dependências vulneráveis (requirements.txt vs lista CVE offline).
+- [ ] **#23 Princípio de Código Mínimo (Ponytail-style)** — extensão do #14 + prompt do gerador: detectar over-engineering, código morto, abstrações prematuras; regra "mínimo necessário" na geração.
+- [ ] **#24 Revisor de Design com Visão LLM (Impeccable + Hallmark)** — extensão do #21: rotear screenshot p/ modelo de visão (Gemini via fallback_manager) + regras anti-design-genérico (gradiente default, paleta roxa IA, fontes system, contraste WCAG).
+### Orquestração
+- [ ] **#26 Pipeline Engenheiro Sênior (Matt Pocock)** — orquestra #13+#14+#16+#17+#22 num único comando /pipeline_engenheiro (gerar→testar→revisar→refatorar→commitar).
+### Ordem de Execução
+#25 (segurança, alto impacto) → #23 (minimalismo) → #24 (visão LLM) → #26 (orquestrador)
+### Duplicatas checadas (16/Dez)
+- #25 ≠ #19 (adiciona regras + deps) | #23 ≠ #14 (adiciona minimalismo) | #24 ≠ #21 (adiciona visão LLM real) | #26 = orquestrador dos existentes

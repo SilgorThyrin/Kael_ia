@@ -265,3 +265,7 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - Kael agora possui: Auditor de Segurança (AST/Regex), Otimizador de Dispositivo (métricas/limpeza), Revisor de UI/UX com Visão e Agente de CI/CD (pré-commit, changelog, releases).
 - Suíte: 200 testes OK. Boot limpo. Zero regressões.
 - **ROADMAP DE MELHORIAS AVANÇADAS CONCLUÍDO!** 🚀
+
+## 🚀 Fase 7 Iniciada: Skills de Elite (2026-12-16)
+- Roadmap expandido #23-#26 (mapeadas das 5 skills famosas: Cloudflare Security, Matt Pocock, Impeccable, Ponytail, Hallmark).
+- Foco atual: **#25 Auditor de Segurança Pro** (extensão do #19 com regras extras + verificador de dependências).
