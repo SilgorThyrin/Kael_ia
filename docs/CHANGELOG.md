@@ -103,3 +103,8 @@ Ver `git log --oneline -30`.
 - `core/revisor_multi.py`: 3 especialistas (segurança/performance/legibilidade) + nota ponderada + plano de ação
 - Endpoints `/revisar` e `/revisar/refatorar`
 - 4 testes; suíte 170 OK
+
+### #15 Documentação Automática (15/Dez)
+- `core/gerador_docs.py`: docstrings PEP 257, README, diagramas Mermaid
+- Endpoints `/documentar/docstring` e `/documentar/projeto`
+- 5 testes; suíte 175 OK

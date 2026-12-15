@@ -1416,6 +1416,32 @@ def revisar_refatorar_endpoint():
     except Exception as e:
         return jsonify({"sucesso": False, "erro": str(e)}), 500
 
+
+# --- #15 Documentacao Automatica ---
+@app.route('/documentar/docstring', methods=['POST'])
+def documentar_docstring():
+    from flask import request, jsonify
+    from core.gerador_docs import gerar_docstring_funcao
+    d = request.get_json(silent=True) or {}
+    codigo = d.get('codigo', '').strip()
+    if not codigo:
+        return jsonify({"sucesso": False, "erro": "codigo obrigatorio"}), 400
+    try:
+        return jsonify({"sucesso": True, "codigo": gerar_docstring_funcao(codigo)})
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
+@app.route('/documentar/projeto', methods=['POST'])
+def documentar_projeto_endpoint():
+    from flask import request, jsonify
+    from core.gerador_docs import documentar_projeto
+    d = request.get_json(silent=True) or {}
+    diretorio = d.get('diretorio', '.').strip()
+    try:
+        return jsonify(documentar_projeto(diretorio))
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
 if __name__ == '__main__':
     
 

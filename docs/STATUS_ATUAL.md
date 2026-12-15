@@ -218,3 +218,9 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - Prova real: código com `exec()/eval()` → nota 0.3, 15 problemas detectados
 - 4 testes unitários; suíte 170 OK; boot limpo
 - Próximo: #15 Documentação Automática ou #17 Integração Git Inteligente
+
+## #15 Documentação Automática - CONCLUÍDO (2026-12-15)
+- `core/gerador_docs.py`: geração de docstrings PEP 257, README.md e diagramas Mermaid (fluxo/classes) via AST + LLM
+- Endpoints `/documentar/docstring` e `/documentar/projeto`
+- 5 testes unitários; suíte 175 OK; boot limpo
+- Próximo: #17 Integração Git Inteligente
