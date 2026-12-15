@@ -1584,6 +1584,40 @@ def revisar_ui():
     except Exception as e:
         return jsonify({"sucesso": False, "erro": str(e)}), 500
 
+
+# --- #22 Agente de CI/CD e Release ---
+@app.route('/ci_cd/status', methods=['GET'])
+def ci_cd_status():
+    from flask import jsonify
+    from core.ci_cd_agent import obter_status_git
+    try:
+        return jsonify(obter_status_git())
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
+@app.route('/ci_cd/pre_commit', methods=['GET'])
+def ci_cd_pre_commit():
+    from flask import jsonify
+    from core.ci_cd_agent import executar_pre_commit_checks
+    try:
+        return jsonify(executar_pre_commit_checks())
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
+@app.route('/ci_cd/release', methods=['POST'])
+def ci_cd_release():
+    from flask import request, jsonify
+    from core.ci_cd_agent import criar_release
+    d = request.get_json(silent=True) or {}
+    version = d.get('version', '').strip()
+    mensagem = d.get('mensagem', '')
+    if not version:
+        return jsonify({"sucesso": False, "erro": "version obrigatoria (ex: v1.2.0)"}), 400
+    try:
+        return jsonify(criar_release(version, mensagem))
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
 if __name__ == '__main__':
     
 

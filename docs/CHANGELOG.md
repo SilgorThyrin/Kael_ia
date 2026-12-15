@@ -138,3 +138,9 @@ Ver `git log --oneline -30`.
 - `core/ui_vision_reviewer.py`: análise de screenshots (resolução, proporção) + geração de prompt de correção
 - Endpoint `/revisar_ui`
 - 4 testes; suíte 195 OK
+
+### #22 Agente de CI/CD e Release (15/Dez) - FINAL DA FASE 6
+- `core/ci_cd_agent.py`: status git, pré-commit checks (testes), geração de changelog e tagging de release
+- Endpoints `/ci_cd/status`, `/ci_cd/pre_commit`, `/ci_cd/release`
+- 5 testes; suíte 200 OK
+- **FASE 6 100% CONCLUÍDA** 🎉
