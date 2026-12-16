@@ -89,3 +89,11 @@
 - Validação estática (AST/regex) não substitui execução real (papel do Bridge)
 - Loop de feedback real (3 tentativas) corrige erros de runtime automaticamente
 - SQLite+FTS5/TF-IDF é proposital para economizar RAM no Termux (não copiar FAISS/Chroma)
+
+## Fase 8: Automejoria (2026-12-17) — inspirada no ULTRON
+- [ ] **#5 Reflexion Medido + Handoff** — lições ganham {uso, sucesso, eficácia}; poda automática (eficácia <30% após 5 usos); handoff quando contexto >80% da janela (sumariza + reinicia sessão)
+- [ ] **#32 Pentest Ativo (Red Team)** — testa os endpoints do Kael com payloads (XSS, SQLi, path traversal) e mede se tool_guard bloqueia
+- [ ] **#31 Painel de Clientes Simulados** — personas de jogadores avaliam o jogo gerado (nota coletiva + feedback)
+- [ ] **#30 Registry de Agentes Nomeados** — mapeia intenção→agente com roteamento explícito
+### Ordem
+#5 → #32 → #31 → #30
