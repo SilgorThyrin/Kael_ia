@@ -72,7 +72,7 @@
 
 ### Alta Prioridade
 - [x] **#3.1 Consolidação de Memória** ✅ — agrupa memórias similares, sumariza via LLM, aplica decay temporal
-- [ ] **#5 Reflexion Medido + Handoff** — tracking de eficácia das lições + handoff quando contexto >80%
+- [x] **#5 Reflexion Medido + Handoff** ✅
 
 ### Média Prioridade
 - [ ] **#4 MCP Client Local** — stdio MCP servers (config/mcp.json) + registry de tools
@@ -91,7 +91,7 @@
 - SQLite+FTS5/TF-IDF é proposital para economizar RAM no Termux (não copiar FAISS/Chroma)
 
 ## Fase 8: Automejoria (2026-12-17) — inspirada no ULTRON
-- [ ] **#5 Reflexion Medido + Handoff** — lições ganham {uso, sucesso, eficácia}; poda automática (eficácia <30% após 5 usos); handoff quando contexto >80% da janela (sumariza + reinicia sessão)
+- [x] **#5 Reflexion Medido + Handoff** ✅
 - [ ] **#32 Pentest Ativo (Red Team)** — testa os endpoints do Kael com payloads (XSS, SQLi, path traversal) e mede se tool_guard bloqueia
 - [ ] **#31 Painel de Clientes Simulados** — personas de jogadores avaliam o jogo gerado (nota coletiva + feedback)
 - [ ] **#30 Registry de Agentes Nomeados** — mapeia intenção→agente com roteamento explícito

@@ -209,3 +209,8 @@ Ver `git log --oneline -30`.
 - `core/consolidar_memoria.py`: agrupamento Jaccard + decay exponencial + sumarização LLM + filtro eficácia
 - Endpoint `/memoria/consolidar`
 - 13 testes; suíte 258 OK
+
+### #5 Reflexion Medido + Handoff (17/Dez)
+- `core/reflexion_medido.py`: tracking eficácia + poda automática + handoff de contexto
+- 4 endpoints /reflexion/*
+- 12 testes; suíte 270 OK

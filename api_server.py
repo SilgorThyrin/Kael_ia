@@ -1652,6 +1652,68 @@ def memoria_consolidar():
     except Exception as e:
         return jsonify({"sucesso": False, "erro": str(e)}), 500
 
+
+# --- #5 Reflexion Medido + Handoff ---
+@app.route('/reflexion/registrar', methods=['POST'])
+def reflexion_registrar():
+    from flask import request, jsonify
+    from core.reflexion_medido import registrar_licao_medida
+    d = request.get_json(silent=True) or {}
+    tarefa = d.get('tarefa', '').strip()
+    sucesso = d.get('sucesso', True)
+    detalhes = d.get('detalhes', '')
+    if not tarefa:
+        return jsonify({"sucesso": False, "erro": "tarefa obrigatoria"}), 400
+    try:
+        licao_id = registrar_licao_medida(tarefa, sucesso, detalhes)
+        return jsonify({"sucesso": True, "licao_id": licao_id})
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
+@app.route('/reflexion/estatisticas', methods=['GET'])
+def reflexion_estatisticas():
+    from flask import jsonify
+    from core.reflexion_medido import estatisticas_licoes
+    try:
+        return jsonify(estatisticas_licoes())
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
+@app.route('/reflexion/podar', methods=['POST'])
+def reflexion_podar():
+    from flask import request, jsonify
+    from core.reflexion_medido import podar_licoes_ineficazes
+    d = request.get_json(silent=True) or {}
+    threshold = float(d.get('threshold', 0.3))
+    min_usos = int(d.get('min_usos', 5))
+    try:
+        podadas = podar_licoes_ineficazes(threshold, min_usos)
+        return jsonify({"sucesso": True, "podadas": podadas})
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
+@app.route('/reflexion/handoff', methods=['POST'])
+def reflexion_handoff():
+    from flask import request, jsonify
+    from core.reflexion_medido import verificar_handoff, executar_handoff
+    d = request.get_json(silent=True) or {}
+    contexto_chars = int(d.get('contexto_chars', 0))
+    max_chars = int(d.get('max_chars', 12000))
+    historico = d.get('historico', [])
+    usar_llm = d.get('usar_llm', False)
+    try:
+        check = verificar_handoff(contexto_chars, max_chars)
+        resultado = {"check": check}
+        if check["precisa_handoff"] and historico:
+            llm = None
+            if usar_llm:
+                from core.fallback_manager import gerar_resposta_cloud
+                llm = gerar_resposta_cloud
+            resultado["handoff"] = executar_handoff(historico, llm=llm)
+        return jsonify(resultado)
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
 if __name__ == '__main__':
     
 

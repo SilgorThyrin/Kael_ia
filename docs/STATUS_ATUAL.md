@@ -365,3 +365,8 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - Consolida memória vetorial (SQLite FTS5) + memórias de aprendizado (JSON)
 - Endpoint `/memoria/consolidar` (POST: usar_llm, meia_vida)
 - 13 testes; suíte 258 OK
+
+## #5 Reflexion Medido + Handoff - CONCLUÍDO (2026-12-17)
+- `core/reflexion_medido.py`: tracking de eficácia das lições (uso/sucesso/falha), poda automática (eficácia <30% após 5 usos), handoff quando contexto >80%
+- 4 endpoints: `/reflexion/registrar`, `/reflexion/estatisticas`, `/reflexion/podar`, `/reflexion/handoff`
+- 12 testes; suíte 270 OK
