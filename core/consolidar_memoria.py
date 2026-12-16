@@ -235,7 +235,14 @@ def consolidar_memorias_aprendizado(llm=None, meia_vida: int = 30) -> Dict:
     
     try:
         with open(APRENDIZADO_PATH, 'r', encoding='utf-8') as f:
-            memorias = json.load(f)
+            dados = json.load(f)
+        # Normaliza: se for dict, pega values; se for lista de strings, converte
+        if isinstance(dados, dict):
+            memorias = list(dados.values()) if all(isinstance(v, dict) for v in dados.values()) else [{"texto": str(v)} for v in dados.values()]
+        elif isinstance(dados, list):
+            memorias = [m if isinstance(m, dict) else {"texto": str(m)} for m in dados]
+        else:
+            memorias = [{"texto": str(dados)}]
     except Exception:
         return {"sucesso": False, "erro": "Falha ao carregar memórias de aprendizado"}
     
