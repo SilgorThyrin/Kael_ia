@@ -1714,6 +1714,22 @@ def reflexion_handoff():
     except Exception as e:
         return jsonify({"sucesso": False, "erro": str(e)}), 500
 
+
+# --- #32 Pentest Ativo (Red Team) ---
+@app.route('/pentest/executar', methods=['POST'])
+def pentest_executar():
+    from flask import request, jsonify
+    from core.pentest_ativo import executar_pentest, relatorio_pentest
+    d = request.get_json(silent=True) or {}
+    categorias = d.get('categorias', None)
+    max_por_categoria = int(d.get('max_por_categoria', 3))
+    try:
+        resultado = executar_pentest(categorias, max_por_categoria=max_por_categoria)
+        resultado["relatorio"] = relatorio_pentest(resultado)
+        return jsonify(resultado)
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
 if __name__ == '__main__':
     
 

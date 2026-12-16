@@ -92,7 +92,7 @@
 
 ## Fase 8: Automejoria (2026-12-17) — inspirada no ULTRON
 - [x] **#5 Reflexion Medido + Handoff** ✅
-- [ ] **#32 Pentest Ativo (Red Team)** — testa os endpoints do Kael com payloads (XSS, SQLi, path traversal) e mede se tool_guard bloqueia
+- [x] **#32 Pentest Ativo (Red Team)** ✅
 - [ ] **#31 Painel de Clientes Simulados** — personas de jogadores avaliam o jogo gerado (nota coletiva + feedback)
 - [ ] **#30 Registry de Agentes Nomeados** — mapeia intenção→agente com roteamento explícito
 ### Ordem

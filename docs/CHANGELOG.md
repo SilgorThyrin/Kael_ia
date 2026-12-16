@@ -214,3 +214,8 @@ Ver `git log --oneline -30`.
 - `core/reflexion_medido.py`: tracking eficácia + poda automática + handoff de contexto
 - 4 endpoints /reflexion/*
 - 12 testes; suíte 270 OK
+
+### #32 Pentest Ativo (17/Dez)
+- `core/pentest_ativo.py`: 30 payloads + teste de 10 endpoints + relatório de vulnerabilidades
+- Endpoint `/pentest/executar`
+- 14 testes; suíte 284 OK

@@ -370,3 +370,9 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - `core/reflexion_medido.py`: tracking de eficácia das lições (uso/sucesso/falha), poda automática (eficácia <30% após 5 usos), handoff quando contexto >80%
 - 4 endpoints: `/reflexion/registrar`, `/reflexion/estatisticas`, `/reflexion/podar`, `/reflexion/handoff`
 - 12 testes; suíte 270 OK
+
+## #32 Pentest Ativo (Red Team) - CONCLUÍDO (2026-12-17)
+- `core/pentest_ativo.py`: 30 payloads em 6 categorias (XSS, SQLi, path traversal, command injection, SSRF, RCE)
+- Testa 10 endpoints do Kael com payloads maliciosos
+- Endpoint `/pentest/executar` (POST: categorias, max_por_categoria)
+- 14 testes; suíte 284 OK
