@@ -204,3 +204,8 @@ Ver `git log --oneline -30`.
 - **Hook Hybrid RAG agora ATIVO** (não era dead code)
 - Import `from core.kael_search import KaelSearch` funcional
 - **245 tests OK**
+
+### #3.1 Consolidação de Memória (17/Dez)
+- `core/consolidar_memoria.py`: agrupamento Jaccard + decay exponencial + sumarização LLM + filtro eficácia
+- Endpoint `/memoria/consolidar`
+- 13 testes; suíte 258 OK

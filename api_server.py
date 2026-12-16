@@ -1634,6 +1634,24 @@ def pipeline_engenheiro_endpoint():
     except Exception as e:
         return jsonify({"sucesso": False, "erro": str(e)}), 500
 
+
+# --- #3.1 Consolidacao de Memoria ---
+@app.route('/memoria/consolidar', methods=['POST'])
+def memoria_consolidar():
+    from flask import request, jsonify
+    from core.consolidar_memoria import consolidar_tudo
+    d = request.get_json(silent=True) or {}
+    usar_llm = d.get('usar_llm', False)
+    meia_vida = int(d.get('meia_vida', 30))
+    try:
+        llm = None
+        if usar_llm:
+            from core.fallback_manager import gerar_resposta_cloud
+            llm = gerar_resposta_cloud
+        return jsonify(consolidar_tudo(llm=llm, meia_vida=meia_vida))
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
 if __name__ == '__main__':
     
 

@@ -71,7 +71,7 @@
 ## 🎯 Próximos Passos (Termux)
 
 ### Alta Prioridade
-- [ ] **#3.1 Consolidação de Memória** — agrupa memórias similares, sumariza via LLM, aplica decay temporal
+- [x] **#3.1 Consolidação de Memória** ✅ — agrupa memórias similares, sumariza via LLM, aplica decay temporal
 - [ ] **#5 Reflexion Medido + Handoff** — tracking de eficácia das lições + handoff quando contexto >80%
 
 ### Média Prioridade

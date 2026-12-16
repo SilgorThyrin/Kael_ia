@@ -359,3 +359,9 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - Kael agora possui: Código Mínimo (Ponytail), Revisor de Design (Impeccable+Hallmark), Auditor de Segurança Pro (Cloudflare) e Pipeline Engenheiro Sênior (Matt Pocock).
 - Suíte: 222 testes OK. Boot limpo. Zero regressões.
 - **FASE 7 CONCLUÍDA!** 🚀
+
+## #3.1 Consolidação de Memória - CONCLUÍDO (2026-12-17)
+- `core/consolidar_memoria.py`: agrupa memórias similares (Jaccard), sumariza via LLM, aplica decay exponencial (meia-vida 30 dias), remove duplicatas e filtra baixa eficácia
+- Consolida memória vetorial (SQLite FTS5) + memórias de aprendizado (JSON)
+- Endpoint `/memoria/consolidar` (POST: usar_llm, meia_vida)
+- 13 testes; suíte 258 OK
