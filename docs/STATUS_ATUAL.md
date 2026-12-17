@@ -390,3 +390,9 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - **#30** Registry de Agentes Nomeados ✅
 - Suíte: 312 testes OK. Boot limpo. Zero regressões.
 - **FASE 8 CONCLUÍDA!** 🚀
+
+## 🛡️ Correção XSS Completa (17/Dez)
+- Decorator `@filtro_xss(campo)` em 20 endpoints do api_server.py
+- Filtro manual em routes/chat_routes.py (blueprint)
+- Taxa de bloqueio: **30% → 100%** (50/50 payloads XSS bloqueados)
+- Suíte: 312 testes OK

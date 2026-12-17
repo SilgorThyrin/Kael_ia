@@ -231,3 +231,8 @@ Ver `git log --oneline -30`.
 - Endpoints `/agentes/listar` e `/agentes/mapear`
 - 14 testes; suíte 312 OK
 - **FASE 8 100% CONCLUÍDA** 🎉
+
+### Correção XSS (17/Dez)
+- `core/pre_filtro_sensivel.py`: decorator `@filtro_xss` + função `filtrar_xss`
+- Aplicado em 21 endpoints (20 via decorator + 1 manual no /chat)
+- Pentest: 100% de bloqueio (50/50 payloads XSS)
