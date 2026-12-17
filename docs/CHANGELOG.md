@@ -245,3 +245,8 @@ Ver `git log --oneline -30`.
 - `core/auto_avaliacao.py`: avaliação heurística de código e estrutura de projeto
 - Endpoints `/avaliacao/codigo` e `/avaliacao/projeto`
 - 7 testes; suíte 319 OK
+
+### Melhoria de Wake-up Automático (17/Dez)
+- Fim da necessidade de intervenção manual no Termux para "acordar" o Kael
+- Inicialização robusta do `llama-server` com cleanup de processos e health check
+- Logs visíveis no console: "Detectada atividade", "Iniciando llama-server", "Motor pronto em Xs"

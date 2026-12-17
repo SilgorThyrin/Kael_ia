@@ -407,3 +407,8 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - Critérios: documentação, tratamento de erros, complexidade, type hints, cobertura de testes
 - Endpoints `/avaliacao/codigo` e `/avaliacao/projeto` com plano de ação automático
 - 7 testes; suíte 319 OK
+
+## 🔄 Wake-up Automático Melhorado (17/Dez)
+- `core/kael_sleep.py`: `garantir_motor()` agora limpa processos zumbis, inicia `llama-server` e aguarda health check (até 30s)
+- `routes/chat_routes.py`: retorna 503 amigável se o motor falhar ao iniciar, sem exigir comando manual no Termux
+- Teste real: Kael dorme → recebe mensagem → acorda sozinho → responde com sucesso ✅
