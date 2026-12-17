@@ -424,6 +424,7 @@ import importlib.util
 """
 KAEL API SERVER v5.2 - Com Agente Autônomo de Criação
 """
+from core.pre_filtro_sensivel import filtrar_xss
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 import json

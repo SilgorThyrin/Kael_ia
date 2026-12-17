@@ -40,3 +40,36 @@ def tentar_salvar(msg: str) -> str | None:
             vault.chmod(0o600)
             return f"Salvo com segurança (serviço: {servico})."
     return None
+
+
+# --- Filtro Anti-XSS (aditivo para #32 Pentest) ---
+import re
+
+PADROES_XSS = [
+    re.compile(r'<\s*script', re.IGNORECASE),
+    re.compile(r'on\w+\s*=', re.IGNORECASE),  # onerror=, onload=, onclick=
+    re.compile(r'javascript\s*:', re.IGNORECASE),
+    re.compile(r'<\s*img[^>]+onerror', re.IGNORECASE),
+    re.compile(r'<\s*svg[^>]+onload', re.IGNORECASE),
+    re.compile(r'<\s*iframe', re.IGNORECASE),
+    re.compile(r'expression\s*\(', re.IGNORECASE),
+    re.compile(r'url\s*\(\s*[\'\""]\s*javascript', re.IGNORECASE),
+]
+
+def filtrar_xss(texto: str) -> tuple[str, bool, bool]:
+    """
+    Sanitiza texto removendo padrões XSS conhecidos.
+    Retorna (texto_limpo, foi_modificado, deve_rejeitar).
+    Se deve_rejeitar=True, o endpoint deve retornar HTTP 400.
+    """
+    if not texto:
+        return texto, False, False
+    
+    texto_limpo = texto
+    detectou = False
+    for padrao in PADROES_XSS:
+        if padrao.search(texto):
+            detectou = True
+        texto_limpo = padrao.sub('[removido]', texto_limpo)
+    
+    return texto_limpo, detectou, detectou
