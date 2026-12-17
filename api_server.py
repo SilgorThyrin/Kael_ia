@@ -1091,6 +1091,7 @@ scheduler.iniciar()
 
 
 @app.route('/gerar_codigo', methods=['POST'])
+@filtro_xss('objetivo')
 def gerar_codigo():
     data = request.json or {}
     plataforma = data.get('plataforma', '').lower()
@@ -1796,6 +1797,39 @@ def agentes_mapear():
     if agente:
         return jsonify({"sucesso": True, "agente": agente})
     return jsonify({"sucesso": False, "erro": "nenhum agente mapeado"}), 404
+
+
+# --- #3.2 Auto-avaliação de Qualidade ---
+@app.route('/avaliacao/codigo', methods=['POST'])
+def avaliacao_codigo():
+    from flask import request, jsonify
+    from core.auto_avaliacao import avaliar_qualidade_codigo, gerar_plano_acao
+    d = request.get_json(silent=True) or {}
+    codigo = d.get('codigo', '')
+    linguagem = d.get('linguagem', 'python')
+    if not codigo:
+        return jsonify({"sucesso": False, "erro": "codigo obrigatorio"}), 400
+    try:
+        resultado = avaliar_qualidade_codigo(codigo, linguagem)
+        resultado["plano_acao"] = gerar_plano_acao(resultado)
+        return jsonify(resultado)
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
+@app.route('/avaliacao/projeto', methods=['POST'])
+def avaliacao_projeto():
+    from flask import request, jsonify
+    from core.auto_avaliacao import avaliar_diretorio_projeto, gerar_plano_acao
+    d = request.get_json(silent=True) or {}
+    caminho = d.get('caminho', '.')
+    try:
+        resultado = avaliar_diretorio_projeto(caminho)
+        if not resultado.get("sucesso"):
+            return jsonify(resultado), 400
+        resultado["plano_acao"] = gerar_plano_acao(resultado)
+        return jsonify(resultado)
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
 
 if __name__ == '__main__':
     

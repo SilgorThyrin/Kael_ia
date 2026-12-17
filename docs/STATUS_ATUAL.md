@@ -401,3 +401,9 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - Adicionados padrões para SQL Injection, Path Traversal e Command Injection
 - Taxa de bloqueio geral subiu de 30% para 66.7% (120/180 payloads)
 - XSS mantém 100% de bloqueio
+
+## #3.2 Auto-avaliação de Qualidade - CONCLUÍDO (17/Dez)
+- `core/auto_avaliacao.py`: avalia código (Python/GDScript/Lua) e diretórios de projeto
+- Critérios: documentação, tratamento de erros, complexidade, type hints, cobertura de testes
+- Endpoints `/avaliacao/codigo` e `/avaliacao/projeto` com plano de ação automático
+- 7 testes; suíte 319 OK

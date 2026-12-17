@@ -240,3 +240,8 @@ Ver `git log --oneline -30`.
 ### Expansão de Segurança (17/Dez)
 - `core/pre_filtro_sensivel.py`: novos padrões SQLi, Path Traversal, Cmd Injection
 - Pentest geral: 66.7% de bloqueio (melhoria de 36.7pp)
+
+### #3.2 Auto-avaliação de Qualidade (17/Dez)
+- `core/auto_avaliacao.py`: avaliação heurística de código e estrutura de projeto
+- Endpoints `/avaliacao/codigo` e `/avaliacao/projeto`
+- 7 testes; suíte 319 OK
