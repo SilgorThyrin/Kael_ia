@@ -119,7 +119,12 @@ def register_chat_routes(app, ns: dict):
 
     @chat_bp.route('/chat', methods=['POST'])
     def chat():
-        kael_sleep_manager.wake_up()  # Acorda o Kael ao receber mensagem
+        print("👁️ KAEL: Recebendo requisição /chat")
+        if not kael_sleep_manager.wake_up():
+            return jsonify({
+                "sucesso": False, 
+                "erro": "Motor de IA indisponível. O Kael está tentando iniciar o modelo, tente novamente em 30 segundos."
+            }), 503
         _kael_iniciar_turno("recebendo /chat")
         try:
             _payload_pre = request.get_json(silent=True) or {}

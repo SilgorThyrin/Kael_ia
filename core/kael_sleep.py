@@ -24,22 +24,34 @@ def motor_online(timeout=1.5) -> bool:
         return False
 
 
-def garantir_motor(modelo_path=None, espera=20) -> bool:
+def garantir_motor(modelo_path=None, espera=30) -> bool:
     registrar_atividade()
     if motor_online():
         return True
+    
+    print("🔌 KAEL: Motor offline. Iniciando llama-server...")
+    modelo = str(modelo_path or MODELO_PADRAO)
     try:
+        # Mata qualquer processo zombie antes de iniciar
+        subprocess.run(["pkill", "-9", "-f", "llama-server"], capture_output=True)
+        time.sleep(1)
+        
         subprocess.Popen(
-            ["llama-server", "-m", str(modelo_path or MODELO_PADRAO),
-             "-c", "2048", "--port", "8080", "-ngl", "0"],
+            ["llama-server", "-m", modelo, "-c", "2048", "--port", "8080", "-ngl", "0"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        print(f"✅ KAEL: llama-server iniciado com {Path(modelo).name}")
     except Exception as e:
-        print(f"⚠️ falha ao iniciar motor: {e}")
+        print(f"❌ KAEL: falha ao iniciar motor: {e}")
         return False
-    for _ in range(espera):
+        
+    # Aguarda o health check ficar online
+    for i in range(espera):
         time.sleep(1)
         if motor_online():
+            print(f"🚀 KAEL: Motor pronto em {i+1}s!")
             return True
+            
+    print("⚠️ KAEL: Timeout ao iniciar motor. Verifique se o modelo existe.")
     return False
 
 
@@ -55,7 +67,9 @@ class CloudSleepManager:
         return motor_online()
 
     def wake_up(self):
-        garantir_motor(self.modelo_path)
+        print("👁️ KAEL: Detectada atividade. Verificando motor...")
+        registrar_atividade()
+        return garantir_motor(self.modelo_path)
 
     def go_to_sleep(self):
         if self.is_model_running():
