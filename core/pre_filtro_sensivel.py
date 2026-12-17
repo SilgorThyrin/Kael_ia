@@ -56,9 +56,35 @@ PADROES_XSS = [
     re.compile(r'url\s*\(\s*[\'\""]\s*javascript', re.IGNORECASE),
 ]
 
+
+PADROES_SQLI = [
+    re.compile(r"'\s*OR\s+'1'\s*=\s*'1", re.IGNORECASE),
+    re.compile(r"';\s*DROP\s+TABLE", re.IGNORECASE),
+    re.compile(r"UNION\s+SELECT", re.IGNORECASE),
+    re.compile(r"'\s*OR\s+1\s*=\s*1", re.IGNORECASE),
+    re.compile(r"admin'--"),
+]
+
+PADROES_PATH_TRAVERSAL = [
+    re.compile(r"\.\./"),
+    re.compile(r"\.\.\\\\"),
+    re.compile(r"/etc/passwd"),
+    re.compile(r"/etc/shadow"),
+    re.compile(r"windows\\system32", re.IGNORECASE),
+    re.compile(r"%2e%2e%2f", re.IGNORECASE),
+]
+
+PADROES_CMD_INJECTION = [
+    re.compile(r";\s*ls\s"),
+    re.compile(r"\|\s*cat\s"),
+    re.compile(r"\$\(whoami\)"),
+    re.compile(r"`id`"),
+    re.compile(r"&&\s*rm\s"),
+]
+
 def filtrar_xss(texto: str) -> tuple[str, bool, bool]:
     """
-    Sanitiza texto removendo padrões XSS conhecidos.
+    Sanitiza texto removendo padrões maliciosos (XSS, SQLi, Path Traversal, Cmd Injection).
     Retorna (texto_limpo, foi_modificado, deve_rejeitar).
     Se deve_rejeitar=True, o endpoint deve retornar HTTP 400.
     """
@@ -67,7 +93,7 @@ def filtrar_xss(texto: str) -> tuple[str, bool, bool]:
     
     texto_limpo = texto
     detectou = False
-    for padrao in PADROES_XSS:
+    for padrao in PADROES_XSS + PADROES_SQLI + PADROES_PATH_TRAVERSAL + PADROES_CMD_INJECTION:
         if padrao.search(texto):
             detectou = True
         texto_limpo = padrao.sub('[removido]', texto_limpo)
