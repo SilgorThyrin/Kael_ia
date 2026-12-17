@@ -1731,6 +1731,24 @@ def pentest_executar():
     except Exception as e:
         return jsonify({"sucesso": False, "erro": str(e)}), 500
 
+
+# --- #31 Painel de Clientes Simulados ---
+@app.route('/clientes_simulados/avaliar', methods=['POST'])
+def clientes_simulados_avaliar():
+    from flask import request, jsonify
+    from core.clientes_simulados import avaliar_jogo_completo, relatorio_clientes
+    d = request.get_json(silent=True) or {}
+    descricao = d.get('descricao', '').strip()
+    personas = d.get('personas', None)
+    if not descricao:
+        return jsonify({"sucesso": False, "erro": "descricao obrigatoria"}), 400
+    try:
+        resultado = avaliar_jogo_completo(descricao, personas)
+        resultado["relatorio"] = relatorio_clientes(resultado)
+        return jsonify(resultado)
+    except Exception as e:
+        return jsonify({"sucesso": False, "erro": str(e)}), 500
+
 if __name__ == '__main__':
     
 

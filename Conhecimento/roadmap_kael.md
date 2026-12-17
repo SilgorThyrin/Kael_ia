@@ -93,7 +93,7 @@
 ## Fase 8: Automejoria (2026-12-17) — inspirada no ULTRON
 - [x] **#5 Reflexion Medido + Handoff** ✅
 - [x] **#32 Pentest Ativo (Red Team)** ✅
-- [ ] **#31 Painel de Clientes Simulados** — personas de jogadores avaliam o jogo gerado (nota coletiva + feedback)
+- [x] **#31 Painel de Clientes Simulados** ✅
 - [ ] **#30 Registry de Agentes Nomeados** — mapeia intenção→agente com roteamento explícito
 ### Ordem
 #5 → #32 → #31 → #30

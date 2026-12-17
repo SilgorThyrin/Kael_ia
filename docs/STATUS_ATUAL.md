@@ -376,3 +376,9 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - Testa 10 endpoints do Kael com payloads maliciosos
 - Endpoint `/pentest/executar` (POST: categorias, max_por_categoria)
 - 14 testes; suíte 284 OK
+
+## #31 Painel de Clientes Simulados - CONCLUÍDO (2026-12-17)
+- `core/clientes_simulados.py`: 5 personas (Casual, Hardcore, Speedrunner, Explorador, Competitivo) avaliam jogo gerado
+- Heurísticas baseadas em keywords + feedback específico por persona
+- Endpoint `/clientes_simulados/avaliar` (POST: descricao, personas)
+- 14 testes; suíte 298 OK

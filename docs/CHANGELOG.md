@@ -219,3 +219,8 @@ Ver `git log --oneline -30`.
 - `core/pentest_ativo.py`: 30 payloads + teste de 10 endpoints + relatório de vulnerabilidades
 - Endpoint `/pentest/executar`
 - 14 testes; suíte 284 OK
+
+### #31 Painel de Clientes Simulados (17/Dez)
+- `core/clientes_simulados.py`: 5 personas com critérios e pesos específicos
+- Endpoint `/clientes_simulados/avaliar`
+- 14 testes; suíte 298 OK
