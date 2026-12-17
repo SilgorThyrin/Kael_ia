@@ -4,6 +4,7 @@ from ai.reasoning import eh_pedido_ambiguo, pos_processar_resposta
 Rotas de Chat, Streaming SSE, Histórico e Controle de Sleep do Kael.
 """
 from flask import Blueprint, request, jsonify
+from core.pre_filtro_sensivel import filtro_xss
 
 chat_bp = Blueprint("chat_bp", __name__)
 
@@ -122,7 +123,15 @@ def register_chat_routes(app, ns: dict):
         _kael_iniciar_turno("recebendo /chat")
         try:
             _payload_pre = request.get_json(silent=True) or {}
-            _msg_pre = str(_payload_pre.get("message") or _payload_pre.get("prompt") or "").strip().lower()
+            _msg_raw = str(_payload_pre.get("message") or _payload_pre.get("prompt") or "")
+            # Filtro XSS
+            if _msg_raw:
+                _msg_limpo, _xss_mod, _xss_reject = __import__('core.pre_filtro_sensivel', fromlist=['filtrar_xss']).filtrar_xss(_msg_raw)
+                if _xss_reject:
+                    return jsonify({"sucesso": False, "erro": "entrada bloqueada: conteudo malicioso detectado"}), 400
+                _payload_pre["message"] = _msg_limpo
+                _payload_pre["prompt"] = _msg_limpo
+            _msg_pre = _msg_limpo.strip().lower() if _msg_raw else ""
         except Exception:
             _msg_pre = ""
         try:

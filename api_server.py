@@ -424,7 +424,7 @@ import importlib.util
 """
 KAEL API SERVER v5.2 - Com Agente Autônomo de Criação
 """
-from core.pre_filtro_sensivel import filtrar_xss
+from core.pre_filtro_sensivel import filtrar_xss, filtro_xss, filtro_xss
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 import json
@@ -1108,6 +1108,7 @@ def gerar_codigo():
 
 
 @app.route('/pesquisa', methods=['POST'])
+@filtro_xss('query')
 def pesquisar():
     data = request.json or {}
     query = data.get('query', '')
@@ -1118,6 +1119,7 @@ def pesquisar():
 
 
 @app.route('/gerar_codigo_llm', methods=['POST'])
+@filtro_xss('objetivo')
 def gerar_codigo_llm_endpoint():
     from flask import request, jsonify
     from core.gerador_dinamico import gerar_codigo_llm
@@ -1169,6 +1171,7 @@ def gerar_cli():
 
 # --- Memória Vetorial (TF-IDF + FTS5) ---
 @app.route('/memoria/adicionar', methods=['POST'])
+@filtro_xss('texto')
 def memoria_adicionar():
     from flask import request, jsonify
     from core.memoria_vetorial import adicionar_memoria
@@ -1184,6 +1187,7 @@ def memoria_adicionar():
         return jsonify({"sucesso": False, "erro": str(e)}), 500
 
 @app.route('/memoria/buscar', methods=['POST'])
+@filtro_xss('query')
 def memoria_buscar():
     from flask import request, jsonify
     from core.memoria_vetorial import buscar_memoria
@@ -1224,6 +1228,7 @@ def memoria_remover():
 
 
 @app.route('/skill/ensinar', methods=['POST'])
+@filtro_xss('instrucao')
 def skill_ensinar():
     from flask import request, jsonify
     from core.skill_manager import get_skill_manager
@@ -1271,6 +1276,7 @@ def rag_indexar():
         return jsonify({"sucesso": False, "erro": str(e)}), 500
 
 @app.route('/rag/buscar', methods=['POST'])
+@filtro_xss('query')
 def rag_buscar():
     from flask import request, jsonify
     d = request.get_json(silent=True) or {}
@@ -1286,6 +1292,7 @@ def rag_buscar():
 
 # --- #11 Planejador Multi-Passo ---
 @app.route('/gerar_codigo_planejado', methods=['POST'])
+@filtro_xss('objetivo')
 def gerar_codigo_planejado():
     from flask import request, jsonify
     from core.planner_multistep import executar_plano
@@ -1303,6 +1310,7 @@ def gerar_codigo_planejado():
 
 # --- #12 Memorias de Aprendizado ---
 @app.route('/aprendizado/salvar', methods=['POST'])
+@filtro_xss('objetivo')
 def aprendizado_salvar():
     from flask import request, jsonify
     from core.memorias_aprendizado import get_memoria_aprendizado
@@ -1317,6 +1325,7 @@ def aprendizado_salvar():
         return jsonify({"sucesso": False, "erro": str(e)}), 500
 
 @app.route('/aprendizado/buscar', methods=['POST'])
+@filtro_xss('query')
 def aprendizado_buscar():
     from flask import request, jsonify
     from core.memorias_aprendizado import get_memoria_aprendizado
@@ -1346,6 +1355,7 @@ def aprendizado_listar():
 
 # --- #13 Gerador de Testes Automaticos ---
 @app.route('/gerar_testes', methods=['POST'])
+@filtro_xss('codigo')
 def gerar_testes_endpoint():
     from flask import request, jsonify
     from core.gerador_testes import gerar_e_validar
@@ -1362,6 +1372,7 @@ def gerar_testes_endpoint():
 
 # --- #14 Refatorador Inteligente ---
 @app.route('/refatorar/analise', methods=['POST'])
+@filtro_xss('codigo')
 def refatorar_analise():
     from flask import request, jsonify
     from core.refatorador import detectar_smells
@@ -1376,6 +1387,7 @@ def refatorar_analise():
         return jsonify({"sucesso": False, "erro": str(e)}), 500
 
 @app.route('/refatorar', methods=['POST'])
+@filtro_xss('codigo')
 def refatorar_endpoint():
     from flask import request, jsonify
     from core.refatorador import refatorar_com_testes
@@ -1392,6 +1404,7 @@ def refatorar_endpoint():
 
 # --- #16 Revisao Multi-Especialista ---
 @app.route('/revisar', methods=['POST'])
+@filtro_xss('codigo')
 def revisar_endpoint():
     from flask import request, jsonify
     from core.revisor_multi import revisar_codigo
@@ -1405,6 +1418,7 @@ def revisar_endpoint():
         return jsonify({"sucesso": False, "erro": str(e)}), 500
 
 @app.route('/revisar/refatorar', methods=['POST'])
+@filtro_xss('codigo')
 def revisar_refatorar_endpoint():
     from flask import request, jsonify
     from core.revisor_multi import revisar_com_refatoracao
@@ -1420,6 +1434,7 @@ def revisar_refatorar_endpoint():
 
 # --- #15 Documentacao Automatica ---
 @app.route('/documentar/docstring', methods=['POST'])
+@filtro_xss('codigo')
 def documentar_docstring():
     from flask import request, jsonify
     from core.gerador_docs import gerar_docstring_funcao
@@ -1480,6 +1495,7 @@ def git_pr_endpoint():
 
 # --- #18 Agendador de Tarefas Longas ---
 @app.route('/tarefas/agendar', methods=['POST'])
+@filtro_xss('descricao')
 def tarefas_agendar():
     from flask import request, jsonify
     from core.task_scheduler import get_scheduler
@@ -1622,6 +1638,7 @@ def ci_cd_release():
 
 # --- #26 Pipeline Engenheiro Seniors ---
 @app.route('/pipeline_engenheiro', methods=['POST'])
+@filtro_xss('codigo')
 def pipeline_engenheiro_endpoint():
     from flask import request, jsonify
     from core.pipeline_engenheiro import pipeline_engenheiro
@@ -1656,6 +1673,7 @@ def memoria_consolidar():
 
 # --- #5 Reflexion Medido + Handoff ---
 @app.route('/reflexion/registrar', methods=['POST'])
+@filtro_xss('detalhes')
 def reflexion_registrar():
     from flask import request, jsonify
     from core.reflexion_medido import registrar_licao_medida
@@ -1734,6 +1752,7 @@ def pentest_executar():
 
 # --- #31 Painel de Clientes Simulados ---
 @app.route('/clientes_simulados/avaliar', methods=['POST'])
+@filtro_xss('descricao')
 def clientes_simulados_avaliar():
     from flask import request, jsonify
     from core.clientes_simulados import avaliar_jogo_completo, relatorio_clientes
@@ -1764,6 +1783,7 @@ def agentes_listar():
     })
 
 @app.route('/agentes/mapear', methods=['POST'])
+@filtro_xss('texto')
 def agentes_mapear():
     from flask import request, jsonify
     from core.agent_registry import mapear_agente
