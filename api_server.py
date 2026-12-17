@@ -1749,6 +1749,34 @@ def clientes_simulados_avaliar():
     except Exception as e:
         return jsonify({"sucesso": False, "erro": str(e)}), 500
 
+
+# --- #30 Registry de Agentes Nomeados ---
+@app.route('/agentes/listar', methods=['GET'])
+def agentes_listar():
+    from flask import jsonify
+    from core.agent_registry import listar_agentes, relatorio_agentes
+    agentes = listar_agentes()
+    return jsonify({
+        "sucesso": True,
+        "total": len(agentes),
+        "agentes": agentes,
+        "relatorio": relatorio_agentes(agentes)
+    })
+
+@app.route('/agentes/mapear', methods=['POST'])
+def agentes_mapear():
+    from flask import request, jsonify
+    from core.agent_registry import mapear_agente
+    d = request.get_json(silent=True) or {}
+    texto = d.get('texto', '').strip()
+    forcar = d.get('forcar_agente', None)
+    if not texto and not forcar:
+        return jsonify({"sucesso": False, "erro": "texto ou forcar_agente obrigatorio"}), 400
+    agente = mapear_agente(texto, forcar_agente=forcar)
+    if agente:
+        return jsonify({"sucesso": True, "agente": agente})
+    return jsonify({"sucesso": False, "erro": "nenhum agente mapeado"}), 404
+
 if __name__ == '__main__':
     
 

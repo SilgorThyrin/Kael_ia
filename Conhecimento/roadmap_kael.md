@@ -94,6 +94,6 @@
 - [x] **#5 Reflexion Medido + Handoff** ✅
 - [x] **#32 Pentest Ativo (Red Team)** ✅
 - [x] **#31 Painel de Clientes Simulados** ✅
-- [ ] **#30 Registry de Agentes Nomeados** — mapeia intenção→agente com roteamento explícito
+- [x] **#30 Registry de Agentes Nomeados** ✅
 ### Ordem
 #5 → #32 → #31 → #30

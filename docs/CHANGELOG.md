@@ -224,3 +224,10 @@ Ver `git log --oneline -30`.
 - `core/clientes_simulados.py`: 5 personas com critérios e pesos específicos
 - Endpoint `/clientes_simulados/avaliar`
 - 14 testes; suíte 298 OK
+
+### #30 Registry de Agentes Nomeados (17/Dez) - FINAL DA FASE 8
+- `core/agent_registry.py`: 10 agentes (Arquiteto, Construtor, Pesquisador, Criador, Operador, Memória, Crítico, Evoluter, Guardião, Cliente)
+- Mapeamento intenção→agente via keywords flexíveis + score
+- Endpoints `/agentes/listar` e `/agentes/mapear`
+- 14 testes; suíte 312 OK
+- **FASE 8 100% CONCLUÍDA** 🎉

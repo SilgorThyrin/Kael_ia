@@ -382,3 +382,11 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - Heurísticas baseadas em keywords + feedback específico por persona
 - Endpoint `/clientes_simulados/avaliar` (POST: descricao, personas)
 - 14 testes; suíte 298 OK
+
+## 🏆 FASE 8: AUTOMEJORIA 100% CONCLUÍDA (2026-12-17)
+- **#5** Reflexion Medido + Handoff ✅
+- **#32** Pentest Ativo (Red Team) ✅
+- **#31** Painel de Clientes Simulados ✅
+- **#30** Registry de Agentes Nomeados ✅
+- Suíte: 312 testes OK. Boot limpo. Zero regressões.
+- **FASE 8 CONCLUÍDA!** 🚀
