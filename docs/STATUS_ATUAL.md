@@ -396,3 +396,8 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - Filtro manual em routes/chat_routes.py (blueprint)
 - Taxa de bloqueio: **30% → 100%** (50/50 payloads XSS bloqueados)
 - Suíte: 312 testes OK
+
+## 🛡️ Expansão de Filtro de Segurança (17/Dez)
+- Adicionados padrões para SQL Injection, Path Traversal e Command Injection
+- Taxa de bloqueio geral subiu de 30% para 66.7% (120/180 payloads)
+- XSS mantém 100% de bloqueio

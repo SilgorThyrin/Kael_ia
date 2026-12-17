@@ -236,3 +236,7 @@ Ver `git log --oneline -30`.
 - `core/pre_filtro_sensivel.py`: decorator `@filtro_xss` + função `filtrar_xss`
 - Aplicado em 21 endpoints (20 via decorator + 1 manual no /chat)
 - Pentest: 100% de bloqueio (50/50 payloads XSS)
+
+### Expansão de Segurança (17/Dez)
+- `core/pre_filtro_sensivel.py`: novos padrões SQLi, Path Traversal, Cmd Injection
+- Pentest geral: 66.7% de bloqueio (melhoria de 36.7pp)
