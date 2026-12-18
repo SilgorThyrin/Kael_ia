@@ -1083,6 +1083,8 @@ def get_notificacoes_fila():
         return jsonify({"sucesso": False, "erro": str(e)}), 500
 
 
+from core.openai_compat import openai_bp
+app.register_blueprint(openai_bp)
 app.register_blueprint(dashboard_bp)
 
 # Inicia o agendador de tarefas em background
@@ -1830,6 +1832,13 @@ def avaliacao_projeto():
         return jsonify(resultado)
     except Exception as e:
         return jsonify({"sucesso": False, "erro": str(e)}), 500
+
+
+@app.route('/')
+def index():
+    """Serve a UI web leve do Kael."""
+    from flask import send_from_directory
+    return send_from_directory('static', 'index.html')
 
 if __name__ == '__main__':
     
