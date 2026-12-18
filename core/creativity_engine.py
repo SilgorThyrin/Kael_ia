@@ -5,7 +5,32 @@ Motor de criatividade para tornar o Kael mais inovador e criativo.
 """
 
 import json
-import fcntl
+import sys
+try:
+    import fcntl
+    HAS_FCNTL = True
+except ImportError:
+    HAS_FCNTL = False
+    from filelock import FileLock
+
+def _safe_flock(file_obj, mode):
+    """Lock compatível Windows/Unix."""
+    if HAS_FCNTL:
+        fcntl.flock(file_obj.fileno(), mode)
+    else:
+        lock = FileLock(str(file_obj.name) + ".lock")
+        if mode in (fcntl.LOCK_SH, fcntl.LOCK_EX) if HAS_FCNTL else True:
+            lock.acquire()
+        else:
+            lock.release()
+
+# Constantes compat
+if not HAS_FCNTL:
+    class _FakeFcntl:
+        LOCK_SH = 1
+        LOCK_EX = 2
+        LOCK_UN = 8
+    fcntl = _FakeFcntl()
 import tempfile
 import os
 import random
@@ -63,9 +88,9 @@ class CreativityEngine:
             disco = []
             try:
                 with open(self.ideas_path, "r", encoding="utf-8") as f:
-                    fcntl.flock(f.fileno(), fcntl.LOCK_SH)
+                    _safe_flock(f.fileno(), fcntl.LOCK_SH)
                     disco = json.load(f)
-                    fcntl.flock(f.fileno(), fcntl.LOCK_UN)
+                    _safe_flock(f.fileno(), fcntl.LOCK_UN)
             except Exception:
                 pass
             
@@ -83,11 +108,11 @@ class CreativityEngine:
             fd, tmp_path = tempfile.mkstemp(dir=dir_name, suffix=".tmp")
             try:
                 with os.fdopen(fd, "w", encoding="utf-8") as f:
-                    fcntl.flock(f.fileno(), fcntl.LOCK_EX)
+                    _safe_flock(f.fileno(), fcntl.LOCK_EX)
                     json.dump(self._ideas_cache[-200:], f, ensure_ascii=False, indent=2)
                     f.flush()
                     os.fsync(f.fileno())
-                    fcntl.flock(f.fileno(), fcntl.LOCK_UN)
+                    _safe_flock(f.fileno(), fcntl.LOCK_UN)
                 os.replace(tmp_path, self.ideas_path)
                 print(f"[CREATIVITY] _save_ideas OK ({len(self._ideas_cache)} ideias)", flush=True)
             except Exception:

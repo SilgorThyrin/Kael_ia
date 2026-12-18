@@ -1,0 +1,13 @@
+﻿{
+    "max_tokens":  2048,
+    "think":  true,
+    "ollama_url":  "http://127.0.0.1:8080",
+    "project_path":  "C:\\PortableAI\\Projetos\\Ecos_de_Aethelgard",
+    "model_path":  "C:\\PortableAI\\modelos\\Qwen3-8B-Q4_K_M.gguf",
+    "model_name":  "Qwen3-8B-Q4_K_M.gguf",
+    "system_prompt":  "Você é Kael, assistente técnico autônomo. Responda em português do Brasil de forma precisa e objetiva.",
+    "llama_server_path":  "C:\\PortableAI\\llama_extracted\\llama-server.exe",
+    "projects_root":  "C:\\PortableAI\\Projetos",
+    "platform":  "windows",
+    "temperature":  0.7
+}

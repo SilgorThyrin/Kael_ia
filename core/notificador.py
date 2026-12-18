@@ -1,9 +1,33 @@
 import json, os, shutil, subprocess
 from pathlib import Path
 from datetime import datetime
-
+import sys
 try:
     import fcntl
+    HAS_FCNTL = True
+except ImportError:
+    HAS_FCNTL = False
+    from filelock import FileLock
+    class _FakeFcntl:
+        LOCK_SH = 1
+        LOCK_EX = 2
+        LOCK_UN = 8
+    fcntl = _FakeFcntl()
+
+def _safe_flock(file_obj, mode):
+    if HAS_FCNTL:
+        fcntl.flock(file_obj.fileno(), mode)
+    else:
+        lock = FileLock(str(file_obj.name) + ".lock")
+        if mode in (fcntl.LOCK_SH, fcntl.LOCK_EX):
+            lock.acquire()
+        else:
+            lock.release()
+
+
+try:
+    import sys
+
 except ImportError:
     fcntl = None
 
@@ -53,11 +77,11 @@ def enviar_notificacao_conclusao(mensagem: str, tarefa_id: str = "geral"):
     try:
         if fcntl:
             with open(LOCK_FILE, "w") as lk:
-                fcntl.flock(lk, fcntl.LOCK_EX)
+                _safe_flock(lk, fcntl.LOCK_EX)
                 d = _ler_fila(); d["seq"] += 1; item["id"] = d["seq"]
                 d["itens"].append(item); d["itens"] = d["itens"][-MAX_ITENS:]
                 _gravar_fila(d)
-                fcntl.flock(lk, fcntl.LOCK_UN)
+                _safe_flock(lk, fcntl.LOCK_UN)
         else:
             d = _ler_fila(); d["seq"] += 1; item["id"] = d["seq"]
             d["itens"].append(item); d["itens"] = d["itens"][-MAX_ITENS:]

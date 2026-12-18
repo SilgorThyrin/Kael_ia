@@ -1,3 +1,4 @@
+import platform
 # -*- coding: utf-8 -*-
 """
 Gerenciador unificado do ciclo de vida do llama-server (porta 8080),
@@ -105,7 +106,7 @@ def matar_llama(motivo: str = "idle") -> bool:
         _LLAMA_PROC = None
         try:
             subprocess.run(
-                ["pkill", "-f", "llama-server"],
+                (["taskkill", "/F", "/IM", "llama-server.exe"] if platform.system() == "Windows" else ["pkill", "-f", "llama-server"]),
                 timeout=3,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
@@ -191,7 +192,7 @@ def acordar_llama(espera_max_s: float = 30.0) -> bool:
 
         candidatos = [
             shutil.which("llama-server"),
-            str(Path.home() / "llama.cpp" / "build" / "bin" / "llama-server"),
+            (str(Path.home() / "llama.cpp" / "build" / "bin" / "llama-server") if platform.system() != "Windows" else r"C:\PortableAI\llama_extracted\llama-server.exe"),
             "/data/data/com.termux/files/usr/bin/llama-server",
         ]
         bin_path = next((c for c in candidatos if c and Path(c).exists()), None)
@@ -200,7 +201,7 @@ def acordar_llama(espera_max_s: float = 30.0) -> bool:
 
         try:
             subprocess.run(
-                ["pkill", "-f", "llama-server"],
+                (["taskkill", "/F", "/IM", "llama-server.exe"] if platform.system() == "Windows" else ["pkill", "-f", "llama-server"]),
                 timeout=2,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
