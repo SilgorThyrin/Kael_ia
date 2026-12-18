@@ -412,3 +412,9 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - `core/kael_sleep.py`: `garantir_motor()` agora limpa processos zumbis, inicia `llama-server` e aguarda health check (até 30s)
 - `routes/chat_routes.py`: retorna 503 amigável se o motor falhar ao iniciar, sem exigir comando manual no Termux
 - Teste real: Kael dorme → recebe mensagem → acorda sozinho → responde com sucesso ✅
+
+## 🖥️ #35 Shim OpenAI-Compat + UI Web (17/Dez)
+- `core/openai_compat.py`: endpoints `/v1/models`, `/v1/chat/completions` (stream + JSON), `/v1/completions`
+- `static/index.html`: UI web leve estilo ChatGPT (HTML/CSS/JS puro, sem Node)
+- Qualquer cliente OpenAI (Open WebUI, Locally Uncensored, Cursor) pode apontar para `http://<seu-ip>:8000/v1` e usar o cérebro completo do Kael (memória, RAG, 10 agentes, automejoria)
+- Suíte: 319 testes OK

@@ -250,3 +250,9 @@ Ver `git log --oneline -30`.
 - Fim da necessidade de intervenção manual no Termux para "acordar" o Kael
 - Inicialização robusta do `llama-server` com cleanup de processos e health check
 - Logs visíveis no console: "Detectada atividade", "Iniciando llama-server", "Motor pronto em Xs"
+
+### #35 Shim OpenAI-Compat + UI Web (17/Dez)
+- `core/openai_compat.py`: blueprint OpenAI-compat com HTTP interno (sem import circular)
+- `static/index.html`: UI web leve estilo ChatGPT
+- Endpoints: `/v1/models`, `/v1/chat/completions` (stream + JSON), `/v1/completions`
+- Suíte: 319 testes OK
