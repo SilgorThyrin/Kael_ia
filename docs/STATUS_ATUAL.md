@@ -418,3 +418,12 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
 - `static/index.html`: UI web leve estilo ChatGPT (HTML/CSS/JS puro, sem Node)
 - Qualquer cliente OpenAI (Open WebUI, Locally Uncensored, Cursor) pode apontar para `http://<seu-ip>:8000/v1` e usar o cérebro completo do Kael (memória, RAG, 10 agentes, automejoria)
 - Suíte: 319 testes OK
+
+## 🧪 Auditoria de Regressão (18/Dez)
+- **28/28 endpoints HTTP funcionando** (100% de sucesso)
+- **319 testes unitários OK** (zero regressões)
+- Correções aplicadas:
+  - `core/pre_filtro_sensivel.py`: decorator agora apenas rejeita (não sobrescreve `_cached_json`)
+  - `core/kael_executor.py`: `gerar_godot/roblox` normalizam retorno string→dict e usam `validador_codigo` real
+  - `core/memoria_vetorial.py`: `check_same_thread=False` para Flask threaded
+- Segurança mantida: XSS 100%, SQLi/Path/Cmd bloqueados

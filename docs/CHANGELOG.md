@@ -256,3 +256,9 @@ Ver `git log --oneline -30`.
 - `static/index.html`: UI web leve estilo ChatGPT
 - Endpoints: `/v1/models`, `/v1/chat/completions` (stream + JSON), `/v1/completions`
 - Suíte: 319 testes OK
+
+### Auditoria de Regressão (18/Dez)
+- Corrigidos 3 endpoints quebrados (HTTP 500 → 200)
+- Decorator `@filtro_xss` agora apenas rejeita entrada maliciosa
+- SQLite thread-safe para Flask `threaded=True`
+- Validação de código via `validador_codigo` (não método inexistente)
