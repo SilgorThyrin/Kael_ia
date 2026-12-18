@@ -427,3 +427,10 @@ Ver `docs/CHANGELOG.md` — histórico completo por data.
   - `core/kael_executor.py`: `gerar_godot/roblox` normalizam retorno string→dict e usam `validador_codigo` real
   - `core/memoria_vetorial.py`: `check_same_thread=False` para Flask threaded
 - Segurança mantida: XSS 100%, SQLi/Path/Cmd bloqueados
+
+## 🛡️ Segurança 100% (18/Dez)
+- **300/300 payloads bloqueados** (100%) em 6 categorias:
+  - XSS: 50/50 | SQLi: 50/50 | Path Traversal: 50/50
+  - Command Injection: 50/50 | SSRF: 50/50 | RCE: 50/50
+- Novos padrões: SSRF (IPs internos, cloud metadata, protocolos perigosos) + RCE (eval/exec/import/pickle/subprocess)
+- Suíte: 319 testes OK

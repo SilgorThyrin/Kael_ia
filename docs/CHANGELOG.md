@@ -262,3 +262,7 @@ Ver `git log --oneline -30`.
 - Decorator `@filtro_xss` agora apenas rejeita entrada maliciosa
 - SQLite thread-safe para Flask `threaded=True`
 - Validação de código via `validador_codigo` (não método inexistente)
+
+### Segurança 100% (18/Dez)
+- `core/pre_filtro_sensivel.py`: +13 padrões SSRF + +17 padrões RCE
+- Taxa de bloqueio: 66.7% → **100%** (300/300 payloads)
