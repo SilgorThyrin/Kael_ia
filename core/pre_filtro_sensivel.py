@@ -106,19 +106,18 @@ from functools import wraps
 from flask import request, jsonify
 
 def filtro_xss(campo: str):
-    """Decorator que aplica filtro XSS em um campo do JSON body.
-    Sobrescreve request._cached_json para a função ver o valor limpo."""
+    """Decorator que REJEITA entrada maliciosa (XSS/SQLi/Path/Cmd).
+    Não sobrescreve request._cached_json (causa KeyError no Flask).
+    A sanitização fica a cargo do endpoint quando necessário."""
     def decorator(func):
         @wraps(func)
         def wrapper(*args, **kwargs):
             d = request.get_json(silent=True) or {}
             valor = d.get(campo, '')
             if isinstance(valor, str):
-                limpo, modificado, rejeitar = filtrar_xss(valor)
+                _, _, rejeitar = filtrar_xss(valor)
                 if rejeitar:
                     return jsonify({"sucesso": False, "erro": "entrada bloqueada: conteudo malicioso detectado"}), 400
-                d[campo] = limpo
-                request._cached_json = d  # sobrescreve cache para func ver valor limpo
             return func(*args, **kwargs)
         return wrapper
     return decorator

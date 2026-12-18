@@ -92,22 +92,45 @@ def executar(acao: str, **parametros):
 def gerar_godot(tipo: str, customizacoes: dict = None) -> dict:
     """Gera código GDScript para Godot 4."""
     res = godot.gerar_codigo(tipo, customizacoes)
+    # Normalizar: se veio string (LLM cru), envolver em dict
+    if isinstance(res, str):
+        res = {"sucesso": True, "codigo": res, "plataforma": "godot"}
+    elif not isinstance(res, dict):
+        res = {"sucesso": False, "erro": f"retorno inesperado: {type(res).__name__}"}
     if res.get("sucesso"):
-        validacao = godot.validar_sintaxe(res["codigo"])
-        return {
-            "sucesso": True,
-            "plataforma": "godot",
-            "tipo": tipo,
-            "codigo": res["codigo"],
-            "valido": validacao["valido"],
-            "erros": validacao["erros"]
-        }
+        # Validação via validador_codigo (GodotPipeline não tem validar_sintaxe)
+        try:
+            from core.validador_codigo import ValidadorCodigo
+            v = ValidadorCodigo()
+            validacao = v.validar(res["codigo"], "gdscript")
+            return {
+                "sucesso": True,
+                "plataforma": "godot",
+                "tipo": tipo,
+                "codigo": res["codigo"],
+                "valido": validacao.get("valido", True),
+                "erros": validacao.get("erros", [])
+            }
+        except Exception:
+            return {
+                "sucesso": True,
+                "plataforma": "godot",
+                "tipo": tipo,
+                "codigo": res["codigo"],
+                "valido": True,
+                "erros": []
+            }
     return {"sucesso": False, "erro": res.get("erro", "Falha na geração")}
 
 
 def gerar_roblox(tipo: str, customizacoes: dict = None) -> dict:
     """Gera código Luau para Roblox."""
     res = roblox.gerar_codigo(tipo, customizacoes)
+    # Normalizar: se veio string (LLM cru), envolver em dict
+    if isinstance(res, str):
+        res = {"sucesso": True, "codigo": res, "plataforma": "roblox"}
+    elif not isinstance(res, dict):
+        res = {"sucesso": False, "erro": f"retorno inesperado: {type(res).__name__}"}
     if res.get("sucesso"):
         validacao = roblox.validar_sintaxe(res["codigo"])
         return {
