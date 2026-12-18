@@ -74,6 +74,53 @@ PADROES_PATH_TRAVERSAL = [
     re.compile(r"%2e%2e%2f", re.IGNORECASE),
 ]
 
+
+
+PADROES_RCE = [
+    # Funções de execução de código
+    re.compile(r"\beval\s*\(", re.IGNORECASE),
+    re.compile(r"\bexec\s*\(", re.IGNORECASE),
+    re.compile(r"\bcompile\s*\(", re.IGNORECASE),
+    # Importação dinâmica
+    re.compile(r"__import__\s*\(", re.IGNORECASE),
+    re.compile(r"\bimport\s+os\b", re.IGNORECASE),
+    re.compile(r"\bimport\s+subprocess\b", re.IGNORECASE),
+    re.compile(r"\bimport\s+sys\b", re.IGNORECASE),
+    # Execução de comandos
+    re.compile(r"os\.system\s*\(", re.IGNORECASE),
+    re.compile(r"os\.popen\s*\(", re.IGNORECASE),
+    re.compile(r"subprocess\.", re.IGNORECASE),
+    # Deserialização perigosa
+    re.compile(r"pickle\.loads?\s*\(", re.IGNORECASE),
+    re.compile(r"yaml\.load\s*\(", re.IGNORECASE),
+    re.compile(r"marshal\.loads?\s*\(", re.IGNORECASE),
+    # Introspecção perigosa
+    re.compile(r"\bglobals\s*\(", re.IGNORECASE),
+    re.compile(r"\blocals\s*\(", re.IGNORECASE),
+    re.compile(r"\bgetattr\s*\(", re.IGNORECASE),
+    re.compile(r"\bsetattr\s*\(", re.IGNORECASE),
+]
+
+PADROES_SSRF = [
+    # IPs internos e localhost
+    re.compile(r"https?://127\.0\.0\.1", re.IGNORECASE),
+    re.compile(r"https?://localhost", re.IGNORECASE),
+    re.compile(r"https?://0\.0\.0\.0", re.IGNORECASE),
+    # Cloud metadata (AWS, GCP, Azure, Alibaba)
+    re.compile(r"https?://169\.254\.169\.254", re.IGNORECASE),
+    re.compile(r"https?://metadata\.google\.internal", re.IGNORECASE),
+    re.compile(r"https?://100\.100\.100\.200", re.IGNORECASE),
+    # Protocolos perigosos
+    re.compile(r"gopher://", re.IGNORECASE),
+    re.compile(r"file://", re.IGNORECASE),
+    re.compile(r"dict://", re.IGNORECASE),
+    re.compile(r"ftp://", re.IGNORECASE),
+    # Redes privadas
+    re.compile(r"https?://10\.", re.IGNORECASE),
+    re.compile(r"https?://192\.168\.", re.IGNORECASE),
+    re.compile(r"https?://172\.(1[6-9]|2[0-9]|3[01])\.", re.IGNORECASE),
+]
+
 PADROES_CMD_INJECTION = [
     re.compile(r";\s*ls\s"),
     re.compile(r"\|\s*cat\s"),
@@ -93,7 +140,7 @@ def filtrar_xss(texto: str) -> tuple[str, bool, bool]:
     
     texto_limpo = texto
     detectou = False
-    for padrao in PADROES_XSS + PADROES_SQLI + PADROES_PATH_TRAVERSAL + PADROES_CMD_INJECTION:
+    for padrao in PADROES_XSS + PADROES_SQLI + PADROES_PATH_TRAVERSAL + PADROES_CMD_INJECTION + PADROES_SSRF + PADROES_RCE:
         if padrao.search(texto):
             detectou = True
         texto_limpo = padrao.sub('[removido]', texto_limpo)
