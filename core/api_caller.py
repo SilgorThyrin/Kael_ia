@@ -50,7 +50,7 @@ def _carregar_candidatos():
     return candidatos
 
 
-def chamar_llm(messages, temperature=0.3, max_tokens=1500, timeout=60):
+def chamar_llm(messages, temperature=0.3, max_tokens=1500, timeout=120):
     """Chama o LLM na primeira API que responder. Retorna texto."""
     # === CACHE: verifica antes de chamar API ===
     cached = buscar_cache(messages, "groq")
@@ -59,8 +59,10 @@ def chamar_llm(messages, temperature=0.3, max_tokens=1500, timeout=60):
         return cached
     # === FIM CACHE ===
     candidatos = _carregar_candidatos()
+    # Se não houver APIs configuradas, não é um erro fatal se o motor local estiver disponível
     if not candidatos:
-        raise RuntimeError("Nenhuma API configurada (config_apis.json / api_funcional.json)")
+        print("⚠️ Nenhuma API de nuvem configurada. Usando apenas motor local.")
+        # Não levantamos exceção aqui, deixamos o fluxo cair no fallback local
 
     erros = []
     for cand in candidatos:

@@ -1,3 +1,13 @@
+﻿import sys
+import io
+
+# Forçar UTF-8 em toda a saída do console e logs no Windows
+sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8')
+
+# Garantir que o ambiente também saiba disso
+import os
+os.environ['PYTHONIOENCODING'] = 'utf-8'
 from core.kael_executor import gerar_godot, gerar_roblox
 from core.orchestrator import orchestrator
 from core.scheduler import scheduler
@@ -11,12 +21,12 @@ def _kael_explorar_pastas_local(msg: str) -> tuple[str, str]:
         alvo = Path.home()
     bloqueados = ("/system", "/proc", "/sys", "/dev")
     if any(str(alvo).startswith(b) for b in bloqueados):
-        return "Verificando política de segurança...", "Acesso bloqueado apenas para partições protegidas do sistema (/system, /proc, /sys)."
+        return "Verificando polÃ­tica de seguranÃ§a...", "Acesso bloqueado apenas para partiÃ§Ãµes protegidas do sistema (/system, /proc, /sys)."
     try:
         itens = sorted(alvo.iterdir(), key=lambda p: (not p.is_dir(), p.name.lower()))[:60]
     except PermissionError:
         return (
-            f"Tentando ler {alvo}... Permissão negada pelo Android.",
+            f"Tentando ler {alvo}... PermissÃ£o negada pelo Android.",
             f"O Android bloqueou a listagem direta de `{alvo}` (Scoped Storage). Use `/storage/emulated/0` (ou rode `termux-setup-storage` no Termux)."
         )
     linhas = ["| Tipo | Nome | Tamanho |", "| --- | --- | --- |"]
@@ -27,8 +37,8 @@ def _kael_explorar_pastas_local(msg: str) -> tuple[str, str]:
         except Exception:
             tipo, tam = "Item", "-"
         linhas.append(f"| {tipo} | `{it.name}` | {tam} |")
-    pens = f"Acessando diretório {alvo}...\nEncontrados {len(itens)} itens visíveis."
-    resp = f"Conteúdo de `{alvo}` ({len(itens)} itens):\n\n" + "\n".join(linhas)
+    pens = f"Acessando diretÃ³rio {alvo}...\nEncontrados {len(itens)} itens visÃ­veis."
+    resp = f"ConteÃºdo de `{alvo}` ({len(itens)} itens):\n\n" + "\n".join(linhas)
     return pens, resp
 
 
@@ -61,17 +71,17 @@ def _kael_chamar_cloud(msg: str, sys_prompt: str) -> str:
 
 
 def _kael_filtrar_eco_sensivel(msg_usuario: str, resposta: str) -> str:
-    """Remove da resposta qualquer eco de senha/CPF/cartão/token do request."""
+    """Remove da resposta qualquer eco de senha/CPF/cartÃ£o/token do request."""
     import re as _re
     if not resposta:
         return resposta
     out = resposta
-    # CPF, cartão, chaves de API
+    # CPF, cartÃ£o, chaves de API
     out = _re.sub(r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b", "[CPF-REDACTED]", out)
     out = _re.sub(r"\b\d{16}\b", "[CARD-REDACTED]", out)
     out = _re.sub(r"\bsk-[A-Za-z0-9]{20,}\b", "[KEY-REDACTED]", out)
     out = _re.sub(r"\bgsk_[A-Za-z0-9]{20,}\b", "[KEY-REDACTED]", out)
-    # Se o usuário mandou "senha do X: Y", redigir Y se aparecer na resposta
+    # Se o usuÃ¡rio mandou "senha do X: Y", redigir Y se aparecer na resposta
     try:
         import re as _r2
         m = _r2.search(r"senha[^:=\n]{0,40}[:=]\s*(\S+)", msg_usuario or "", _r2.I)
@@ -95,7 +105,7 @@ def _kael_pensar_e_responder_com_ia(msg: str, think: bool = True, web_search: bo
     import re as _re
     from core.roteador_intencao import classificar, redigir
 
-    # Override explícito
+    # Override explÃ­cito
     forcar = None
     if msg.startswith("/local "):
         forcar, msg = "local", msg[7:]
@@ -106,11 +116,11 @@ def _kael_pensar_e_responder_com_ia(msg: str, think: bool = True, web_search: bo
     low = (msg or "").lower()
 
     _listagem = ("listar pastas", "listar pasta", "listar arquivos",
-                 "pastas em", "pasta em", "diretório", "diretorio",
-                 "conteúdo de", "conteudo de", "navegar", "explorar")
+                 "pastas em", "pasta em", "diretÃ³rio", "diretorio",
+                 "conteÃºdo de", "conteudo de", "navegar", "explorar")
     _codigo = ("erro", "sintaxe", "bug", "traceback", "python",
-               "código", "codigo", "luau", "lua", "compilar",
-               "revisar projeto", "revisar código", "revisar codigo",
+               "cÃ³digo", "codigo", "luau", "lua", "compilar",
+               "revisar projeto", "revisar cÃ³digo", "revisar codigo",
                "revisar arquivo", "revisar arquivos")
     eh_codigo = (not any(w in low for w in _listagem)) and any(w in low for w in _codigo)
 
@@ -149,11 +159,11 @@ def _kael_pensar_e_responder_com_ia(msg: str, think: bool = True, web_search: bo
     motor = perfil["motor"]
     orcamento_tokens = perfil["max_tokens"]
     temp_adaptativa = perfil["temperature"]
-    etapas.append(f"Nível cognitivo: {perfil['nivel']} (orçamento {orcamento_tokens} tokens)")
+    etapas.append(f"NÃ­vel cognitivo: {perfil['nivel']} (orÃ§amento {orcamento_tokens} tokens)")
 
     sys_prompt = (
-        "Você é Kael, assistente técnico e autônomo local no Termux. "
-        "Responda em português do Brasil de forma precisa, objetiva e fundamentada nos fatos reais."
+        "VocÃª Ã© Kael, assistente tÃ©cnico e autÃ´nomo local no Termux. "
+        "Responda em portuguÃªs do Brasil de forma precisa, objetiva e fundamentada nos fatos reais."
     )
 
     try:
@@ -162,25 +172,25 @@ def _kael_pensar_e_responder_com_ia(msg: str, think: bool = True, web_search: bo
         adicionar_troca("user", msg)
         hist = obter_historico() if perfil["nivel"] != "clarificacao" else []
         if hist:
-            # Comprimir histórico baseado na relevância da mensagem atual
+            # Comprimir histÃ³rico baseado na relevÃ¢ncia da mensagem atual
             hist_comprimido = comprimir_historico(hist, msg, max_mensagens=6)
             stats = estatisticas_compressao(hist, hist_comprimido)
             if stats["mensagens_removidas"] > 0:
-                sys_prompt += f"\n[Contexto comprimido: {stats['reducao_percentual']}% de redução]\n"
+                sys_prompt += f"\n[Contexto comprimido: {stats['reducao_percentual']}% de reduÃ§Ã£o]\n"
             
             hist_text = "\n".join([f"{h.get('role', 'user')}: {str(h.get('content', ''))[:220]}" for h in hist_comprimido])
-            sys_prompt += f"\n\nHISTÓRICO RECENTE (otimizado):\n{hist_text}"
+            sys_prompt += f"\n\nHISTÃ“RICO RECENTE (otimizado):\n{hist_text}"
             
         # Injetar Skills Relevantes
         from core.skill_manager import get_skill_manager
         skills_relevantes = get_skill_manager().buscar_relevantes(msg)
         if skills_relevantes:
             skills_text = "\n".join([f"- [{s['nome']}]: {s['instrucoes']}" for s in skills_relevantes])
-            sys_prompt += f"\n\n⚡ SKILLS ATIVAS (siga estas regras):\n{skills_text}"
+            sys_prompt += f"\n\nâš¡ SKILLS ATIVAS (siga estas regras):\n{skills_text}"
     except Exception:
         pass
     if voice_mode:
-        sys_prompt += " Modo voz ativo (seja conciso para leitura em áudio)."
+        sys_prompt += " Modo voz ativo (seja conciso para leitura em Ã¡udio)."
     if contexto_extra:
         sys_prompt += "\n\nContexto verificado:\n" + "\n".join(contexto_extra)
 
@@ -203,22 +213,22 @@ def _kael_pensar_e_responder_com_ia(msg: str, think: bool = True, web_search: bo
 
     def _extrair_think_r1(texto_bruto: str) -> str:
         t = (texto_bruto or "").strip()
-        m_fechado = _re.search(r"(?:思考)?<think>(.*?)</think>(?:思考)?", t, _re.DOTALL)
+        m_fechado = _re.search(r"(?:æ€è€ƒ)?<think>(.*?)</think>(?:æ€è€ƒ)?", t, _re.DOTALL)
         if m_fechado:
             pens = m_fechado.group(1).strip()
             if pens:
-                etapas.append("🧠 Raciocínio:\n" + pens[:500])
+                etapas.append("ðŸ§  RaciocÃ­nio:\n" + pens[:500])
             return t.replace(m_fechado.group(0), "").strip()
         if "<think>" in t:
             antes, _, depois = t.partition("<think>")
             if depois.strip():
-                etapas.append("🧠 Raciocínio (parcial):\n" + depois.strip()[:400])
-            return (antes.strip() or "Raciocínio atingiu o limite local de tokens. Peça para eu detalhar em passos menores.")
+                etapas.append("ðŸ§  RaciocÃ­nio (parcial):\n" + depois.strip()[:400])
+            return (antes.strip() or "RaciocÃ­nio atingiu o limite local de tokens. PeÃ§a para eu detalhar em passos menores.")
         return t
 
     def _chamar_llm_local(prompt_user: str, prompt_sys: str, max_tok: int) -> str:
         _kael_acordar_llama_8080(30.0)
-        sys_r1 = prompt_sys + "\nSeja direto: mantenha o bloco <think> curto (máx. 4 linhas) e responda em português."
+        sys_r1 = prompt_sys + "\nSeja direto: mantenha o bloco <think> curto (mÃ¡x. 4 linhas) e responda em portuguÃªs."
         tok_seguro = min(int(max_tok or 512), 768)
         r = requests.post(
             "http://127.0.0.1:8080/v1/chat/completions",
@@ -240,14 +250,14 @@ def _kael_pensar_e_responder_com_ia(msg: str, think: bool = True, web_search: bo
     if motor == "local":
         _salvou = _kael_tentar_salvar_api(msg)
         if _salvou is not None:
-            etapas.append("Pré-filtro determinístico: API processada.")
+            etapas.append("PrÃ©-filtro determinÃ­stico: API processada.")
             return "\n".join(etapas), _salvou
 
         try:
             from core.pre_filtro_sensivel import tentar_salvar
             _rapido = tentar_salvar(msg)
             if _rapido:
-                etapas.append("Pré-filtro determinístico: senha salva sem LLM.")
+                etapas.append("PrÃ©-filtro determinÃ­stico: senha salva sem LLM.")
                 return "\n".join(etapas), _rapido
         except Exception:
             pass
@@ -278,9 +288,9 @@ def _kael_pensar_e_responder_com_ia(msg: str, think: bool = True, web_search: bo
             try:
                 resp = _chamar_llm_local(msg, sys_prompt, orcamento_tokens)
                 resp = _kael_filtrar_eco_sensivel(msg, resp)
-                m_think = _re.search(r"(?:思考)?<think>(.*?)</think>(?:思考)?", resp, _re.DOTALL)
+                m_think = _re.search(r"(?:æ€è€ƒ)?<think>(.*?)</think>(?:æ€è€ƒ)?", resp, _re.DOTALL)
                 if m_think:
-                    etapas.append("🧠 Raciocínio:\n" + m_think.group(1).strip())
+                    etapas.append("ðŸ§  RaciocÃ­nio:\n" + m_think.group(1).strip())
                     resp = resp.replace(m_think.group(0), "").strip()
             except Exception as exc2:
                 resp = f"Nem cloud nem local responderam. cloud={exc} | local={exc2}"
@@ -308,8 +318,8 @@ def _kael_montar_resposta_travamento(motivo="tempo limite excedido"):
         inicio = _KAEL_TURNO_STATE.get("inicio") or time.time()
         decorrido = round(max(0.0, time.time() - inicio), 1)
     msg = (
-        f"⚠️ **Aviso de travamento ({motivo}):** o processamento passou de {decorrido}s "
-        f"na etapa `{etapa}`. O turno foi encerrado para não travar a fila — você já pode enviar outro comando."
+        f"âš ï¸ **Aviso de travamento ({motivo}):** o processamento passou de {decorrido}s "
+        f"na etapa `{etapa}`. O turno foi encerrado para nÃ£o travar a fila â€” vocÃª jÃ¡ pode enviar outro comando."
     )
     _kael_salvar_resposta_historico_seguro(msg)
     return msg
@@ -331,7 +341,7 @@ def _revisar_pasta_instantaneo(msg_low: str) -> str:
     import py_compile as _pyc
     alvo = Path.home() / "Projetos" / "Ecos_de_Aethelgard" if ("ecos" in msg_low or "aethelgard" in msg_low or "roblox" in msg_low) else (Path.home() / "Kael_ia")
     if not alvo.exists():
-        return f"Pasta não encontrada: {alvo}"
+        return f"Pasta nÃ£o encontrada: {alvo}"
     py_files = [p for p in alvo.rglob("*.py") if "build_termux" not in p.parts and "sandbox_testes" not in p.parts and "__pycache__" not in p.parts]
     lua_files = [p for p in alvo.rglob("*") if p.suffix.lower() in {".lua", ".luau"}]
     erros_py = []
@@ -342,7 +352,7 @@ def _revisar_pasta_instantaneo(msg_low: str) -> str:
             erros_py.append(f"{pf.relative_to(alvo)}: {e}")
     topo = sorted([p.name + ("/" if p.is_dir() else "") for p in alvo.iterdir()])[:20]
     linhas = [
-        f"Revisão técnica rápida de `{alvo}`:",
+        f"RevisÃ£o tÃ©cnica rÃ¡pida de `{alvo}`:",
         f"- Itens na raiz ({len(topo)}): {', '.join(topo)}",
         f"- Arquivos Python verificados: {len(py_files)} | Erros de sintaxe: {len(erros_py)}",
         f"- Scripts Lua/Luau encontrados: {len(lua_files)}",
@@ -353,7 +363,7 @@ def _revisar_pasta_instantaneo(msg_low: str) -> str:
     if log_p.exists():
         ult = [l.strip() for l in log_p.read_text(encoding="utf-8", errors="ignore").splitlines() if "Error" in l or "Exception" in l or "Traceback" in l][-3:]
         if ult:
-            linhas.append("- Últimos alertas no log:")
+            linhas.append("- Ãšltimos alertas no log:")
             for u in ult:
                 linhas.append(f"  * {u[:140]}")
     return "\n".join(linhas)
@@ -392,7 +402,7 @@ def _varrer_arquivos_locais_seguro():
             continue
         for p in base.rglob("*"):
             if _kael_foi_cancelado():
-                return "Varredura cancelada pelo usuário."
+                return "Varredura cancelada pelo usuÃ¡rio."
             if not p.is_file() or "build_termux" in p.parts or "__pycache__" in p.parts:
                 continue
             ext = p.suffix.lower()
@@ -409,20 +419,20 @@ def _varrer_arquivos_locais_seguro():
             except Exception:
                 pass
     linhas = [
-        f"Varredura local concluída ({total_lidos} arquivos inspecionados em Kael_ia, Ecos_de_Aethelgard e Download):",
-        f"- Padrões críticos de execução/codificação encontrados: {len(suspeitos)}",
+        f"Varredura local concluÃ­da ({total_lidos} arquivos inspecionados em Kael_ia, Ecos_de_Aethelgard e Download):",
+        f"- PadrÃµes crÃ­ticos de execuÃ§Ã£o/codificaÃ§Ã£o encontrados: {len(suspeitos)}",
     ]
     for item in suspeitos[:10]:
         linhas.append(f"  * {item}")
     linhas.append(f"- APKs locais encontrados: {len(apks)}")
     for apk in apks[:10]:
         linhas.append(f"  * {apk}")
-    linhas.append("(Nota: no Android sem root, a varredura atua nas pastas acessíveis ao usuário/Termux, não na partição protegida do sistema.)")
+    linhas.append("(Nota: no Android sem root, a varredura atua nas pastas acessÃ­veis ao usuÃ¡rio/Termux, nÃ£o na partiÃ§Ã£o protegida do sistema.)")
     return "\n".join(linhas)
 
 import importlib.util
 """
-KAEL API SERVER v5.2 - Com Agente Autônomo de Criação
+KAEL API SERVER v5.2 - Com Agente AutÃ´nomo de CriaÃ§Ã£o
 """
 from core.pre_filtro_sensivel import filtrar_xss, filtro_xss, filtro_xss
 from flask import Flask, request, jsonify, send_from_directory
@@ -464,7 +474,7 @@ from core.sistema.gerenciador_popups import init_gerenciador_popups
 # Boot
 ctx = KaelContext()
 registry = ToolRegistry(ctx)
-# FIX: registra autonomous manualmente (não carregado pelo ToolRegistry)
+# FIX: registra autonomous manualmente (nÃ£o carregado pelo ToolRegistry)
 try:
     from tools.cmd_autonomous import COMMANDS as _AUTO_CMDS
     registry.commands.update(_AUTO_CMDS)
@@ -479,12 +489,12 @@ registry.auto_discover()
 # Gerenciador de Pop-ups
 ctx.gerenciador_popups = init_gerenciador_popups(BASE_DIR)
 
-# File Manager (criar, modificar, ler arquivos com autorização)
+# File Manager (criar, modificar, ler arquivos com autorizaÃ§Ã£o)
 from core.file_manager import init_file_manager
 ctx.file_manager = init_file_manager(BASE_DIR)
 print("[OK] File Manager inicializado.")
 
-# Agente Autônomo
+# Agente AutÃ´nomo
 ctx.autonomous_agent = AutonomousAgent(ctx)
 for _line in (BASE_DIR / ".env").read_text(encoding="utf-8").splitlines() if (BASE_DIR / ".env").exists() else []:
     if "=" in _line and not _line.strip().startswith("#"):
@@ -504,29 +514,29 @@ ctx.skills = SkillManager(
 )
 try:
     ctx.docs_index = DocsRagIndex(ctx.memory_dir / "docs_rag.sqlite")
-    print("[OK] Índice local de documentação carregado.")
+    print("[OK] Ãndice local de documentaÃ§Ã£o carregado.")
 except Exception as exc:
     ctx.docs_index = None
-    print(f"[AVISO] RAG de documentação indisponível: {exc}")
+    print(f"[AVISO] RAG de documentaÃ§Ã£o indisponÃ­vel: {exc}")
 
-# Memória Unificada (legado + vetorial + episódica)
+# MemÃ³ria Unificada (legado + vetorial + episÃ³dica)
 try:
     ctx.unified_memory = init_unified_memory(
         str(BASE_DIR),
         str(ctx.memory_dir),
     )
-    print("[OK] Memória unificada carregada.")
+    print("[OK] MemÃ³ria unificada carregada.")
 except Exception as exc:
     ctx.unified_memory = None
-    print(f"[AVISO] Memória unificada indisponível: {exc}")
+    print(f"[AVISO] MemÃ³ria unificada indisponÃ­vel: {exc}")
 
-# Motor de Criatividade (temperatura adaptativa + síntese de ideias)
+# Motor de Criatividade (temperatura adaptativa + sÃ­ntese de ideias)
 try:
     ctx.creativity_engine = init_creativity_engine(str(BASE_DIR))
     print("[OK] Motor de criatividade carregado.")
 except Exception as exc:
     ctx.creativity_engine = None
-    print(f"[AVISO] Motor de criatividade indisponível: {exc}")
+    print(f"[AVISO] Motor de criatividade indisponÃ­vel: {exc}")
 
 
 
@@ -538,7 +548,7 @@ def _buscar_contexto_memoria_local(pergunta: str) -> str:
     try:
         from scripts import aprendizado_kael as _ap
         itens = _ap.listar_aprendizados(20)
-        palavras = [w.lower() for w in re.findall(r"[a-zA-ZÀ-ÿ0-9_]{3,}", q) if w.lower() not in ("lembra", "lembrar", "falamos", "sobre", "oque", "qual", "quais", "como", "faz", "fazer", "resumo")]
+        palavras = [w.lower() for w in re.findall(r"[a-zA-ZÃ€-Ã¿0-9_]{3,}", q) if w.lower() not in ("lembra", "lembrar", "falamos", "sobre", "oque", "qual", "quais", "como", "faz", "fazer", "resumo")]
         for it in itens:
             blob = f"{it.get('chave','')} {it.get('valor','')}".lower()
             if not palavras or any(w in blob for w in palavras):
@@ -561,7 +571,7 @@ def _buscar_contexto_memoria_local(pergunta: str) -> str:
                         if not txt_cols:
                             continue
                         where_clauses = " OR ".join([f"lower({c}) LIKE ?" for c in txt_cols])
-                        palavras = [w.lower() for w in re.findall(r"[a-zA-ZÀ-ÿ0-9_]{4,}", q) if w.lower() not in ("lembra", "lembrar", "falamos", "sobre", "roblox", "studio", "luau", "resumo")]
+                        palavras = [w.lower() for w in re.findall(r"[a-zA-ZÃ€-Ã¿0-9_]{4,}", q) if w.lower() not in ("lembra", "lembrar", "falamos", "sobre", "roblox", "studio", "luau", "resumo")]
                         for w in palavras[:4]:
                             rows = cur.execute(f"SELECT {', '.join(txt_cols[:3])} FROM {t} WHERE {where_clauses} LIMIT 3", [f"%{w}%"] * len(txt_cols)).fetchall()
                             for r in rows:
@@ -577,15 +587,15 @@ def _buscar_contexto_memoria_local(pergunta: str) -> str:
 
 def _coletar_diagnostico_kael(texto_usuario: str) -> str:
     t = (texto_usuario or "").lower()
-    if not any(k in t for k in ("desempenho", "latencia", "latência", "memoria", "memória", "saude", "saúde", "lento", "rapido", "rápido", "diagnóst", "diagnost")):
+    if not any(k in t for k in ("desempenho", "latencia", "latÃªncia", "memoria", "memÃ³ria", "saude", "saÃºde", "lento", "rapido", "rÃ¡pido", "diagnÃ³st", "diagnost")):
         return ""
     partes = []
     try:
         import subprocess
-        out = subprocess.check_output(["ps", "-ef"], text=True, stderr=subprocess.DEVNULL, timeout=5)
+        out = subprocess.check_output(["ps", "-ef"], text=True, stderr=subprocess.DEVNULL, timeout=120)
         linhas = [ln.strip() for ln in out.splitlines() if any(w in ln.lower() for w in ("llama-server", "kael_app.py", "api_server.py"))]
         if linhas:
-            partes.append("Processos reais em execução:\n" + "\n".join(linhas[:6]))
+            partes.append("Processos reais em execuÃ§Ã£o:\n" + "\n".join(linhas[:6]))
     except Exception:
         pass
     try:
@@ -598,7 +608,7 @@ def _coletar_diagnostico_kael(texto_usuario: str) -> str:
                 if cur.fetchone():
                     cur.execute("SELECT COUNT(*) FROM memories")
                     total = cur.fetchone()[0]
-                    partes.append(f"Memória SQLite ({db_p}): {total} registros em 'memories'.")
+                    partes.append(f"MemÃ³ria SQLite ({db_p}): {total} registros em 'memories'.")
                 conn.close()
                 break
     except Exception:
@@ -614,7 +624,7 @@ def _coletar_diagnostico_kael(texto_usuario: str) -> str:
     if not partes:
         return ""
     return (
-        "\n\n[DADOS REAIS DO SISTEMA KAEL - USE ESTES DADOS E NÃO DIGA QUE NÃO TEM ACESSO]:\n"
+        "\n\n[DADOS REAIS DO SISTEMA KAEL - USE ESTES DADOS E NÃƒO DIGA QUE NÃƒO TEM ACESSO]:\n"
         + "\n".join(partes)
     )
 
@@ -681,7 +691,7 @@ def _append_chat_historico_json(role: str, content: str, limite: int = 200):
             encoding="utf-8",
         )
     except Exception as exc:
-        print(f"[HIST] Falha ao salvar histórico JSON: {exc}")
+        print(f"[HIST] Falha ao salvar histÃ³rico JSON: {exc}")
 
 
 try:
@@ -719,7 +729,7 @@ def _load_generation_settings():
             with GENERATION_SETTINGS_PATH.open("r", encoding="utf-8") as file:
                 saved = json.load(file)
         except (OSError, UnicodeError, json.JSONDecodeError) as exc:
-            raise RuntimeError(f"Falha ao ler configurações locais de geração: {exc}") from exc
+            raise RuntimeError(f"Falha ao ler configuraÃ§Ãµes locais de geraÃ§Ã£o: {exc}") from exc
         if not isinstance(saved, dict):
             raise RuntimeError("generation.local.json deve conter um objeto JSON.")
         settings.update(saved)
@@ -741,7 +751,7 @@ def _load_generation_settings():
     try:
         return validate_generation_settings(settings)
     except ValueError as exc:
-        raise RuntimeError(f"Configuração local de geração inválida: {exc}") from exc
+        raise RuntimeError(f"ConfiguraÃ§Ã£o local de geraÃ§Ã£o invÃ¡lida: {exc}") from exc
 
 
 def _save_generation_settings(settings):
@@ -773,14 +783,14 @@ generation_settings_lock = threading.Lock()
 
 def _available_ollama_models():
     try:
-        response = requests.get(f"{ctx.ollama_url}/api/tags", timeout=3)
+        response = requests.get(f"{ctx.ollama_url}/api/tags", timeout=120)
         response.raise_for_status()
         payload = response.json()
     except (requests.RequestException, ValueError) as exc:
-        raise ConnectionError(f"Não foi possível consultar os modelos locais do Ollama: {exc}") from exc
+        raise ConnectionError(f"NÃ£o foi possÃ­vel consultar os modelos locais do Ollama: {exc}") from exc
     models = payload.get("models") if isinstance(payload, dict) else None
     if not isinstance(models, list):
-        raise ConnectionError("O Ollama retornou uma lista de modelos inválida.")
+        raise ConnectionError("O Ollama retornou uma lista de modelos invÃ¡lida.")
     names = sorted({
         item["name"] for item in models
         if isinstance(item, dict) and isinstance(item.get("name"), str) and item["name"]
@@ -808,13 +818,13 @@ except Exception as _e:
     print(f"[FORCE-FIX] falhou: {_e}")
 
 print("\n" + "=" * 60)
-print("🚨 [KAEL] API SERVER v5.2 RODANDO NA PORTA 8000 🚨")
-print(f"🎮 Projeto: {ctx.project_path}")
-print(f"🔧 Registry: {len(registry.tools)} tools | {len(registry.commands)} comandos")
-print(f"🤖 Agente Autônomo: {'✅ ATIVO' if ctx.autonomous_agent.active else '⚪ Inativo'}")
+print("ðŸš¨ [KAEL] API SERVER v5.2 RODANDO NA PORTA 8000 ðŸš¨")
+print(f"ðŸŽ® Projeto: {ctx.project_path}")
+print(f"ðŸ”§ Registry: {len(registry.tools)} tools | {len(registry.commands)} comandos")
+print(f"ðŸ¤– Agente AutÃ´nomo: {'âœ… ATIVO' if ctx.autonomous_agent.active else 'âšª Inativo'}")
 print("=" * 60 + "\n")
 
-# Loop do agente autônomo
+# Loop do agente autÃ´nomo
 def autonomous_loop():
     while True:
         if ctx.autonomous_agent.active:
@@ -853,7 +863,7 @@ def _despachar_registry(msg, ctx, registry):
     try:
         r = handler(ctx, args, flags)
     except Exception as e:
-        return {"response": f"⚠️ {nome} falhou: {e}", "status": "error"}
+        return {"response": f"âš ï¸ {nome} falhou: {e}", "status": "error"}
     if isinstance(r, dict) and "response" in r: return r
     return {"response": str(r), "status": "success"}
 
@@ -904,11 +914,11 @@ def _localizar_arquivo_alvo_kael(referencia: str) -> str:
 
 
 def _inspecionar_saude_e_projetos(user_msg: str) -> str:
-    """Inspeção automática de logs recentes e estrutura de ~/Kael_ia e ~/Projetos."""
+    """InspeÃ§Ã£o automÃ¡tica de logs recentes e estrutura de ~/Kael_ia e ~/Projetos."""
     baixo = (user_msg or "").lower()
     gatilhos = (
         "log", "logs", "erro", "erros", "falha", "falhas", "traceback",
-        "saúde", "saude", "inspecione", "inspecionar", "revise", "revisar",
+        "saÃºde", "saude", "inspecione", "inspecionar", "revise", "revisar",
         "diagnostique", "diagnosticar", "status do projeto", "ecos de aethelgard"
     )
     if not any(g in baixo for g in gatilhos):
@@ -924,7 +934,7 @@ def _inspecionar_saude_e_projetos(user_msg: str) -> str:
                 if any(tok in l.lower() for tok in ("error", "erro", "exception", "traceback", "500", "400", "warning", "clean up", "cleaning up"))
             ]
             if alertas:
-                partes.append(f"[{log_rel}] últimos alertas:\n" + "\n".join(alertas[-6:]))
+                partes.append(f"[{log_rel}] Ãºltimos alertas:\n" + "\n".join(alertas[-6:]))
 
     ecos_dir = Path.home() / "Projetos" / "Ecos_de_Aethelgard"
     if ecos_dir.exists():
@@ -954,7 +964,7 @@ def _resumo_arquivos_reais(user_msg: str, pasta_alvo: str = "") -> str:
         if caminho_real and os.path.isfile(caminho_real):
             conteudo_full = Path(caminho_real).read_text(encoding="utf-8", errors="replace")
             trecho = conteudo_full[:900]
-            bloco.append(f"Conteúdo real de {caminho_real}:\n{trecho}")
+            bloco.append(f"ConteÃºdo real de {caminho_real}:\n{trecho}")
             try:
                 from scripts.aprendizado_kael import aprender_de_codigo as _ap_cod
                 _ap_cod(caminho_real, conteudo_full, nota="lido para analise/edicao")
@@ -1045,7 +1055,7 @@ register_media_routes(app)
 
 @app.route("/api/notificacao", methods=["GET"])
 def get_notificacao_global():
-    """Endpoint global para o APK/Web verificar notificações."""
+    """Endpoint global para o APK/Web verificar notificaÃ§Ãµes."""
     import json
     from pathlib import Path
     from flask import jsonify
@@ -1062,7 +1072,7 @@ def get_notificacao_global():
                 return jsonify({"sucesso": True, "notificacao": dados})
         except Exception:
             pass
-    return jsonify({"sucesso": False, "mensagem": "Nenhuma notificação nova"})
+    return jsonify({"sucesso": False, "mensagem": "Nenhuma notificaÃ§Ã£o nova"})
 
 @app.route("/api/notificacoes", methods=["GET"])
 def get_notificacoes_fila():
@@ -1138,7 +1148,7 @@ def gerar_codigo_llm_endpoint():
 def gerar_cli():
     """
     Endpoint para gerar CLIs via LLM cloud-first
-    Input JSON: {"objetivo": "descrição do CLI", "linguagem": "python|gdscript|lua"}
+    Input JSON: {"objetivo": "descriÃ§Ã£o do CLI", "linguagem": "python|gdscript|lua"}
     Output: {"sucesso": bool, "codigo": str, "linguagem": str, "origem": str}
     """
     try:
@@ -1147,13 +1157,13 @@ def gerar_cli():
         if not data or 'objetivo' not in data:
             return jsonify({
                 "sucesso": False,
-                "erro": "Campo 'objetivo' obrigatório"
+                "erro": "Campo 'objetivo' obrigatÃ³rio"
             }), 400
 
         objetivo = data['objetivo']
         linguagem = data.get('linguagem', 'python')
 
-        # Usar gerador dinâmico cloud-first
+        # Usar gerador dinÃ¢mico cloud-first
         from core.cli_generator import gerar_cli as gerar_cli_completo
 
         resultado = gerar_cli_completo(
@@ -1172,7 +1182,7 @@ def gerar_cli():
 
 
 
-# --- Memória Vetorial (TF-IDF + FTS5) ---
+# --- MemÃ³ria Vetorial (TF-IDF + FTS5) ---
 @app.route('/memoria/adicionar', methods=['POST'])
 @filtro_xss('texto')
 def memoria_adicionar():
@@ -1801,7 +1811,7 @@ def agentes_mapear():
     return jsonify({"sucesso": False, "erro": "nenhum agente mapeado"}), 404
 
 
-# --- #3.2 Auto-avaliação de Qualidade ---
+# --- #3.2 Auto-avaliaÃ§Ã£o de Qualidade ---
 @app.route('/avaliacao/codigo', methods=['POST'])
 def avaliacao_codigo():
     from flask import request, jsonify
@@ -1848,56 +1858,12 @@ if __name__ == '__main__':
 # --- Iniciar Pulso Proativo em Background ---
 try:
     monitor.iniciar()
-    print('✅ Pulso Proativo (Background) ativado com sucesso.')
+    print('âœ… Pulso Proativo (Background) ativado com sucesso.')
 except Exception as e:
-    print(f'⚠️ Falha ao iniciar Pulso Proativo: {e}')
+    print(f'âš ï¸ Falha ao iniciar Pulso Proativo: {e}')
 
 
 
-@app.route('/gerar_cli', methods=['POST'])
-def gerar_cli():
-    """
-    Endpoint para gerar CLIs via LLM cloud-first
-    Input JSON: {"objetivo": "descrição do CLI", "linguagem": "python|gdscript|lua"}
-    Output: {"sucesso": bool, "codigo": str, "linguagem": str, "origem": str}
-    """
-    try:
-        data = request.get_json()
 
-        if not data or 'objetivo' not in data:
-            return jsonify({
-                "sucesso": False,
-                "erro": "Campo 'objetivo' obrigatório"
-            }), 400
+# ROTA DUPLICADA REMOVIDA PARA EVITAR ASSERTIONERROR
 
-        objetivo = data['objetivo']
-        linguagem = data.get('linguagem', 'python')
-
-        # Usar gerador dinâmico cloud-first
-        from core.cli_generator import gerar_cli as gerar_cli_completo
-
-        resultado = gerar_cli_completo(
-            nome=data.get('nome', 'kael-cli'),
-            objetivo=objetivo,
-            software_alvo=data.get('software_alvo', '')
-        )
-
-        return jsonify(resultado), 200
-
-    except Exception as e:
-        return jsonify({
-            "sucesso": False,
-            "erro": f"Erro interno: {str(e)}"
-        }), 500
-
-# --- Plugin Correção Autônoma (registro manual) ---
-try:
-    from plugins.plugin_correcao_autonoma import handler as correcao_handler
-    registry.commands["/corrigir_visual"] = {
-        "handler": lambda ctx, args, flags: correcao_handler("/corrigir_visual", args),
-        "description": "Corrige arquivo de código via LLM",
-        "usage": "/corrigir_visual <caminho> <descrição do problema>"
-    }
-    print("[OK] Plugin Correção Autônoma registrado: /corrigir_visual")
-except Exception as e:
-    print(f"[AVISO] Plugin Correção Autônoma falhou: {e}")

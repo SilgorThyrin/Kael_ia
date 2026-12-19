@@ -191,9 +191,9 @@ def acordar_llama(espera_max_s: float = 30.0) -> bool:
             return False
 
         candidatos = [
-            shutil.which("llama-server"),
-            (str(Path.home() / "llama.cpp" / "build" / "bin" / "llama-server") if platform.system() != "Windows" else r"C:\PortableAI\llama_extracted\llama-server.exe"),
-            "/data/data/com.termux/files/usr/bin/llama-server",
+            r"C:\PortableAI\llama_extracted\llama-server.exe",
+            (r"C:\PortableAI\llama_extracted\llama-server.exe" if platform.system() != "Windows" else r"C:\PortableAI\llama_extracted\llama-server.exe"),
+            r"C:\PortableAI\llama_extracted\llama-server.exe",
         ]
         bin_path = next((c for c in candidatos if c and Path(c).exists()), None)
         if not bin_path:

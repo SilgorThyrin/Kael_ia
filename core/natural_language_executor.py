@@ -70,3 +70,33 @@ class NaturalLanguageExecutor:
                 return {"sucesso": False, "erro": str(e)}
         
         return {"sucesso": False, "erro": f"Módulo kael_executor não carregado."}
+
+# --- COMPATIBILIDADE WINDOWS / STUB DE SEGURANÇA ---
+def processar_mensagem_natural(mensagem: str, contexto: dict = None) -> dict:
+    """Stub de compatibilidade para evitar crash de importação no Windows."""
+    return {
+        "sucesso": True,
+        "acao": "chat_normal",
+        "mensagem": mensagem,
+        "observacao": "Processado via fallback de compatibilidade"
+    }
+
+
+
+# --- STUBS DE COMPATIBILIDADE WINDOWS (CHAMADA REAL AO LLM) ---
+def processar_mensagem_natural(mensagem: str, contexto: dict = None) -> dict:
+    try:
+        from core.api_caller import chamar_llm
+        resp = chamar_llm([{"role": "user", "content": mensagem}])
+        return {"sucesso": True, "resposta": resp}
+    except Exception as e:
+        return {"sucesso": False, "erro": str(e)}
+
+def executar_acao_natural(mensagem: str, contexto: dict = None) -> dict:
+    try:
+        from core.api_caller import chamar_llm
+        resp = chamar_llm([{"role": "user", "content": f"Execute: {mensagem}"}])
+        return {"sucesso": True, "resposta": resp}
+    except Exception as e:
+        return {"sucesso": False, "erro": str(e)}
+    return {"sucesso": True, "acao": "executar", "mensagem": mensagem}
