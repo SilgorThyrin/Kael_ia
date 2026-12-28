@@ -1,0 +1,44 @@
+{
+  "ordem_fallback": [
+    "local",
+    "groq",
+    "gemini",
+    "nvidia"
+  ],
+  "provedores": {
+    "local": {
+      "base_url": "http://127.0.0.1:8080/v1",
+      "modelos": [
+        "Qwen3-8B-Q4_K_M.gguf"
+      ],
+      "timeout": 120
+    },
+    "groq": {
+      "base_url": "https://api.groq.com/openai/v1",
+      "modelos": [
+        "openai/gpt-oss-20b",
+        "allam-2-7b",
+        "openai/gpt-oss-safeguard-20b"
+      ],
+      "timeout": 30
+    },
+    "gemini": {
+      "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "modelos": [
+        "models/gemini-flash-lite-latest",
+        "models/gemini-3-flash-preview",
+        "models/gemini-3.1-flash-lite-preview"
+      ],
+      "timeout": 30
+    },
+    "nvidia": {
+      "base_url": "https://integrate.api.nvidia.com/v1",
+      "modelos": [
+        "minimaxai/minimax-m3.1-flash",
+        "moonshotai/kimi-k3.1-pro",
+        "nvidia/ising-calibration-1.5-31b"
+      ],
+      "timeout": 30
+    }
+  }
+}

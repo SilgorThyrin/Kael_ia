@@ -1,0 +1,108 @@
+# Modelos de IA e Arquivos Pesados
+*.gguf
+*.bin
+*.safetensors
+*.pt
+*.pth
+
+# Logs e Bancos de Dados Locais
+*.log
+*.db
+*.sqlite
+*.sqlite3
+kael_memoria_longo_prazo.db
+kael_server.log
+kael_memory.db
+
+# Cache e Ambientes Virtuais
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+env/
+.venv/
+
+# Arquivos de Sistema e IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Chaves de API e Dados Sensíveis
+.env
+*.key
+arquivos-de-inteligencia/
+
+# Diretórios de Sandbox e Testes Temporários
+sandbox_testes/temp_*
+config_apis.json
+config_apis.template.json
+
+# Backups e temporários
+*.bak*
+*.pid
+*.tmp
+*.wav
+*.m4a
+
+# Build Android / Termux
+android_assist/build_termux/
+*.apk
+*.idsig
+*.dex
+*.class
+
+# ==========================================
+# DADOS LOCAIS, VOLÁTEIS E DE ESTADO (KAEL)
+# ==========================================
+config/*.local.json
+
+# Ignorar TUDO em data/ por padrão...
+data/*
+
+# ...EXCETO as configurações base e skills que DEVEM ser versionadas:
+!data/skills_kael.json
+!data/modelos_aprovados.json
+!data/padroes_extraidos.json
+!data/tarefas.json
+!data/luau_drafts/
+
+# Reforço para arquivos de estado volátil específicos
+data/chat_historico.json
+data/ultimas_mensagens*.json
+data/pending_actions.json
+data/permissoes_kael.json
+data/turn_state.json
+data/contexto_curto.json
+data/fila_pc.json
+data/estado_conversa.json
+data/aprendizado_kael.json
+data/aviso_online.json
+data/diario_consciencia.jsonl
+data/mapa_semantico.json
+data/perfil_hardware.json
+data/diario/
+data/media/
+data/ultimo_teste_kael.json
+sandbox_meta/
+apis/
+*.key
+.env
+
+# Secrets e chaves API (NUNCA commitar)
+data/secrets/
+data/secrets_registry.json
+*.key
+*.secret
+.env.local
+/~/
+data/.secreto/
+*.key
+*.pem
+.env
+kael_knowledge/ideias_criativas.json
+__pycache__/
+*.pyc
+backups/
