@@ -49,7 +49,7 @@ def _normalizar_tool_calls(message: dict) -> list:
     return calls
 
 class LLMClient:
-    def __init__(self, url_local: str | None = None, timeout: int = 90):
+    def __init__(self, url_local: str | None = None, timeout: int = 180):
         self.url_local = (url_local or _url_local()).rstrip("/")
         self.timeout = timeout
 
