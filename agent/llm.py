@@ -59,6 +59,13 @@ class LLMClient:
         return r.json()
 
     def _provedores(self):
+        # Wake-on-demand: acorda o motor local se estiver dormindo e registra atividade
+        try:
+            from core.kael_sleep import registrar_atividade, garantir_motor
+            registrar_atividade()
+            garantir_motor()
+        except Exception:
+            pass
         yield {"provedor": "local", "url": self.url_local + "/v1/chat/completions", "model": "local", "headers": {}}
         try:
             from core.api_caller import _carregar_candidatos

@@ -1,7 +1,10 @@
 ﻿import gc, subprocess, threading, time, urllib.request
 from pathlib import Path
 
-MODELO_PADRAO = r"C:\PortableAI\modelos\Qwen3-8B-Q4_K_M.gguf"
+MODELO_LEVE = r"C:\PortableAI\modelos\Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
+MODELO_PESADO = r"C:\PortableAI\modelos\Qwen3-8B-Q4_K_M.gguf"
+# Padrão: leve (agente/tool-calling). Pesado sob demanda: garantir_motor(MODELO_PESADO)
+MODELO_PADRAO = MODELO_LEVE if Path(MODELO_LEVE).exists() else MODELO_PESADO
 ATIVIDADE_FILE = Path("data/ultima_atividade.txt")
 
 def registrar_atividade():
@@ -26,9 +29,17 @@ def garantir_motor(modelo_path=None, espera=15) -> bool:
         subprocess.run(["taskkill", "/F", "/IM", "llama-server.exe"], capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW)
         time.sleep(1.5)
 
+        # Perfil por tamanho: leve (<3.5GB) = offload total + ctx maior; pesado = perfil antigo
+        try:
+            leve = Path(modelo).exists() and Path(modelo).stat().st_size < 3_500_000_000
+        except Exception:
+            leve = False
+        ngl, ctx = ("99", "6144") if leve else ("35", "4096")
+        if not leve:
+            espera = max(espera, 30)
         # Inicia o servidor com caminhos absolutos e raw strings
         subprocess.Popen(
-            [r"C:\PortableAI\llama_extracted\llama-server.exe", "-m", modelo, "-c", "4096", "--port", "8080", "-ngl", "35", "-t", "8", "--host", "127.0.0.1"],
+            [r"C:\PortableAI\llama_extracted\llama-server.exe", "-m", modelo, "-c", ctx, "--port", "8080", "-ngl", ngl, "-t", "8", "--host", "127.0.0.1"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=subprocess.CREATE_NO_WINDOW
         )
         print(f"✅ KAEL: llama-server iniciado com {Path(modelo).name}")

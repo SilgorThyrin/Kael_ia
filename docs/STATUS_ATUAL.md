@@ -1,5 +1,11 @@
 # KAEL IA - STATUS COMPLETO
 
+## ⚡ Fase 9.1: Modelo leve no PC (2026-12-29)
+- Padrão local: Qwen3-4B-Instruct-2507 Q4_K_M (2,3 GB) com -ngl 99 e ctx 6144 → ~2 GB de VRAM livre
+- Qwen3-8B permanece sob demanda: garantir_motor(MODELO_PESADO) (perfil antigo -ngl 35 / ctx 4096)
+- Wake-on-demand no agent/llm.py: o loop acorda o motor e registra atividade a cada chamada
+- INICIAR_KAEL_PC.bat atualizado (4B, espera 8s); hibernação 5 min inalterada
+
 ## ✅ Fase 9: Agente Unificado (2026-12-29)
 - Núcleo `agent/` (llm.py, tools.py, loop.py): loop Pensar→Agir→Observar com function calling nativo + fallback JSON
 - Catálogo único de 9 ferramentas com tool_guard, raízes permitidas e allowlist sem shell
