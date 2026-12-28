@@ -38,9 +38,16 @@ def _eh_intencao_de_codigo(mensagem):
 
 def _tarefa_de_codigo_bg(mensagem, projeto_path):
     try:
-        from core.natural_language_executor import NaturalLanguageExecutor
-        NaturalLanguageExecutor(objetivo=mensagem, caminho_projeto=projeto_path)
+        from agent.loop import executar_tarefa
+        res = executar_tarefa(mensagem, contexto=f"Projeto alvo: {projeto_path}")
+        _salvar_estado_autonomo(
+            "sucesso" if res.get("success") else "falhou",
+            res.get("resultado") or res.get("erro") or "")
+        _res = ("✅ **Resultado da tarefa de código:** " if res.get("success")
+                else "⚠️ **Tarefa de código não concluída:** ") + str(res.get("resultado") or res.get("erro") or "")
+        _append_chat_historico_json("assistant", _res)
     except Exception as e:
+        _salvar_estado_autonomo("erro", str(e))
         print("erro na tarefa de codigo: " + str(e))
 def _salvar_estado_autonomo(status, resultado=""):
     try:
@@ -89,6 +96,10 @@ def _roteador_intencao_kael(user_msg: str) -> str:
     tem_verbo = any(v in msg_low for v in verbos_acao)
     tem_tecnico = any(t in msg_low for t in tecnicos)
     if tem_verbo and tem_tecnico:
+        return "acao"
+    # Caminho/arquivo explicito + verbo de acao tambem e tarefa concreta
+    if tem_verbo and ("~/" in msg_low or "c:\\" in msg_low
+                      or any(ext in msg_low for ext in (".py", ".lua", ".luau", ".gd", ".html", ".js", ".json", ".txt", ".md"))):
         return "acao"
     # Mensagens muito curtas provavelmente são conversa
     if len(msg.split()) < 4:
@@ -143,33 +154,7 @@ def register_chat_routes(app, ns: dict):
             _msg_nl = str(_payload_pre.get("message") or _payload_pre.get("prompt") or "").strip()
         except Exception:
             _msg_nl = _msg_pre
-        # === CAMADA DE LINGUAGEM NATURAL (Kael) ===
-        if _msg_pre and len(_msg_pre) > 3 and not _msg_pre.startswith("/"):
-            _legacy = ("revisa a pasta","revisar a pasta","revisar pasta","revisa pasta",
-                "analisa a pasta","analisar a pasta","procurar vírus","procurar virus",
-                "escanear vírus","escanear virus","verificar vírus","verificar virus",
-                "scan vírus","scan virus","heartbeat","o que voce viu","o que você viu",
-                "pulso do kael","novidades do kael","auditoria enxuta","limpar backups",
-                "rotacionar backups","gerar mountdata","criar mountdata","gerar fasttravel",
-                "criar fasttravel","gerar fasttravelservice")
-            _saud = _msg_pre.strip(" !.,?")
-            _is_greet = _saud in {"oi","oi kael","ola","olá","ola kael","olá kael","e ai","e aí",
-                "e ai kael","e aí kael","bom dia","boa tarde","boa noite"}
-            if not _is_greet and not any(k in _msg_pre for k in _legacy):
-                try:
-                    from core.natural_language_executor import (
-                        processar_mensagem_natural, executar_acao_natural)
-                    _acao_nl = processar_mensagem_natural(_msg_nl)
-                    _res_nl = executar_acao_natural(_acao_nl)
-                    if _res_nl:
-                        _kael_salvar_resposta_historico_seguro(_res_nl)
-                        _kael_finalizar_turno()
-                        return jsonify({"reply": _res_nl, "response": _res_nl,
-                            "pending_approvals": 0, "natural_language": True,
-                            "intent": _acao_nl.get("acao")})
-                except Exception as _e_nl:
-                    print(f"⚠️ NL: {_e_nl}")
-        # === FIM CAMADA NL ===
+        # Camada NL removida: tarefas em linguagem natural vao para o loop unificado em agent/.
         if any(k in _msg_pre for k in ("revisa a pasta", "revisar a pasta", "revisar pasta", "revisa pasta", "analisa a pasta", "analisar a pasta")):
             _kael_set_etapa("revisando arquivos da pasta")
             _res_rev = _revisar_pasta_instantaneo(_msg_pre)
@@ -1223,6 +1208,46 @@ def register_chat_routes(app, ns: dict):
                             return
                         yield _kael_sse({"type": "content", "text": linha + "\n"})
                         time.sleep(0.03)
+                    _kael_salvar_resposta_historico_seguro(res)
+                    _kael_finalizar_turno()
+                    yield _kael_sse({"type": "done", "text": res})
+                    return
+
+                # === AGENTE UNIFICADO: tarefas de acao com progresso em tempo real ===
+                if _roteador_intencao_kael(msg) == "acao":
+                    import queue as _queue_ag
+                    import threading as _th_ag
+                    from agent.loop import executar_tarefa as _executar_agente
+                    _eventos_ag = _queue_ag.Queue()
+                    _resultado_ag = {}
+
+                    def _rodar_agente():
+                        try:
+                            _resultado_ag.update(_executar_agente(
+                                msg, on_event=_eventos_ag.put,
+                                should_cancel=_kael_foi_cancelado))
+                        except Exception as _e_ag:
+                            _resultado_ag.update({"success": False, "erro": str(_e_ag)})
+                        finally:
+                            _eventos_ag.put(None)
+
+                    _append_chat_historico_json("user", msg)
+                    _kael_set_etapa("agente executando ferramentas")
+                    _th_ag.Thread(target=_rodar_agente, daemon=True).start()
+                    while True:
+                        try:
+                            _ev_ag = _eventos_ag.get(timeout=180)
+                        except _queue_ag.Empty:
+                            break
+                        if _ev_ag is None:
+                            break
+                        if _ev_ag.get("type") in ("thinking", "tool_call", "tool_result", "error"):
+                            yield _kael_sse({"type": "thinking", "text": str(_ev_ag.get("text", "")) + "\n"})
+                    res = str(_resultado_ag.get("resultado") or _resultado_ag.get("erro") or "Tarefa encerrada sem resposta.")
+                    if not _resultado_ag.get("success"):
+                        res = "⚠️ " + res
+                    for linha in res.splitlines():
+                        yield _kael_sse({"type": "content", "text": linha + "\n"})
                     _kael_salvar_resposta_historico_seguro(res)
                     _kael_finalizar_turno()
                     yield _kael_sse({"type": "done", "text": res})

@@ -31,6 +31,7 @@ FALSOS_POSITIVOS_KAEL = {
     "task_planner.py": ["http_inseguro"],    # localhost:8080 loopback
     "web_scraper.py": ["http_inseguro"],     # startswith(url) validação
     "kael_engine.py": ["http_inseguro"],
+    "llm.py": ["http_inseguro"],            # agent/llm.py: 127.0.0.1:8080 loopback
     "kael_vision.py": ["http_inseguro"],     # startswith('http') validação
 }
 

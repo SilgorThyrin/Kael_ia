@@ -46,7 +46,7 @@ O **Kael AI** é um assistente de engenharia, automação e criação de jogos p
 * **Ponte LAN para PC Windows:**
   * Execução remota e sincronização de tarefas entre o Termux e o Windows (`scripts/receptor_lan.py` e `scripts/INICIAR_KAEL.bat`) via rede local.
 * **Segurança, Sandbox e Testes Automatizados:**
-  * Allowlist rigorosa de comandos, permissões granulares com expiração, validação em sandbox antes de sobrescrever arquivos, suíte de **111 testes unitários** e verificação contínua via **GitHub Actions**.
+  * Allowlist rigorosa de comandos, permissões granulares com expiração, validação em sandbox antes de sobrescrever arquivos, suíte de **319+ testes unitários** e verificação contínua via **GitHub Actions**.
 
 ---
 

@@ -3,6 +3,7 @@ import re
 import ast
 import tempfile
 import subprocess
+import sys
 from pathlib import Path
 from typing import Dict, List
 
@@ -104,7 +105,7 @@ def executar_testes(codigo_teste: str, codigo_original: str, timeout: int = 10) 
         
         try:
             resultado = subprocess.run(
-                ["python3", "-m", "unittest", "test_codigo", "-v"],
+                [sys.executable, "-m", "unittest", "test_codigo", "-v"],
                 cwd=tmpdir,
                 capture_output=True,
                 text=True,

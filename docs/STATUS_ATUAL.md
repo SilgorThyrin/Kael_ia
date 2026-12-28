@@ -1,4 +1,14 @@
 # KAEL IA - STATUS COMPLETO
+
+## ✅ Fase 9: Agente Unificado (2026-12-29)
+- Núcleo `agent/` (llm.py, tools.py, loop.py): loop Pensar→Agir→Observar com function calling nativo + fallback JSON
+- Catálogo único de 9 ferramentas com tool_guard, raízes permitidas e allowlist sem shell
+- /chat e /chat/stream integrados ao agente (progresso SSE em tempo real + cancelamento)
+- Wrappers legados (react_loop, kael_executor, natural_language_executor) delegam ao núcleo
+- Bugs corrigidos: tarefa de código em background, executar_tarefa_inteligente ausente (scheduler), camada NL que devolvia dict como reply
+- Limpeza: 27 scripts de patch + 6 backups removidos; .pyc fora do versionamento
+- Testes: tests/test_agent_core.py (24 testes novos) + suíte legada restaurada (319)
+- Recuperação: projeto completo restaurado do commit órfão 6f13b0c (merge 44b63b1)
 **Data:** 14/Dez/2026 | **Commit:** 8c4f185
 
 
