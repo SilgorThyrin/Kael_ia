@@ -1,5 +1,11 @@
 # KAEL IA - STATUS COMPLETO
 
+## 🌐 Fase 11: Web Avançada com Obscura (2026-12-29)
+- Nova ferramenta `raspar_web_avancado` no ToolCatalog para sites dinâmicos (JS).
+- Integração com Obscura (Rust headless browser) via CDP, substituindo limitações de scrapers tradicionais.
+- Wrapper leve (`core/obscura_scraper.py`) com gerenciamento automático de processo e fallback seguro.
+- Sem dependências pesadas de navegador: usa o motor V8 embutido do Obscura.
+
 ## 🔧 Fase 10: GitHub + Skills (2026-12-29)
 - ToolCatalog +3 ferramentas (agent/tools_github.py): git_sync (add+commit+push), github_api (buscar_repos/ler_arquivo/listar_releases), instalar_skill (clone publico -> SKILL.md obrigatorio -> auditor de seguranca -> skills/ + registro no chat)
 - Token GitHub: gh auth token (fresco, renovado) -> SecretsVault (fallback); gh na allowlist

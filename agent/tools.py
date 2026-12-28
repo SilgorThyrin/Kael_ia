@@ -191,6 +191,10 @@ class ToolCatalog:
         res = verificar_codigo_sandbox(real)
         return {"sucesso": True, "verificado": bool(res.get("verified")), "detalhes": res}
 
+    def _raspar_web_avancado(self, url: str) -> dict:
+        from core.obscura_scraper import raspar_url
+        return raspar_url(str(url))
+
     def _build_specs(self) -> list:
         return [
             ToolSpec("ler_arquivo", "Lê o conteúdo de um arquivo dentro das pastas permitidas.",
@@ -211,6 +215,8 @@ class ToolCatalog:
                      {"type": "object", "properties": {"chave": {"type": "string"}}, "required": ["chave"]}, "read", self._memoria_buscar),
             ToolSpec("validar_codigo", "Valida um arquivo de código (.py/.gd/.lua/.luau) sem usar LLM.",
                      {"type": "object", "properties": {"caminho": {"type": "string"}}, "required": ["caminho"]}, "read", self._validar_codigo),
+            ToolSpec("raspar_web_avancado", "Raspa sites complexos (JS) usando motor Rust leve. Use quando 'pesquisar' falhar em sites dinâmicos.",
+                     {"type": "object", "properties": {"url": {"type": "string", "description": "URL completa (https://...)"}}, "required": ["url"]}, "network", self._raspar_web_avancado),
         ]
 
     def specs(self) -> list:
