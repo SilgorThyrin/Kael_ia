@@ -630,6 +630,42 @@ def _coletar_diagnostico_kael(texto_usuario: str) -> str:
 
 app = Flask(__name__)
 
+# === AUTENTICACAO BASICA (Fase 10.1) ===
+# Protege todas as rotas com Basic Auth. Credenciais no SecretsVault (kael_auth).
+# Para desativar localmente: set KAEL_DISABLE_AUTH=1
+import base64 as _b64_auth
+
+_KAEL_AUTH_PUBLIC = {"/health", "/favicon.ico", "/system_stats_stream"}
+
+@app.before_request
+def _kael_auth_guard():
+    import os as _os_auth
+    if _os_auth.getenv("KAEL_DISABLE_AUTH"):
+        return None
+    path = request.path
+    # Libera rotas publicas e estaticos
+    if path in _KAEL_AUTH_PUBLIC or path.startswith("/static/"):
+        return None
+    auth = request.authorization
+    if auth and auth.username and auth.password:
+        try:
+            from core.secrets_vault import SecretsVault
+            _vault = SecretsVault()
+            _user = _vault.obter_secret("kael_auth", "user", "")
+            _pass = _vault.obter_secret("kael_auth", "pass", "")
+            if _user and _pass:
+                import hmac as _hmac
+                if _hmac.compare_digest(auth.username, _user) and _hmac.compare_digest(auth.password, _pass):
+                    return None
+        except Exception:
+            pass
+    return app.response_class(
+        "Acesso negado - Kael IA", 401,
+        {"WWW-Authenticate": 'Basic realm="Kael IA"'}
+    )
+# === FIM AUTENTICACAO ===
+
+
 try:
     from scripts.pulso_vivo import registrar_pulso_online as _registrar_pulso_online
     _registrar_pulso_online(notificar_android=True)
