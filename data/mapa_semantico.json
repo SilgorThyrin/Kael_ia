@@ -1,4 +1,2856 @@
 {
-  "atualizado_em": 1797994755.0535839,
-  "arquivos": {}
+  "atualizado_em": 1798484121.9033825,
+  "arquivos": {
+    "kael:api_server.py": {
+      "mtime": 1798483566.89,
+      "simbolos": [
+        "_kael_explorar_pastas_local",
+        "_kael_chamar_cloud",
+        "_kael_filtrar_eco_sensivel",
+        "_kael_pensar_e_responder_com_ia",
+        "_kael_montar_resposta_travamento",
+        "_kael_disparar_watchdog",
+        "_revisar_pasta_instantaneo",
+        "_kael_salvar_resposta_historico_seguro",
+        "_varrer_arquivos_locais_seguro",
+        "_buscar_contexto_memoria_local",
+        "_coletar_diagnostico_kael",
+        "_kael_auth_guard",
+        "_extrair_mensagem_e_historico",
+        "_append_chat_historico_json",
+        "_load_generation_settings",
+        "_save_generation_settings",
+        "_available_ollama_models",
+        "autonomous_loop",
+        "_kael_tentar_cloud_legacy",
+        "_despachar_registry"
+      ]
+    },
+    "kael:configurar_chaves.py": {
+      "mtime": 1798478975.49,
+      "simbolos": []
+    },
+    "kael:descobrir_modelos.py": {
+      "mtime": 1798478975.58,
+      "simbolos": []
+    },
+    "kael:descobrir_todos_modelos.py": {
+      "mtime": 1798478975.58,
+      "simbolos": []
+    },
+    "kael:diagnostico_kael.py": {
+      "mtime": 1798478975.58,
+      "simbolos": []
+    },
+    "kael:kael_app.py": {
+      "mtime": 1798478975.6,
+      "simbolos": [
+        "porta_ativa",
+        "_ler_pid",
+        "_encontrar_llama_bin",
+        "_aguardar_porta",
+        "iniciar_llama",
+        "iniciar_api",
+        "_matar_processo",
+        "dormir_motor",
+        "acordar_leve",
+        "fechar_tudo",
+        "abrir_navegador",
+        "status_servicos",
+        "_coletar_arquivos_pasta",
+        "_consultar_llama_correcao",
+        "corrigir_pasta",
+        "menu"
+      ]
+    },
+    "kael:kael_autonomo.py": {
+      "mtime": 1798478975.6,
+      "simbolos": [
+        "KaelAutonomo"
+      ]
+    },
+    "kael:kael_dashboard.py": {
+      "mtime": 1798478975.6,
+      "simbolos": [
+        "KaelDashboard"
+      ]
+    },
+    "kael:testar_apis.py": {
+      "mtime": 1798478975.71,
+      "simbolos": []
+    },
+    "kael:agent\\__init__.py": {
+      "mtime": 1798477206.28,
+      "simbolos": []
+    },
+    "kael:agent\\llm.py": {
+      "mtime": 1798480130.55,
+      "simbolos": [
+        "_url_local",
+        "extrair_json_acao",
+        "_normalizar_tool_calls",
+        "LLMClient"
+      ]
+    },
+    "kael:agent\\loop.py": {
+      "mtime": 1798477877.11,
+      "simbolos": [
+        "_emitir",
+        "_salvar_estado",
+        "_contexto_rag",
+        "_verificar_arquivo_escrito",
+        "executar_tarefa"
+      ]
+    },
+    "kael:agent\\tools.py": {
+      "mtime": 1798481653.48,
+      "simbolos": [
+        "validar_subtask",
+        "_raizes_padrao",
+        "ToolSpec",
+        "ToolCatalog"
+      ]
+    },
+    "kael:agent\\tools_github.py": {
+      "mtime": 1798481644.83,
+      "simbolos": [
+        "_token_github",
+        "_headers_github",
+        "_git_sync",
+        "_github_api",
+        "_instalar_skill_dir",
+        "_instalar_skill",
+        "specs_extras"
+      ]
+    },
+    "kael:agents\\__init__.py": {
+      "mtime": 1798478446.83,
+      "simbolos": []
+    },
+    "kael:agents\\planner.py": {
+      "mtime": 1798478975.45,
+      "simbolos": [
+        "obter_api_config",
+        "planejar"
+      ]
+    },
+    "kael:agents\\react_loop.py": {
+      "mtime": 1798478989.17,
+      "simbolos": [
+        "_imprimir_evento",
+        "executar"
+      ]
+    },
+    "kael:agents\\reflexion_agent.py": {
+      "mtime": 1798478975.45,
+      "simbolos": [
+        "obter_api_config",
+        "refletir_e_corrigir"
+      ]
+    },
+    "kael:agents\\security_reviewer.py": {
+      "mtime": 1798478975.45,
+      "simbolos": [
+        "revisar_codigo",
+        "revisar_todos_os_arquivos"
+      ]
+    },
+    "kael:ai\\__init__.py": {
+      "mtime": 1798478975.45,
+      "simbolos": []
+    },
+    "kael:ai\\conversation_memory.py": {
+      "mtime": 1798478975.45,
+      "simbolos": [
+        "carregar_estado_conversa",
+        "salvar_estado_conversa",
+        "detectar_projeto_na_mensagem",
+        "eh_continuacao_natural",
+        "resolver_contexto_turno",
+        "_extrair_e_salvar_fatos_naturais",
+        "_arquivar_topico_anterior_se_trocou",
+        "registrar_turno_completo"
+      ]
+    },
+    "kael:ai\\ollama_client.py": {
+      "mtime": 1798478975.45,
+      "simbolos": [
+        "load_config",
+        "_get_llama_url",
+        "_fix_mojibake",
+        "check_ollama_status",
+        "generate_response"
+      ]
+    },
+    "kael:ai\\reasoning.py": {
+      "mtime": 1798478975.46,
+      "simbolos": [
+        "carregar_regras_pensamento",
+        "quer_codigo_explicito",
+        "eh_modo_discussao",
+        "eh_pedido_ambiguo",
+        "analisar_tarefa",
+        "construir_prompt_cognitivo",
+        "_validar_blocos_codigo",
+        "verificar_e_refinar",
+        "ajustar_resposta_por_modo",
+        "sanitizar_teatro_execucao",
+        "pos_processar_resposta"
+      ]
+    },
+    "kael:cli_generated\\kael-pesquisa\\kael-pesquisa.py": {
+      "mtime": 1798478975.48,
+      "simbolos": [
+        "executar_busca",
+        "criar_parser",
+        "main"
+      ]
+    },
+    "kael:cli_generated\\kael-scratch\\kael-scratch.py": {
+      "mtime": 1798478975.48,
+      "simbolos": [
+        "listar_arquivos",
+        "main"
+      ]
+    },
+    "kael:commands\\autonomo.py": {
+      "mtime": 1798478975.48,
+      "simbolos": [
+        "autonomo"
+      ]
+    },
+    "kael:commands\\pesquisa.py": {
+      "mtime": 1798478975.48,
+      "simbolos": [
+        "executar",
+        "registrar"
+      ]
+    },
+    "kael:core\\__init__.py": {
+      "mtime": 1798478975.49,
+      "simbolos": []
+    },
+    "kael:core\\agent_patterns.py": {
+      "mtime": 1798478975.49,
+      "simbolos": [
+        "AgentPatterns"
+      ]
+    },
+    "kael:core\\agent_registry.py": {
+      "mtime": 1798478975.49,
+      "simbolos": [
+        "mapear_agente",
+        "listar_agentes",
+        "estatisticas_agentes",
+        "relatorio_agentes"
+      ]
+    },
+    "kael:core\\api_caller.py": {
+      "mtime": 1798478975.49,
+      "simbolos": [
+        "_carregar_candidatos",
+        "chamar_llm"
+      ]
+    },
+    "kael:core\\api_comandos.py": {
+      "mtime": 1798478975.49,
+      "simbolos": [
+        "_kael_testar_apis_rapido",
+        "_kael_add_api",
+        "_kael_tentar_salvar_api"
+      ]
+    },
+    "kael:core\\api_manager.py": {
+      "mtime": 1798478975.49,
+      "simbolos": [
+        "_load",
+        "_save",
+        "salvar_api",
+        "listar_apis",
+        "testar_todas_as_apis",
+        "detectar_chave_por_prefixo",
+        "_listar_modelos_do_provider",
+        "_testar_um_modelo",
+        "testar_todos_modelos"
+      ]
+    },
+    "kael:core\\attachments.py": {
+      "mtime": 1798478975.49,
+      "simbolos": [
+        "validate_attachments",
+        "format_attachments",
+        "history_prompt"
+      ]
+    },
+    "kael:core\\auto_avaliacao.py": {
+      "mtime": 1798478975.49,
+      "simbolos": [
+        "avaliar_qualidade_codigo",
+        "avaliar_diretorio_projeto",
+        "gerar_plano_acao"
+      ]
+    },
+    "kael:core\\autoavaliador.py": {
+      "mtime": 1798478975.49,
+      "simbolos": [
+        "avaliar_e_corrigir"
+      ]
+    },
+    "kael:core\\autonomous_agent.py": {
+      "mtime": 1798478975.49,
+      "simbolos": [
+        "AutonomousAgent"
+      ]
+    },
+    "kael:core\\autonomous_engine.py": {
+      "mtime": 1798478975.49,
+      "simbolos": [
+        "_salvar_ideia_para_teste",
+        "AutonomousEngine"
+      ]
+    },
+    "kael:core\\cache_llm.py": {
+      "mtime": 1798478975.49,
+      "simbolos": [
+        "_chave_cache",
+        "buscar_cache",
+        "salvar_cache",
+        "limpar_cache_expirado"
+      ]
+    },
+    "kael:core\\ceo_ai.py": {
+      "mtime": 1798478975.5,
+      "simbolos": [
+        "sanitizar_para_nuvem",
+        "enviar_email_cofre_local",
+        "CEOOrchestrator",
+        "create_ceo"
+      ]
+    },
+    "kael:core\\ceo_commands.py": {
+      "mtime": 1798478975.5,
+      "simbolos": [
+        "CEOCommands"
+      ]
+    },
+    "kael:core\\change_validation.py": {
+      "mtime": 1798478975.5,
+      "simbolos": [
+        "ChangeValidation"
+      ]
+    },
+    "kael:core\\chat_history.py": {
+      "mtime": 1798478975.5,
+      "simbolos": [
+        "validate_chat_history"
+      ]
+    },
+    "kael:core\\ci_cd_agent.py": {
+      "mtime": 1798478975.5,
+      "simbolos": [
+        "obter_status_git",
+        "gerar_changelog",
+        "executar_pre_commit_checks",
+        "criar_release"
+      ]
+    },
+    "kael:core\\cli_generator.py": {
+      "mtime": 1798478975.5,
+      "simbolos": [
+        "_escrever_atomico",
+        "_ler_indice",
+        "_teste_help",
+        "gerar_cli"
+      ]
+    },
+    "kael:core\\cli_tools.py": {
+      "mtime": 1798478975.5,
+      "simbolos": [
+        "cli_hub"
+      ]
+    },
+    "kael:core\\clientes_simulados.py": {
+      "mtime": 1798478975.5,
+      "simbolos": [
+        "avaliar_jogo_casual",
+        "avaliar_jogo_hardcore",
+        "avaliar_jogo_speedrunner",
+        "avaliar_jogo_explorador",
+        "avaliar_jogo_competitivo",
+        "avaliar_jogo_completo",
+        "relatorio_clientes"
+      ]
+    },
+    "kael:core\\code_critic.py": {
+      "mtime": 1798478975.5,
+      "simbolos": [
+        "validar_gdscript",
+        "validar_luau"
+      ]
+    },
+    "kael:core\\code_interpreter.py": {
+      "mtime": 1798478975.5,
+      "simbolos": [
+        "executar_codigo",
+        "testar_funcao",
+        "executar_arquivo"
+      ]
+    },
+    "kael:core\\configuration.py": {
+      "mtime": 1798478975.5,
+      "simbolos": [
+        "_resolve_path",
+        "_read_integer",
+        "load_config",
+        "validate_generation_settings"
+      ]
+    },
+    "kael:core\\consolidar_memoria.py": {
+      "mtime": 1798478975.5,
+      "simbolos": [
+        "_hash_texto",
+        "_dias_desde",
+        "_fator_decay",
+        "agrupar_memorias_similares",
+        "sumarizar_grupo",
+        "aplicar_decay",
+        "remover_duplicatas",
+        "filtrar_baixa_eficacia",
+        "consolidar_memoria_vetorial",
+        "consolidar_memorias_aprendizado",
+        "consolidar_tudo"
+      ]
+    },
+    "kael:core\\context_compressor.py": {
+      "mtime": 1798478975.5,
+      "simbolos": [
+        "ContextCompressor",
+        "comprimir_historico",
+        "estatisticas_compressao"
+      ]
+    },
+    "kael:core\\corrective_rag.py": {
+      "mtime": 1798478975.5,
+      "simbolos": [
+        "CorrectiveRAG"
+      ]
+    },
+    "kael:core\\creativity_engine.py": {
+      "mtime": 1798478975.5,
+      "simbolos": [
+        "_safe_flock",
+        "CreativityEngine",
+        "init_creativity_engine",
+        "get_creativity_engine"
+      ]
+    },
+    "kael:core\\curl_fetcher.py": {
+      "mtime": 1798478975.5,
+      "simbolos": [
+        "fetch_url"
+      ]
+    },
+    "kael:core\\dependency_checker.py": {
+      "mtime": 1798478975.51,
+      "simbolos": [
+        "DependencyChecker"
+      ]
+    },
+    "kael:core\\device_optimizer.py": {
+      "mtime": 1798478975.51,
+      "simbolos": [
+        "obter_metricas_sistema",
+        "gerar_plano_otimizacao",
+        "executar_otimizacao"
+      ]
+    },
+    "kael:core\\docs_rag.py": {
+      "mtime": 1798478975.51,
+      "simbolos": [
+        "DocsRagIndex"
+      ]
+    },
+    "kael:core\\executor_sandbox.py": {
+      "mtime": 1798478975.51,
+      "simbolos": [
+        "_validar_caminhos",
+        "executar_codigo"
+      ]
+    },
+    "kael:core\\external_apis.py": {
+      "mtime": 1798478975.51,
+      "simbolos": [
+        "GoogleManagerClient"
+      ]
+    },
+    "kael:core\\fallback_manager.py": {
+      "mtime": 1798478975.51,
+      "simbolos": [
+        "_chamar_openai_compat",
+        "gerar_resposta_cloud"
+      ]
+    },
+    "kael:core\\file_manager.py": {
+      "mtime": 1798478975.51,
+      "simbolos": [
+        "FileManager",
+        "init_file_manager",
+        "get_file_manager"
+      ]
+    },
+    "kael:core\\gerador_dinamico.py": {
+      "mtime": 1798478975.51,
+      "simbolos": [
+        "_extrair_codigo",
+        "gerar_codigo_llm"
+      ]
+    },
+    "kael:core\\gerador_docs.py": {
+      "mtime": 1798478975.51,
+      "simbolos": [
+        "gerar_docstring_funcao",
+        "gerar_readme",
+        "gerar_diagrama_mermaid",
+        "_gerar_class_diagram",
+        "_gerar_flowchart",
+        "documentar_projeto"
+      ]
+    },
+    "kael:core\\gerador_testes.py": {
+      "mtime": 1798479369.37,
+      "simbolos": [
+        "extrair_funcoes",
+        "gerar_testes",
+        "executar_testes",
+        "gerar_e_validar"
+      ]
+    },
+    "kael:core\\git_manager.py": {
+      "mtime": 1798478975.51,
+      "simbolos": [
+        "_run_git",
+        "obter_diff_staged",
+        "obter_diff_unstaged",
+        "gerar_mensagem_commit",
+        "commit_automatico",
+        "criar_branch_feature",
+        "gerar_descricao_pr"
+      ]
+    },
+    "kael:core\\godot_manager.py": {
+      "mtime": 1798478975.51,
+      "simbolos": [
+        "criar_projeto",
+        "criar_cena",
+        "criar_script",
+        "listar_projetos"
+      ]
+    },
+    "kael:core\\godot_pipeline.py": {
+      "mtime": 1798478975.51,
+      "simbolos": [
+        "GodotPipeline",
+        "gerar_codigo_placeholder"
+      ]
+    },
+    "kael:core\\hybrid_rag.py": {
+      "mtime": 1798478975.51,
+      "simbolos": [
+        "_get_rag_local",
+        "_norm_fts5",
+        "_norm_vetorial",
+        "_rrf_merge",
+        "buscar_hibrido"
+      ]
+    },
+    "kael:core\\intent_detector.py": {
+      "mtime": 1798478975.51,
+      "simbolos": [
+        "detectar_intencao",
+        "deve_ativar_autonomo"
+      ]
+    },
+    "kael:core\\interpretador_natural.py": {
+      "mtime": 1798478975.51,
+      "simbolos": [
+        "descobrir_intencao"
+      ]
+    },
+    "kael:core\\kael_autonomo.py": {
+      "mtime": 1798478975.51,
+      "simbolos": [
+        "LoopAutonomo"
+      ]
+    },
+    "kael:core\\kael_context.py": {
+      "mtime": 1798478975.52,
+      "simbolos": [
+        "KaelContext",
+        "obter_resumo_mapa"
+      ]
+    },
+    "kael:core\\kael_executor.py": {
+      "mtime": 1798478975.52,
+      "simbolos": [
+        "executar",
+        "gerar_godot",
+        "gerar_roblox"
+      ]
+    },
+    "kael:core\\kael_memory.py": {
+      "mtime": 1798478975.52,
+      "simbolos": [
+        "KaelMemory"
+      ]
+    },
+    "kael:core\\kael_search.py": {
+      "mtime": 1798478975.52,
+      "simbolos": [
+        "KaelSearch",
+        "search"
+      ]
+    },
+    "kael:core\\kael_sleep.py": {
+      "mtime": 1798480130.54,
+      "simbolos": [
+        "registrar_atividade",
+        "motor_online",
+        "garantir_motor",
+        "CloudSleepManager"
+      ]
+    },
+    "kael:core\\kael_vision.py": {
+      "mtime": 1798478975.52,
+      "simbolos": [
+        "extrair_dependencias",
+        "ler_projeto",
+        "gerar_prompt",
+        "ler_projeto_inteligente"
+      ]
+    },
+    "kael:core\\key_detector.py": {
+      "mtime": 1798478975.52,
+      "simbolos": [
+        "KeyDetector"
+      ]
+    },
+    "kael:core\\llama_fallback.py": {
+      "mtime": 1798478975.52,
+      "simbolos": [
+        "verificar_llama",
+        "chamar_llama_local"
+      ]
+    },
+    "kael:core\\llama_lifecycle.py": {
+      "mtime": 1798478975.52,
+      "simbolos": [
+        "wake_lock",
+        "marcar_atividade",
+        "llama_esta_ativo",
+        "iniciar_turno",
+        "set_etapa",
+        "cancelar_turno",
+        "foi_cancelado",
+        "finalizar_turno",
+        "matar_llama",
+        "dormir_llama_se_ocioso",
+        "agendar_dormir_llama",
+        "_perfil_hardware_ativo",
+        "acordar_llama",
+        "status_llama",
+        "status_turno"
+      ]
+    },
+    "kael:core\\local_file_workspace.py": {
+      "mtime": 1798478975.52,
+      "simbolos": [
+        "LocalFileWorkspace"
+      ]
+    },
+    "kael:core\\local_llm.py": {
+      "mtime": 1798478975.52,
+      "simbolos": [
+        "bater_coracao",
+        "acordar_motor_se_necessario",
+        "gerar_resposta_local"
+      ]
+    },
+    "kael:core\\memoria_longo_prazo.py": {
+      "mtime": 1798478975.52,
+      "simbolos": [
+        "_get_conn",
+        "_inicializar_tabela",
+        "_sanitizar_query_fts",
+        "salvar_lembranca",
+        "buscar_lembrancas",
+        "buscar_contexto_conversacional",
+        "resumir_e_salvar_se_novo",
+        "registrar_resumo_topico"
+      ]
+    },
+    "kael:core\\memoria_sessao.py": {
+      "mtime": 1798478975.52,
+      "simbolos": [
+        "_carregar",
+        "adicionar_troca",
+        "obter_historico",
+        "limpar"
+      ]
+    },
+    "kael:core\\memoria_vetorial.py": {
+      "mtime": 1798478975.53,
+      "simbolos": [
+        "_tokenizar",
+        "_tf_idf_vetor",
+        "_similaridade_cosseno",
+        "MemoriaVetorial",
+        "get_memoria",
+        "adicionar_memoria",
+        "buscar_memoria",
+        "listar_memorias"
+      ]
+    },
+    "kael:core\\memorias_aprendizado.py": {
+      "mtime": 1798478975.53,
+      "simbolos": [
+        "_tf_vetor",
+        "similaridade_texto",
+        "MemoriaAprendizado",
+        "get_memoria_aprendizado"
+      ]
+    },
+    "kael:core\\memory.py": {
+      "mtime": 1798478975.53,
+      "simbolos": [
+        "KaelMemory"
+      ]
+    },
+    "kael:core\\metricas_api.py": {
+      "mtime": 1798478975.53,
+      "simbolos": [
+        "MetricasAPI",
+        "get_metricas"
+      ]
+    },
+    "kael:core\\mixture_agents.py": {
+      "mtime": 1798478975.53,
+      "simbolos": [
+        "MixtureOfAgents"
+      ]
+    },
+    "kael:core\\natural_language_executor.py": {
+      "mtime": 1798478989.17,
+      "simbolos": [
+        "NaturalLanguageExecutor",
+        "executar_tarefa_inteligente",
+        "processar_mensagem_natural",
+        "executar_acao_natural"
+      ]
+    },
+    "kael:core\\notificador.py": {
+      "mtime": 1798478975.53,
+      "simbolos": [
+        "_safe_flock",
+        "_ler_fila",
+        "_gravar_fila",
+        "seq_atual",
+        "ler_desde",
+        "enviar_notificacao_conclusao",
+        "_notificar_audio",
+        "_notificar_android"
+      ]
+    },
+    "kael:core\\openai_compat.py": {
+      "mtime": 1798478975.53,
+      "simbolos": [
+        "listar_modelos",
+        "obter_modelo",
+        "chat_completions",
+        "completions"
+      ]
+    },
+    "kael:core\\orchestrator.py": {
+      "mtime": 1798478975.53,
+      "simbolos": [
+        "Orchestrator"
+      ]
+    },
+    "kael:core\\pentest_ativo.py": {
+      "mtime": 1798478975.53,
+      "simbolos": [
+        "gerar_payloads_categoria",
+        "testar_endpoint_com_payload",
+        "executar_pentest",
+        "relatorio_pentest"
+      ]
+    },
+    "kael:core\\permission_policy.py": {
+      "mtime": 1798478975.53,
+      "simbolos": [
+        "PermissionPolicy"
+      ]
+    },
+    "kael:core\\personalidade_kael.py": {
+      "mtime": 1798478975.53,
+      "simbolos": [
+        "ler_modo_persistente",
+        "salvar_modo_persistente",
+        "limpar_modo_persistente",
+        "detectar_modo",
+        "temperatura_para",
+        "extra_brainstorm",
+        "construir_contexto",
+        "ajustar_temperatura"
+      ]
+    },
+    "kael:core\\pipeline_engenheiro.py": {
+      "mtime": 1798478975.54,
+      "simbolos": [
+        "pipeline_engenheiro"
+      ]
+    },
+    "kael:core\\planner_multistep.py": {
+      "mtime": 1798478975.54,
+      "simbolos": [
+        "_default_llm",
+        "_default_gerador",
+        "_extrair_lista_json",
+        "decompor_objetivo",
+        "montar_codigo_final",
+        "executar_plano"
+      ]
+    },
+    "kael:core\\plugin_bridge.py": {
+      "mtime": 1798478975.54,
+      "simbolos": [
+        "PluginBridge",
+        "register_routes"
+      ]
+    },
+    "kael:core\\plugin_loader.py": {
+      "mtime": 1798478975.54,
+      "simbolos": [
+        "KaelPluginManager"
+      ]
+    },
+    "kael:core\\pre_filtro_sensivel.py": {
+      "mtime": 1798478975.54,
+      "simbolos": [
+        "tentar_salvar",
+        "filtrar_xss",
+        "filtro_xss"
+      ]
+    },
+    "kael:core\\project_indexer.py": {
+      "mtime": 1798478975.54,
+      "simbolos": [
+        "ProjectIndexer"
+      ]
+    },
+    "kael:core\\public_apis.py": {
+      "mtime": 1798478975.54,
+      "simbolos": [
+        "PublicAPIs"
+      ]
+    },
+    "kael:core\\quality_evaluator.py": {
+      "mtime": 1798478975.54,
+      "simbolos": [
+        "avaliar_qualidade"
+      ]
+    },
+    "kael:core\\rag_chunks.py": {
+      "mtime": 1798478975.54,
+      "simbolos": [
+        "_starts",
+        "chunk_codigo",
+        "RAGChunks"
+      ]
+    },
+    "kael:core\\rag_local.py": {
+      "mtime": 1798478975.54,
+      "simbolos": [
+        "RAGLocal"
+      ]
+    },
+    "kael:core\\rag_scraper.py": {
+      "mtime": 1798478975.54,
+      "simbolos": [
+        "RAGScraper"
+      ]
+    },
+    "kael:core\\rag_web_search.py": {
+      "mtime": 1798478975.54,
+      "simbolos": [
+        "RAGWebSearch",
+        "quick_search",
+        "quick_index"
+      ]
+    },
+    "kael:core\\rate_limiter.py": {
+      "mtime": 1798478975.54,
+      "simbolos": [
+        "RateLimiter"
+      ]
+    },
+    "kael:core\\reasoning.py": {
+      "mtime": 1798478975.54,
+      "simbolos": [
+        "ReasoningEngine"
+      ]
+    },
+    "kael:core\\refatorador.py": {
+      "mtime": 1798478975.55,
+      "simbolos": [
+        "_complexidade_ciclomatica",
+        "detectar_smells",
+        "refatorar",
+        "refatorar_com_testes",
+        "detectar_minimalismo",
+        "refatorar_minimalista"
+      ]
+    },
+    "kael:core\\reflexion_loop.py": {
+      "mtime": 1798478975.55,
+      "simbolos": [
+        "consultar_licoes_similares",
+        "registrar_licao",
+        "enriquecer_prompt_com_licoes",
+        "executar_loop_completo"
+      ]
+    },
+    "kael:core\\reflexion_medido.py": {
+      "mtime": 1798478975.55,
+      "simbolos": [
+        "_hash_licao",
+        "_carregar_tracking",
+        "_salvar_tracking",
+        "registrar_licao_medida",
+        "podar_licoes_ineficazes",
+        "estatisticas_licoes",
+        "verificar_handoff",
+        "sumarizar_historico",
+        "executar_handoff"
+      ]
+    },
+    "kael:core\\reparar.py": {
+      "mtime": 1798478975.55,
+      "simbolos": [
+        "reparar_arquivo_sintaxe"
+      ]
+    },
+    "kael:core\\resource_dashboard.py": {
+      "mtime": 1798478975.55,
+      "simbolos": [
+        "get_status_completo",
+        "formatar_para_humano"
+      ]
+    },
+    "kael:core\\revisor_multi.py": {
+      "mtime": 1798478975.55,
+      "simbolos": [
+        "_extrair_json",
+        "revisar_codigo",
+        "revisar_com_refatoracao"
+      ]
+    },
+    "kael:core\\roblox_pipeline.py": {
+      "mtime": 1798478975.55,
+      "simbolos": [
+        "RobloxPipeline",
+        "gerar_codigo_placeholder"
+      ]
+    },
+    "kael:core\\roteador_intencao.py": {
+      "mtime": 1798478975.55,
+      "simbolos": [
+        "classificar",
+        "redigir"
+      ]
+    },
+    "kael:core\\sandbox_executor.py": {
+      "mtime": 1798478975.55,
+      "simbolos": [
+        "init_sandbox_executor",
+        "_eh_pedido_implementacao",
+        "_sanitizar_resposta_executor",
+        "_materializar_rascunho_sandbox",
+        "_ciclo_autonomo_sandbox",
+        "_instrucao_raciocinio_kael",
+        "_eh_resposta_generica_kael",
+        "_resolver_contexto_pasta_kael",
+        "_retry_se_generico_kael"
+      ]
+    },
+    "kael:core\\scheduler.py": {
+      "mtime": 1798478975.55,
+      "simbolos": [
+        "TaskScheduler"
+      ]
+    },
+    "kael:core\\secret_manager.py": {
+      "mtime": 1798478975.55,
+      "simbolos": [
+        "ler_secreto",
+        "obter_chave"
+      ]
+    },
+    "kael:core\\secrets_vault.py": {
+      "mtime": 1798478975.55,
+      "simbolos": [
+        "SecretsVault"
+      ]
+    },
+    "kael:core\\security_auditor.py": {
+      "mtime": 1798479168.21,
+      "simbolos": [
+        "eh_falso_positivo",
+        "auditar_arquivo_python",
+        "auditar_arquivo_regex",
+        "auditar_diretorio",
+        "auditar_arquivo_python_regex",
+        "auditar_dependencias"
+      ]
+    },
+    "kael:core\\semantic_search.py": {
+      "mtime": 1798478975.55,
+      "simbolos": [
+        "SemanticSearch"
+      ]
+    },
+    "kael:core\\sistema_autonomo.py": {
+      "mtime": 1798478975.56,
+      "simbolos": [
+        "SistemaAutonomo"
+      ]
+    },
+    "kael:core\\skill_manager.py": {
+      "mtime": 1798478975.56,
+      "simbolos": [
+        "SkillManager",
+        "get_skill_manager"
+      ]
+    },
+    "kael:core\\smart_sleep.py": {
+      "mtime": 1798478975.56,
+      "simbolos": [
+        "bater_coracao",
+        "verificar_e_dormir",
+        "iniciar_daemon"
+      ]
+    },
+    "kael:core\\structured_logger.py": {
+      "mtime": 1798478975.56,
+      "simbolos": [
+        "StructuredLogger",
+        "JsonFormatter"
+      ]
+    },
+    "kael:core\\task_planner.py": {
+      "mtime": 1798478975.56,
+      "simbolos": [
+        "TaskPlanner"
+      ]
+    },
+    "kael:core\\task_scheduler.py": {
+      "mtime": 1798478975.56,
+      "simbolos": [
+        "TaskScheduler",
+        "get_scheduler"
+      ]
+    },
+    "kael:core\\telemetry.py": {
+      "mtime": 1798478975.56,
+      "simbolos": [
+        "_MemoryStatus",
+        "_FileTime",
+        "SystemTelemetry"
+      ]
+    },
+    "kael:core\\test_runner.py": {
+      "mtime": 1798478975.56,
+      "simbolos": [
+        "LuauTestRunner",
+        "LuauTestGenerator"
+      ]
+    },
+    "kael:core\\testes_pendentes.py": {
+      "mtime": 1798478975.56,
+      "simbolos": [
+        "registrar_teste_pendente",
+        "listar_pendentes"
+      ]
+    },
+    "kael:core\\tool_guard.py": {
+      "mtime": 1798478975.56,
+      "simbolos": [
+        "validar_subtask",
+        "parse_result"
+      ]
+    },
+    "kael:core\\tool_registry.py": {
+      "mtime": 1798478975.56,
+      "simbolos": [
+        "ToolRegistry"
+      ]
+    },
+    "kael:core\\ui_vision_reviewer.py": {
+      "mtime": 1798478975.56,
+      "simbolos": [
+        "analisar_screenshot",
+        "gerar_prompt_correcao_ui",
+        "analisar_design_generico",
+        "analisar_screenshot_com_vision",
+        "revisar_ui_completa"
+      ]
+    },
+    "kael:core\\unified_memory.py": {
+      "mtime": 1798478975.56,
+      "simbolos": [
+        "UnifiedMemory",
+        "init_unified_memory",
+        "get_unified_memory"
+      ]
+    },
+    "kael:core\\validador_chave.py": {
+      "mtime": 1798478975.57,
+      "simbolos": [
+        "validar_chave"
+      ]
+    },
+    "kael:core\\validador_codigo.py": {
+      "mtime": 1798478975.57,
+      "simbolos": [
+        "validar_python",
+        "validar_gdscript",
+        "validar_lua",
+        "validar"
+      ]
+    },
+    "kael:core\\vector_store.py": {
+      "mtime": 1798478975.57,
+      "simbolos": [
+        "_get_conn",
+        "salvar_memoria",
+        "buscar_memorias",
+        "listar_memorias",
+        "estatisticas"
+      ]
+    },
+    "kael:core\\verifier.py": {
+      "mtime": 1798478975.57,
+      "simbolos": [
+        "_detectar_linguagem",
+        "_checar_sintaxe",
+        "verificar_codigo_sandbox"
+      ]
+    },
+    "kael:core\\web_scraper.py": {
+      "mtime": 1798478975.57,
+      "simbolos": [
+        "WebScraper"
+      ]
+    },
+    "kael:core\\web_search_resilient.py": {
+      "mtime": 1798478975.57,
+      "simbolos": [
+        "WebSearch"
+      ]
+    },
+    "kael:core\\websocket_manager.py": {
+      "mtime": 1798478975.57,
+      "simbolos": [
+        "WebSocketManager"
+      ]
+    },
+    "kael:core\\websocket_server.py": {
+      "mtime": 1798478975.57,
+      "simbolos": [
+        "handler",
+        "_salvar_log",
+        "main"
+      ]
+    },
+    "kael:core\\motores\\kael_engine.py": {
+      "mtime": 1798478975.53,
+      "simbolos": [
+        "adicionar_mensagem_chat",
+        "enfileirar_roblox",
+        "carregar_regras_formatadas",
+        "salvar_regra_aprendizado",
+        "chamar_ollama",
+        "chamar_ollama_stream",
+        "analisar_screenshot",
+        "_extrair_codigo_lua",
+        "_checar_instance_sem_parent",
+        "validar_sintaxe_lua_pesada",
+        "validar_codigo_lua",
+        "gerar_codigo_dual"
+      ]
+    },
+    "kael:core\\processamento\\executor_trabalhadores.py": {
+      "mtime": 1798478975.54,
+      "simbolos": [
+        "_carregar_config_apis",
+        "_filtrar_modelos_chat",
+        "_extrair_modelos",
+        "_chamar_gemini_nativo",
+        "_chamar_openai_compativel",
+        "tentar_executar_trabalhadores"
+      ]
+    },
+    "kael:core\\processamento\\roteador_trabalhadores.py": {
+      "mtime": 1798478975.54,
+      "simbolos": [
+        "detectar_conteudo_sensivel",
+        "classificar_tarefa",
+        "ordenar_fila_apis"
+      ]
+    },
+    "kael:core\\sistema\\gerenciador_popups.py": {
+      "mtime": 1798478975.56,
+      "simbolos": [
+        "GerenciadorPopups",
+        "init_gerenciador_popups"
+      ]
+    },
+    "kael:core\\sistema\\kael_library.py": {
+      "mtime": 1798478975.56,
+      "simbolos": [
+        "_garantir_pasta",
+        "buscar_template",
+        "salvar_template"
+      ]
+    },
+    "kael:core\\sistema\\kael_system_tools.py": {
+      "mtime": 1798478975.56,
+      "simbolos": [
+        "executar_comando_sistema"
+      ]
+    },
+    "kael:core\\visao\\kael_vision.py": {
+      "mtime": 1798478975.57,
+      "simbolos": [
+        "analisar_screenshot"
+      ]
+    },
+    "kael:data\\luau_drafts\\FastTravelService.lua": {
+      "mtime": 1798478975.57,
+      "simbolos": [
+        "FastTravelService.UnlockSanctuary",
+        "FastTravelService.CanTravel",
+        "FastTravelService.TravelTo"
+      ]
+    },
+    "kael:data\\luau_drafts\\KaelBridgePlugin.lua": {
+      "mtime": 1798478975.57,
+      "simbolos": [
+        "log",
+        "postJson",
+        "getJson",
+        "getBackupFolder",
+        "getOrCreateFolder",
+        "isCharacterPart",
+        "getSpawnPosition",
+        "collectTerrainSummary",
+        "collectState",
+        "sendState",
+        "createDraftScript",
+        "executeTask",
+        "processTask"
+      ]
+    },
+    "kael:data\\luau_drafts\\MagicAndEchoBridge.lua": {
+      "mtime": 1798478975.58,
+      "simbolos": [
+        "MagicAndEchoBridge.HandleSpellRequest",
+        "MagicAndEchoBridge.HandleIncomingEchoHit",
+        "MagicAndEchoBridge.BindEcoMenorDefeat"
+      ]
+    },
+    "kael:data\\luau_drafts\\MagicService.lua": {
+      "mtime": 1798478975.58,
+      "simbolos": [
+        "MagicService.InitPlayer",
+        "MagicService.ClearPlayer",
+        "MagicService.RegenMana",
+        "MagicService.CanCast",
+        "MagicService.CastSpell",
+        "MagicService.AbsorbDamage",
+        "MagicService.OnCorruptedEchoDefeated"
+      ]
+    },
+    "kael:data\\luau_drafts\\MountService.lua": {
+      "mtime": 1798478975.58,
+      "simbolos": [
+        "MountService.Mount",
+        "MountService.Dismount"
+      ]
+    },
+    "kael:data\\luau_drafts\\TradeService.lua": {
+      "mtime": 1798478975.58,
+      "simbolos": [
+        "getTradeKey",
+        "TradeService.StartTrade",
+        "TradeService.SetAetheriumOffer",
+        "TradeService.ConfirmTrade",
+        "TradeService.CancelTrade"
+      ]
+    },
+    "kael:hooks\\hook_notificacao_erro.py": {
+      "mtime": 1798478975.59,
+      "simbolos": [
+        "ler_ultima_posicao",
+        "salvar_posicao",
+        "notificar",
+        "verificar_logs",
+        "main"
+      ]
+    },
+    "kael:hooks\\hook_pre_commit.py": {
+      "mtime": 1798478975.59,
+      "simbolos": [
+        "validar_arquivos_python",
+        "validar_scripts_luau",
+        "main"
+      ]
+    },
+    "kael:hooks\\hook_router_inteligente.py": {
+      "mtime": 1798478975.6,
+      "simbolos": [
+        "classificar_complexidade",
+        "sugerir_provedor"
+      ]
+    },
+    "kael:plugins\\__init__.py": {
+      "mtime": 1798478975.6,
+      "simbolos": [
+        "listar_plugins",
+        "carregar_plugin",
+        "carregar_todos"
+      ]
+    },
+    "kael:plugins\\analise_codigo.py": {
+      "mtime": 1798478975.6,
+      "simbolos": [
+        "analisar_complexidade",
+        "analisar_tamanho",
+        "sugerir_melhorias",
+        "analisar_completo",
+        "executar"
+      ]
+    },
+    "kael:plugins\\monitor.py": {
+      "mtime": 1798478975.61,
+      "simbolos": [
+        "monitor_cpu",
+        "monitor_memoria",
+        "monitor_disco",
+        "monitor_processos",
+        "monitor_completo",
+        "executar"
+      ]
+    },
+    "kael:plugins\\personalidade.py": {
+      "mtime": 1798478975.61,
+      "simbolos": [
+        "_carregar_perfil",
+        "executar"
+      ]
+    },
+    "kael:plugins\\plugin_ajuda.py": {
+      "mtime": 1798478975.61,
+      "simbolos": [
+        "handler"
+      ]
+    },
+    "kael:plugins\\plugin_arquivos.py": {
+      "mtime": 1798478975.61,
+      "simbolos": [
+        "handler"
+      ]
+    },
+    "kael:plugins\\plugin_audio.py": {
+      "mtime": 1798478975.61,
+      "simbolos": [
+        "handler"
+      ]
+    },
+    "kael:plugins\\plugin_backup.py": {
+      "mtime": 1798478975.61,
+      "simbolos": [
+        "criar_backup",
+        "listar_backups",
+        "handler"
+      ]
+    },
+    "kael:plugins\\plugin_busca_avancada.py": {
+      "mtime": 1798478975.61,
+      "simbolos": [
+        "buscar_duckduckgo_instant",
+        "buscar_wikipedia",
+        "buscar_duckduckgo_html",
+        "buscar",
+        "handler"
+      ]
+    },
+    "kael:plugins\\plugin_calculadora.py": {
+      "mtime": 1798478975.62,
+      "simbolos": [
+        "calcular",
+        "handler"
+      ]
+    },
+    "kael:plugins\\plugin_clima.py": {
+      "mtime": 1798478975.62,
+      "simbolos": [
+        "obter_clima",
+        "handler"
+      ]
+    },
+    "kael:plugins\\plugin_clima_real.py": {
+      "mtime": 1798478975.62,
+      "simbolos": [
+        "_json",
+        "_code",
+        "open_meteo",
+        "openweather",
+        "handler",
+        "_fmt"
+      ]
+    },
+    "kael:plugins\\plugin_correcao_autonoma.py": {
+      "mtime": 1798478975.62,
+      "simbolos": [
+        "extrair_codigo",
+        "handler"
+      ]
+    },
+    "kael:plugins\\plugin_docs.py": {
+      "mtime": 1798478975.62,
+      "simbolos": [
+        "gerar_docs_python",
+        "handler"
+      ]
+    },
+    "kael:plugins\\plugin_fix_deps.py": {
+      "mtime": 1798478975.62,
+      "simbolos": [
+        "handler"
+      ]
+    },
+    "kael:plugins\\plugin_git.py": {
+      "mtime": 1798478975.62,
+      "simbolos": [
+        "_executar_git",
+        "handler"
+      ]
+    },
+    "kael:plugins\\plugin_imagem.py": {
+      "mtime": 1798478975.62,
+      "simbolos": [
+        "gerar_imagem_url",
+        "baixar_imagem",
+        "handler"
+      ]
+    },
+    "kael:plugins\\plugin_lembrete.py": {
+      "mtime": 1798478975.62,
+      "simbolos": [
+        "_carregar",
+        "_salvar",
+        "handler"
+      ]
+    },
+    "kael:plugins\\plugin_musica.py": {
+      "mtime": 1798478975.62,
+      "simbolos": [
+        "_executar_comando",
+        "_info",
+        "handler"
+      ]
+    },
+    "kael:plugins\\plugin_notas.py": {
+      "mtime": 1798478975.62,
+      "simbolos": [
+        "_carregar",
+        "_salvar",
+        "_listar",
+        "handler"
+      ]
+    },
+    "kael:plugins\\plugin_pesquisa.py": {
+      "mtime": 1798478975.62,
+      "simbolos": [
+        "pesquisar",
+        "handler"
+      ]
+    },
+    "kael:plugins\\plugin_pesquisa_brave.py": {
+      "mtime": 1798478975.62,
+      "simbolos": [
+        "pesquisar_brave",
+        "handler"
+      ]
+    },
+    "kael:plugins\\plugin_pesquisa_wikipedia.py": {
+      "mtime": 1798478975.62,
+      "simbolos": [
+        "pesquisar_wikipedia",
+        "handler"
+      ]
+    },
+    "kael:plugins\\plugin_resultado.py": {
+      "mtime": 1798478975.62,
+      "simbolos": [
+        "handler"
+      ]
+    },
+    "kael:plugins\\plugin_secrets.py": {
+      "mtime": 1798478975.62,
+      "simbolos": [
+        "handler"
+      ]
+    },
+    "kael:plugins\\plugin_seguranca.py": {
+      "mtime": 1798478975.62,
+      "simbolos": [
+        "handler"
+      ]
+    },
+    "kael:plugins\\plugin_sistema.py": {
+      "mtime": 1798478975.63,
+      "simbolos": [
+        "_run",
+        "handler"
+      ]
+    },
+    "kael:plugins\\plugin_status.py": {
+      "mtime": 1798478975.63,
+      "simbolos": [
+        "handler"
+      ]
+    },
+    "kael:plugins\\plugin_timer.py": {
+      "mtime": 1798478975.63,
+      "simbolos": [
+        "handler"
+      ]
+    },
+    "kael:plugins\\plugin_tradutor.py": {
+      "mtime": 1798478975.63,
+      "simbolos": [
+        "handler"
+      ]
+    },
+    "kael:plugins\\plugin_tradutor_real.py": {
+      "mtime": 1798478975.63,
+      "simbolos": [
+        "traduzir",
+        "handler"
+      ]
+    },
+    "kael:plugins\\resumo.py": {
+      "mtime": 1798478975.63,
+      "simbolos": [
+        "resumo",
+        "resumo_arquivo",
+        "executar"
+      ]
+    },
+    "kael:plugins\\stack_overflow.py": {
+      "mtime": 1798478975.63,
+      "simbolos": [
+        "buscar_solucao_erro",
+        "registrar"
+      ]
+    },
+    "kael:plugins\\status_sistema.py": {
+      "mtime": 1798478975.63,
+      "simbolos": [
+        "_porta_ativa",
+        "_gb_livres",
+        "executar"
+      ]
+    },
+    "kael:plugins\\dev-guard\\hooks.py": {
+      "mtime": 1798478975.61,
+      "simbolos": [
+        "pre_cloud"
+      ]
+    },
+    "kael:plugins\\dev-guard\\tools.py": {
+      "mtime": 1798478975.61,
+      "simbolos": [
+        "verificar_saude_git",
+        "cmd_gitcheck"
+      ]
+    },
+    "kael:plugins\\kael-multifuncao\\hooks.py": {
+      "mtime": 1798478975.61,
+      "simbolos": [
+        "pre_chat"
+      ]
+    },
+    "kael:plugins\\kael-multifuncao\\tools.py": {
+      "mtime": 1798478975.61,
+      "simbolos": [
+        "register",
+        "_porta_ativa",
+        "_resolver_caminho_permitido",
+        "_load_turn_state",
+        "_load_pending",
+        "_save_pending",
+        "_sanitizar_saida",
+        "diagnostico_ti",
+        "listar_arquivos_projeto",
+        "ler_codigo_projeto",
+        "listar_ferramentas_kael",
+        "executar_comando_kael",
+        "propor_arquivo",
+        "propor_comando",
+        "listar_acoes_pendentes",
+        "confirmar_acao",
+        "cancelar_acao",
+        "_load_web_search_mod",
+        "pesquisar_web",
+        "ler_pagina_web"
+      ]
+    },
+    "kael:plugins\\kael-multifuncao\\web_search.py": {
+      "mtime": 1798478975.61,
+      "simbolos": [
+        "_decode_bing_url",
+        "_decode_ddg_url",
+        "_BingHTMLParser",
+        "_DDGHTMLParser",
+        "_TextExtractor",
+        "buscar_bing",
+        "buscar_bing_noticias",
+        "buscar_duckduckgo",
+        "_url_publica_segura",
+        "ler_url_publica"
+      ]
+    },
+    "kael:plugins\\roblox\\PortableAI_Assistant.lua": {
+      "mtime": 1798478975.63,
+      "simbolos": [
+        "log",
+        "postJson",
+        "getJson",
+        "getBackupFolder",
+        "getOrCreateFolder",
+        "isCharacterPart",
+        "getSpawnPosition",
+        "collectTerrainSummary",
+        "collectState",
+        "sendState",
+        "createDraftScript",
+        "executeTask",
+        "processTask"
+      ]
+    },
+    "kael:routes\\__init__.py": {
+      "mtime": 1798478975.63,
+      "simbolos": []
+    },
+    "kael:routes\\admin_routes.py": {
+      "mtime": 1798478975.63,
+      "simbolos": [
+        "init_admin_routes"
+      ]
+    },
+    "kael:routes\\chat_helpers.py": {
+      "mtime": 1798478975.63,
+      "simbolos": [
+        "detectar_intencao_codigo",
+        "extrair_objetivo_da_mensagem",
+        "detectar_pedido_execucao",
+        "extrair_codigo_da_mensagem",
+        "executar_pedido"
+      ]
+    },
+    "kael:routes\\chat_routes.py": {
+      "mtime": 1798479168.2,
+      "simbolos": [
+        "_eh_intencao_de_codigo",
+        "_tarefa_de_codigo_bg",
+        "_salvar_estado_autonomo",
+        "_ler_estado_autonomo",
+        "_eh_pergunta_status",
+        "_roteador_intencao_kael",
+        "register_chat_routes"
+      ]
+    },
+    "kael:routes\\dashboard_routes.py": {
+      "mtime": 1798478975.64,
+      "simbolos": [
+        "dashboard_data",
+        "dashboard_limpar",
+        "system_stats_stream"
+      ]
+    },
+    "kael:routes\\pc_sync_routes.py": {
+      "mtime": 1798478975.64,
+      "simbolos": [
+        "_autorizado_pc",
+        "register_pc_sync_routes"
+      ]
+    },
+    "kael:routes\\pulso_routes.py": {
+      "mtime": 1798478975.64,
+      "simbolos": [
+        "register_pulso_routes"
+      ]
+    },
+    "kael:scripts\\__init__.py": {
+      "mtime": 1798478975.65,
+      "simbolos": []
+    },
+    "kael:scripts\\agente_codigo.py": {
+      "mtime": 1798478975.65,
+      "simbolos": [
+        "_post_gemini",
+        "resolver_seguro",
+        "main"
+      ]
+    },
+    "kael:scripts\\aprendizado_kael.py": {
+      "mtime": 1798478975.65,
+      "simbolos": [
+        "_conectar",
+        "salvar_aprendizado",
+        "buscar_aprendizado",
+        "listar_aprendizados",
+        "esquecer_aprendizado",
+        "resumo_contexto_aprendido",
+        "observar_e_aprender",
+        "_garantir_fts",
+        "salvar_conhecimento",
+        "pesquisar_conhecimento",
+        "contexto_tematico_para_prompt",
+        "registrar_troca_conversa",
+        "aprender_de_codigo"
+      ]
+    },
+    "kael:scripts\\auditar_limpeza.py": {
+      "mtime": 1798478975.65,
+      "simbolos": [
+        "_load_protected_terms",
+        "_is_protected",
+        "check_integrity",
+        "scan_target",
+        "_targets_for_profile",
+        "main"
+      ]
+    },
+    "kael:scripts\\auditor_kael.py": {
+      "mtime": 1798478975.65,
+      "simbolos": [
+        "auditar_codigo_kael",
+        "formatar_relatorio_auditoria"
+      ]
+    },
+    "kael:scripts\\auditoria_enxuta.py": {
+      "mtime": 1798478975.65,
+      "simbolos": [
+        "rotacionar_backups_e_logs"
+      ]
+    },
+    "kael:scripts\\auto_evolucao.py": {
+      "mtime": 1798478975.66,
+      "simbolos": [
+        "pesquisar_duckduckgo",
+        "evoluir"
+      ]
+    },
+    "kael:scripts\\automacao_kael.py": {
+      "mtime": 1798478975.66,
+      "simbolos": [
+        "_api_8000_online",
+        "_compilar_arquivos_python",
+        "_atualizar_padroes",
+        "_estado_motor_8080",
+        "executar_automacao_kael"
+      ]
+    },
+    "kael:scripts\\backup_docs.py": {
+      "mtime": 1798478975.66,
+      "simbolos": [
+        "_should_exclude",
+        "criar_backup",
+        "main"
+      ]
+    },
+    "kael:scripts\\backup_kael.py": {
+      "mtime": 1798478975.66,
+      "simbolos": [
+        "_is_source_file",
+        "collect_source_files",
+        "create_backup",
+        "main"
+      ]
+    },
+    "kael:scripts\\bateria_avaliacao_kael.py": {
+      "mtime": 1798478975.66,
+      "simbolos": [
+        "_post_chat",
+        "_get_json",
+        "_ram_livre_mb",
+        "rodar_bateria"
+      ]
+    },
+    "kael:scripts\\check_updates.py": {
+      "mtime": 1798478975.66,
+      "simbolos": [
+        "verificar_atualizacoes",
+        "aplicar_atualizacao"
+      ]
+    },
+    "kael:scripts\\cliente_pc_kael.py": {
+      "mtime": 1798478975.66,
+      "simbolos": [
+        "_req_json",
+        "executar_tarefa_windows",
+        "loop_principal"
+      ]
+    },
+    "kael:scripts\\consciencia_kael.py": {
+      "mtime": 1798478975.66,
+      "simbolos": [
+        "_extrair_simbolos_arquivo",
+        "atualizar_mapa_semantico",
+        "buscar_contexto_codigo_relevante",
+        "verificar_ultimos_erros_log",
+        "registrar_evento_consciencia",
+        "sintetizar_consciencia_turno",
+        "ler_ultimos_eventos_diario",
+        "formatar_estado_consciencia",
+        "montar_bloco_consciencia_prompt",
+        "extrair_e_agendar_sugestao_ia"
+      ]
+    },
+    "kael:scripts\\consolidar_memoria_semanal.py": {
+      "mtime": 1798478975.66,
+      "simbolos": [
+        "consolidar_memoria_semanal"
+      ]
+    },
+    "kael:scripts\\contexto_higiene.py": {
+      "mtime": 1798478975.66,
+      "simbolos": [
+        "comprimir_saida_terminal",
+        "sanitizar_retorno_ferramenta",
+        "aplicar_headroom_contexto"
+      ]
+    },
+    "kael:scripts\\controle_apps.py": {
+      "mtime": 1798478975.66,
+      "simbolos": [
+        "_garantir_diretorios",
+        "_coletar_pacotes_pm",
+        "descobrir_apps_celular",
+        "descobrir_apps_pc",
+        "_coletar_pacotes_storage",
+        "listar_apps_android",
+        "resolver_pacote_android",
+        "_resolver_por_palavra_chave",
+        "_tentar_comandos_android",
+        "abrir_app_android",
+        "executar_comando_shell",
+        "enfileirar_comando_pc",
+        "listar_fila_pc",
+        "registrar_resultado_pc",
+        "resolver_contato_whatsapp",
+        "executar_intent_android",
+        "_registrar_alias_dinamico",
+        "diagnosticar_e_autocorrigir_app"
+      ]
+    },
+    "kael:scripts\\diagnose_kael.py": {
+      "mtime": 1798478975.66,
+      "simbolos": [
+        "report",
+        "port_open",
+        "check_write_access",
+        "api_url",
+        "main"
+      ]
+    },
+    "kael:scripts\\diagnostico_kael.py": {
+      "mtime": 1798478975.66,
+      "simbolos": [
+        "check_port",
+        "disk_free_gb",
+        "check_memory_db",
+        "count_learned_rules",
+        "main"
+      ]
+    },
+    "kael:scripts\\extrair_padroes.py": {
+      "mtime": 1798478975.66,
+      "simbolos": [
+        "_git_commits_recentes",
+        "_ler_json_seguro",
+        "extrair_padroes",
+        "formatar_padroes_kael"
+      ]
+    },
+    "kael:scripts\\ferramenta_midia.py": {
+      "mtime": 1798478975.66,
+      "simbolos": [
+        "_exportar_para_galeria",
+        "_gerar_imagem_api_externa",
+        "criar_imagem_kael",
+        "criar_video_kael",
+        "diagnostico_ferramentas_midia"
+      ]
+    },
+    "kael:scripts\\gerador_luau_aethelgard.py": {
+      "mtime": 1798478975.67,
+      "simbolos": [
+        "criar_modulo_luau"
+      ]
+    },
+    "kael:scripts\\gerar_mapa.py": {
+      "mtime": 1798478975.67,
+      "simbolos": [
+        "extrair_info_python",
+        "listar_arquivos",
+        "gerar_mapa"
+      ]
+    },
+    "kael:scripts\\github_busca.py": {
+      "mtime": 1798478975.67,
+      "simbolos": [
+        "buscar_repos_github"
+      ]
+    },
+    "kael:scripts\\heartbeat_kael.py": {
+      "mtime": 1798478975.67,
+      "simbolos": [
+        "resumo_soul_compacto",
+        "executar_heartbeat"
+      ]
+    },
+    "kael:scripts\\iniciar_kael.py": {
+      "mtime": 1798478975.67,
+      "simbolos": [
+        "port_open",
+        "ensure_dirs",
+        "ensure_python_packages",
+        "find_llama_binary",
+        "find_gguf_model",
+        "start_llama_if_needed",
+        "start_api_if_needed",
+        "main"
+      ]
+    },
+    "kael:scripts\\inspecao_validador.py": {
+      "mtime": 1798478975.67,
+      "simbolos": [
+        "inspecionar_projeto",
+        "verificar_sobrescrita",
+        "_validar_python",
+        "_validar_gdscript",
+        "_validar_luau",
+        "validar_antes_espelhar",
+        "validar_projeto"
+      ]
+    },
+    "kael:scripts\\installador_inteligente_kael.py": {
+      "mtime": 1798478975.67,
+      "simbolos": [
+        "obter_ram_gb",
+        "detectar_gpu_windows",
+        "detectar_avx512",
+        "baixar_arquivo",
+        "instalar_openset_windows",
+        "main"
+      ]
+    },
+    "kael:scripts\\interpretador_intencao.py": {
+      "mtime": 1798478975.67,
+      "simbolos": [
+        "limpar_fala",
+        "quebrar_comandos_compostos",
+        "dissecar_local",
+        "dissecar_com_llm_fallback",
+        "interpretar_frase"
+      ]
+    },
+    "kael:scripts\\kael_anti_hallucination.py": {
+      "mtime": 1798478975.67,
+      "simbolos": [
+        "detectar_alucinacao",
+        "executar_reflexion",
+        "gerar_com_defesa"
+      ]
+    },
+    "kael:scripts\\kael_apps_router.py": {
+      "mtime": 1798478975.67,
+      "simbolos": [
+        "_ler_json_ttl",
+        "_salvar_json_ttl",
+        "_limpar_estado",
+        "_atualizar_contexto",
+        "executar_acao_aprovada",
+        "_resolver_com_ia_android",
+        "_processar_unico_comando",
+        "_executar_acao_geral_android",
+        "_resolver_projeto_ativo",
+        "interceptar_chat_apps",
+        "rota_apps_android",
+        "rota_fila_pc",
+        "registrar_no_app"
+      ]
+    },
+    "kael:scripts\\kael_chat.py": {
+      "mtime": 1798478975.67,
+      "simbolos": [
+        "snapshot_workspace",
+        "chat_via_api",
+        "chat_via_llama_stream",
+        "run_shell",
+        "read_file_cmd",
+        "extract_best_code_block",
+        "save_code_cmd",
+        "print_help",
+        "main"
+      ]
+    },
+    "kael:scripts\\kael_janela.py": {
+      "mtime": 1798478975.67,
+      "simbolos": [
+        "aguardar_api",
+        "main"
+      ]
+    },
+    "kael:scripts\\kael_viva_voz.py": {
+      "mtime": 1798478975.68,
+      "simbolos": [
+        "_normalizar",
+        "_limpar_para_fala",
+        "falar",
+        "extrair_comando",
+        "enviar_ao_kael",
+        "_amplitude_wav",
+        "_encerrar_gravacao_pendente",
+        "gravar_bloco_wav",
+        "transcrever_wav",
+        "iniciar_vivavoz"
+      ]
+    },
+    "kael:scripts\\kael_voz_assistente.py": {
+      "mtime": 1798478975.68,
+      "simbolos": [
+        "_tem_comando",
+        "_normalizar",
+        "_limpar_para_fala",
+        "falar",
+        "notificar",
+        "ouvir_uma_vez",
+        "extrair_comando",
+        "enviar_ao_kael",
+        "loop_assistente"
+      ]
+    },
+    "kael:scripts\\manutencao_periodica.py": {
+      "mtime": 1798478975.68,
+      "simbolos": [
+        "rotate_backups",
+        "main"
+      ]
+    },
+    "kael:scripts\\memoria_feedback.py": {
+      "mtime": 1798478975.68,
+      "simbolos": [
+        "_carregar",
+        "_salvar",
+        "registrar_execucao",
+        "ranquear_rotas",
+        "sugerir_proximo_passo",
+        "resumo_feedback",
+        "resolver_escopo_contexto"
+      ]
+    },
+    "kael:scripts\\meta_engenheiro.py": {
+      "mtime": 1798478975.68,
+      "simbolos": [
+        "obter_lista_apis_funcionais",
+        "criar_sandbox",
+        "analisar_codigo_com_ia_externa",
+        "aplicar_patches_em_sandbox",
+        "registrar_aprendizado",
+        "meta_engenheiro"
+      ]
+    },
+    "kael:scripts\\otimizador_hardware.py": {
+      "mtime": 1798478975.68,
+      "simbolos": [
+        "_getprop",
+        "diagnosticar_hardware_aparelho",
+        "calcular_perfil_ideal",
+        "otimizar_e_adaptar_aparelho"
+      ]
+    },
+    "kael:scripts\\pacote_pc.py": {
+      "mtime": 1798478975.68,
+      "simbolos": [
+        "should_include",
+        "main"
+      ]
+    },
+    "kael:scripts\\permissoes_kael.py": {
+      "mtime": 1798478975.68,
+      "simbolos": [
+        "_carregar",
+        "_salvar",
+        "solicitar_permissao",
+        "listar_pendentes",
+        "resolver_permissao",
+        "consultar_status",
+        "aguardar_decisao"
+      ]
+    },
+    "kael:scripts\\planejador_autonomo.py": {
+      "mtime": 1798478975.68,
+      "simbolos": [
+        "ler_contexto",
+        "salvar_contexto",
+        "definir_acao_pendente",
+        "limpar_acao_pendente",
+        "_metricas_aparelho",
+        "gerar_pulso_proativo",
+        "executar_pipeline_preparo",
+        "resumo_situacional_compacto",
+        "gerar_servico_luau_knit",
+        "tentar_executar_confirmacao"
+      ]
+    },
+    "kael:scripts\\pulso_proativo.py": {
+      "mtime": 1798478975.68,
+      "simbolos": [
+        "PulsoProativo"
+      ]
+    },
+    "kael:scripts\\pulso_vivo.py": {
+      "mtime": 1798478975.68,
+      "simbolos": [
+        "_coletar_observacao",
+        "registrar_pulso_online",
+        "ler_aviso_online"
+      ]
+    },
+    "kael:scripts\\receptor_lan.py": {
+      "mtime": 1798478975.68,
+      "simbolos": [
+        "ReceptorHandler",
+        "main"
+      ]
+    },
+    "kael:scripts\\rede_local.py": {
+      "mtime": 1798478975.68,
+      "simbolos": [
+        "obter_ip_local",
+        "_ping_ou_porta",
+        "listar_dispositivos_lan"
+      ]
+    },
+    "kael:scripts\\resumo_status.py": {
+      "mtime": 1798478975.68,
+      "simbolos": [
+        "_find_rules_file",
+        "_read_rules",
+        "_read_tasks",
+        "main"
+      ]
+    },
+    "kael:scripts\\skills_kael.py": {
+      "mtime": 1798478975.69,
+      "simbolos": [
+        "carregar_skills",
+        "formatar_skills_kael",
+        "skills_para_prompt"
+      ]
+    },
+    "kael:scripts\\testar_buscas.py": {
+      "mtime": 1798478975.69,
+      "simbolos": []
+    },
+    "kael:scripts\\testar_ias.py": {
+      "mtime": 1798478975.69,
+      "simbolos": [
+        "mascarar_chave",
+        "carregar_configuracoes",
+        "buscar_modelos_da_api",
+        "testar_modelo",
+        "descobrir_e_testar",
+        "salvar_resultados",
+        "verificar_reteste_necessario",
+        "main"
+      ]
+    },
+    "kael:scripts\\testar_todos_plugins_busca.py": {
+      "mtime": 1798478975.69,
+      "simbolos": []
+    },
+    "kael:scripts\\validar_lote_luau.py": {
+      "mtime": 1798478975.69,
+      "simbolos": [
+        "validar_lote_luau"
+      ]
+    },
+    "kael:scripts\\validar_luau.py": {
+      "mtime": 1798478975.69,
+      "simbolos": [
+        "validar_codigo_luau",
+        "main"
+      ]
+    },
+    "kael:scripts\\visao_gamedev.py": {
+      "mtime": 1798478975.69,
+      "simbolos": [
+        "_ler_trecho",
+        "inspecionar_roblox",
+        "inspecionar_godot",
+        "inspecionar_web",
+        "detectar_e_inspecionar",
+        "main"
+      ]
+    },
+    "kael:scripts\\voz_kael.py": {
+      "mtime": 1798478975.69,
+      "simbolos": [
+        "limpar_texto_para_tts",
+        "ouvir",
+        "falar",
+        "main"
+      ]
+    },
+    "kael:skills\\kael_executor.py": {
+      "mtime": 1798478989.17,
+      "simbolos": [
+        "escrever_arquivo",
+        "ler_arquivo",
+        "executar_acao"
+      ]
+    },
+    "kael:skills\\skill_auto_healing.py": {
+      "mtime": 1798478975.69,
+      "simbolos": [
+        "_log",
+        "_porta_responde",
+        "_health_motor",
+        "_encontrar_binario_llama",
+        "_diagnostico_motor",
+        "_matar_zumbis",
+        "_tentar_reiniciar_motor",
+        "_registrar_acao",
+        "curar_motor"
+      ]
+    },
+    "kael:skills\\skill_busca_documentacao.py": {
+      "mtime": 1798478975.69,
+      "simbolos": [
+        "buscar_documentacao"
+      ]
+    },
+    "kael:skills\\skill_cache_semantico.py": {
+      "mtime": 1798478975.7,
+      "simbolos": [
+        "_gerar_hash_semantico",
+        "buscar_no_cache",
+        "salvar_no_cache",
+        "_salvar_cache"
+      ]
+    },
+    "kael:skills\\skill_explorador.py": {
+      "mtime": 1798478975.7,
+      "simbolos": [
+        "registrar_atividade",
+        "tempo_desde_ultima_atividade",
+        "verificar_inatividade",
+        "_carregar_historico",
+        "_salvar_historico",
+        "sugerir_acoes_contextuais",
+        "mini_jogo_exploracao",
+        "estatisticas_aprendizado"
+      ]
+    },
+    "kael:skills\\skill_game_bridge.py": {
+      "mtime": 1798478975.7,
+      "simbolos": [
+        "validar_gdscript",
+        "validar_lua",
+        "criar_template_godot",
+        "criar_template_roblox"
+      ]
+    },
+    "kael:skills\\skill_gerenciamento_bateria.py": {
+      "mtime": 1798478975.7,
+      "simbolos": [
+        "obter_status_bateria",
+        "avaliar_risco"
+      ]
+    },
+    "kael:skills\\skill_godot_bridge.py": {
+      "mtime": 1798478975.7,
+      "simbolos": [
+        "verificar_godot",
+        "listar_projetos",
+        "executar_testes",
+        "validar_project_godot"
+      ]
+    },
+    "kael:skills\\skill_reinforcement.py": {
+      "mtime": 1798478975.7,
+      "simbolos": [
+        "QTable",
+        "classificar_tarefa"
+      ]
+    },
+    "kael:skills\\skill_watchdog.py": {
+      "mtime": 1798478975.7,
+      "simbolos": [
+        "_ler_bateria",
+        "_ler_ram",
+        "_ler_cpu",
+        "verificar_recursos",
+        "pode_executar_tarefa_pesada"
+      ]
+    },
+    "kael:skills\\skill_watchdog_kael.py": {
+      "mtime": 1798478975.7,
+      "simbolos": [
+        "_log",
+        "_api_viva",
+        "_motor_vivo",
+        "_reiniciar_api",
+        "_reiniciar_motor",
+        "_registrar",
+        "curar_tudo",
+        "daemon"
+      ]
+    },
+    "kael:testes\\validacao\\teste_context_compressor.py": {
+      "mtime": 1798478975.71,
+      "simbolos": [
+        "teste_compressao_relevante",
+        "teste_historico_curto"
+      ]
+    },
+    "kael:testes\\validacao\\teste_executor.py": {
+      "mtime": 1798478975.71,
+      "simbolos": [
+        "teste_python_valido",
+        "teste_python_com_entrada",
+        "teste_python_com_erro",
+        "teste_python_timeout",
+        "teste_python_sintaxe_invalida",
+        "teste_python_caminho_bloqueado"
+      ]
+    },
+    "kael:testes\\validacao\\teste_memoria_vetorial.py": {
+      "mtime": 1798478975.71,
+      "simbolos": [
+        "teste_adicionar_e_buscar",
+        "teste_busca_vazia",
+        "teste_listar",
+        "teste_remover"
+      ]
+    },
+    "kael:testes\\validacao\\teste_quality_evaluator.py": {
+      "mtime": 1798478975.71,
+      "simbolos": [
+        "teste_codigo_bom",
+        "teste_codigo_ruim"
+      ]
+    },
+    "kael:testes\\validacao\\teste_validador.py": {
+      "mtime": 1798478975.71,
+      "simbolos": [
+        "teste_python_valido",
+        "teste_python_invalido",
+        "teste_gdscript_valido",
+        "teste_gdscript_sem_move",
+        "teste_lua_valido",
+        "teste_lua_desbalanceado"
+      ]
+    },
+    "kael:tests\\test_agent_core.py": {
+      "mtime": 1798478828.03,
+      "simbolos": [
+        "FakeLLM",
+        "_resp_tools",
+        "_resp_final",
+        "_resp_json",
+        "TestToolCatalog",
+        "TestLLMHelpers",
+        "TestAgentLoop",
+        "TestCompatLegado"
+      ]
+    },
+    "kael:tests\\test_agent_registry.py": {
+      "mtime": 1798478975.71,
+      "simbolos": [
+        "AgentRegistryTests"
+      ]
+    },
+    "kael:tests\\test_attachments.py": {
+      "mtime": 1798478975.72,
+      "simbolos": [
+        "AttachmentTests"
+      ]
+    },
+    "kael:tests\\test_auto_avaliacao.py": {
+      "mtime": 1798478975.72,
+      "simbolos": [
+        "AutoAvaliacaoTests"
+      ]
+    },
+    "kael:tests\\test_autonomous_engine.py": {
+      "mtime": 1798478975.72,
+      "simbolos": [
+        "AutonomousEngineTests"
+      ]
+    },
+    "kael:tests\\test_autonomy_policy.py": {
+      "mtime": 1798478975.72,
+      "simbolos": [
+        "PermissionPolicyTests"
+      ]
+    },
+    "kael:tests\\test_backup_kael.py": {
+      "mtime": 1798478975.72,
+      "simbolos": [
+        "BackupKaelTests"
+      ]
+    },
+    "kael:tests\\test_change_validation.py": {
+      "mtime": 1798478975.72,
+      "simbolos": [
+        "ChangeValidationTests"
+      ]
+    },
+    "kael:tests\\test_chat_history.py": {
+      "mtime": 1798478975.72,
+      "simbolos": [
+        "ChatHistoryTests"
+      ]
+    },
+    "kael:tests\\test_ci_cd_agent.py": {
+      "mtime": 1798478975.72,
+      "simbolos": [
+        "CICDAgentTests"
+      ]
+    },
+    "kael:tests\\test_clientes_simulados.py": {
+      "mtime": 1798478975.72,
+      "simbolos": [
+        "ClientesSimuladosTests"
+      ]
+    },
+    "kael:tests\\test_configuration.py": {
+      "mtime": 1798478975.72,
+      "simbolos": [
+        "ConfigurationTests"
+      ]
+    },
+    "kael:tests\\test_consolidar_memoria.py": {
+      "mtime": 1798478975.72,
+      "simbolos": [
+        "ConsolidarMemoriaTests"
+      ]
+    },
+    "kael:tests\\test_context_compressor.py": {
+      "mtime": 1798478975.72,
+      "simbolos": [
+        "ContextCompressorTests"
+      ]
+    },
+    "kael:tests\\test_context_compressor_class.py": {
+      "mtime": 1798478975.72,
+      "simbolos": [
+        "ContextCompressorTests"
+      ]
+    },
+    "kael:tests\\test_conversation_memory.py": {
+      "mtime": 1798478975.72,
+      "simbolos": [
+        "ConversationMemoryTests"
+      ]
+    },
+    "kael:tests\\test_device_optimizer.py": {
+      "mtime": 1798478975.73,
+      "simbolos": [
+        "DeviceOptimizerTests"
+      ]
+    },
+    "kael:tests\\test_docs_rag.py": {
+      "mtime": 1798478975.73,
+      "simbolos": [
+        "DocsRagTests"
+      ]
+    },
+    "kael:tests\\test_file_download.py": {
+      "mtime": 1798478975.73,
+      "simbolos": [
+        "FakeResponse",
+        "FakeSession",
+        "FileDownloadTests"
+      ]
+    },
+    "kael:tests\\test_game_creation_tools.py": {
+      "mtime": 1798478975.73,
+      "simbolos": [
+        "FakeGameBridge",
+        "FakePluginBridge",
+        "GameCreationToolsTests"
+      ]
+    },
+    "kael:tests\\test_gerador_docs.py": {
+      "mtime": 1798478975.73,
+      "simbolos": [
+        "GeradorDocsTests"
+      ]
+    },
+    "kael:tests\\test_gerador_testes.py": {
+      "mtime": 1798478975.73,
+      "simbolos": [
+        "GeradorTestesTests"
+      ]
+    },
+    "kael:tests\\test_git_manager.py": {
+      "mtime": 1798478975.73,
+      "simbolos": [
+        "GitManagerTests"
+      ]
+    },
+    "kael:tests\\test_github_tools.py": {
+      "mtime": 1798481653.78,
+      "simbolos": [
+        "TestFase10"
+      ]
+    },
+    "kael:tests\\test_godot_runner.py": {
+      "mtime": 1798478975.73,
+      "simbolos": [
+        "GodotRunnerTests"
+      ]
+    },
+    "kael:tests\\test_hybrid_rag.py": {
+      "mtime": 1798478975.73,
+      "simbolos": [
+        "HybridRagTests"
+      ]
+    },
+    "kael:tests\\test_local_file_workspace.py": {
+      "mtime": 1798478975.73,
+      "simbolos": [
+        "LocalFileWorkspaceTests"
+      ]
+    },
+    "kael:tests\\test_memorias_aprendizado.py": {
+      "mtime": 1798478975.73,
+      "simbolos": [
+        "TestMemoriasAprendizado"
+      ]
+    },
+    "kael:tests\\test_memory.py": {
+      "mtime": 1798478975.73,
+      "simbolos": [
+        "KaelMemoryTests"
+      ]
+    },
+    "kael:tests\\test_ollama_client.py": {
+      "mtime": 1798478975.73,
+      "simbolos": [
+        "OllamaClientTests"
+      ]
+    },
+    "kael:tests\\test_pentest_ativo.py": {
+      "mtime": 1798478975.73,
+      "simbolos": [
+        "PentestAtivoTests"
+      ]
+    },
+    "kael:tests\\test_permissions.py": {
+      "mtime": 1798478975.73,
+      "simbolos": [
+        "PermissionFlowTests"
+      ]
+    },
+    "kael:tests\\test_pipeline_engenheiro.py": {
+      "mtime": 1798478975.73,
+      "simbolos": [
+        "PipelineEngenheiroTests"
+      ]
+    },
+    "kael:tests\\test_planner_multistep.py": {
+      "mtime": 1798478975.73,
+      "simbolos": [
+        "PlannerTests"
+      ]
+    },
+    "kael:tests\\test_plugin_bridge.py": {
+      "mtime": 1798478975.74,
+      "simbolos": [
+        "PluginBridgeTests"
+      ]
+    },
+    "kael:tests\\test_project_indexer.py": {
+      "mtime": 1798478975.74,
+      "simbolos": [
+        "ProjectIndexerTests"
+      ]
+    },
+    "kael:tests\\test_rag_chunks.py": {
+      "mtime": 1798478975.74,
+      "simbolos": [
+        "ChunkTests"
+      ]
+    },
+    "kael:tests\\test_reasoning.py": {
+      "mtime": 1798478975.74,
+      "simbolos": [
+        "ReasoningTests"
+      ]
+    },
+    "kael:tests\\test_refatorador.py": {
+      "mtime": 1798478975.74,
+      "simbolos": [
+        "RefatoradorTests"
+      ]
+    },
+    "kael:tests\\test_reflexion_medido.py": {
+      "mtime": 1798478975.74,
+      "simbolos": [
+        "ReflexionMedidoTests"
+      ]
+    },
+    "kael:tests\\test_revisor_multi.py": {
+      "mtime": 1798478975.74,
+      "simbolos": [
+        "RevisorMultiTests"
+      ]
+    },
+    "kael:tests\\test_save_preview.py": {
+      "mtime": 1798478975.74,
+      "simbolos": [
+        "SavePreviewTests"
+      ]
+    },
+    "kael:tests\\test_secrets_vault.py": {
+      "mtime": 1798478975.74,
+      "simbolos": [
+        "SecretsVaultTests"
+      ]
+    },
+    "kael:tests\\test_security_auditor.py": {
+      "mtime": 1798478975.74,
+      "simbolos": [
+        "SecurityAuditorTests"
+      ]
+    },
+    "kael:tests\\test_skill_manager.py": {
+      "mtime": 1798478975.74,
+      "simbolos": [
+        "SkillManagerTests"
+      ]
+    },
+    "kael:tests\\test_task_scheduler.py": {
+      "mtime": 1798478975.74,
+      "simbolos": [
+        "TaskSchedulerTests"
+      ]
+    },
+    "kael:tests\\test_tool_guard.py": {
+      "mtime": 1798478975.74,
+      "simbolos": [
+        "ToolGuardTests"
+      ]
+    },
+    "kael:tests\\test_ui_vision_reviewer.py": {
+      "mtime": 1798478975.74,
+      "simbolos": [
+        "UIVisionReviewerTests"
+      ]
+    },
+    "kael:tests\\test_verifier.py": {
+      "mtime": 1798478975.74,
+      "simbolos": [
+        "VerifierTests"
+      ]
+    },
+    "kael:tools\\__init__.py": {
+      "mtime": 1798478975.74,
+      "simbolos": []
+    },
+    "kael:tools\\cmd_autonomo.py": {
+      "mtime": 1798478975.75,
+      "simbolos": [
+        "autonomo"
+      ]
+    },
+    "kael:tools\\cmd_autonomous.py": {
+      "mtime": 1798478975.75,
+      "simbolos": [
+        "tarefa",
+        "_get_engine",
+        "status_tarefa",
+        "parar_tarefa",
+        "listar_tarefas",
+        "retomar_tarefa"
+      ]
+    },
+    "kael:tools\\cmd_download.py": {
+      "mtime": 1798478975.75,
+      "simbolos": [
+        "_validate",
+        "baixar_arquivo"
+      ]
+    },
+    "kael:tools\\cmd_floating.py": {
+      "mtime": 1798478975.75,
+      "simbolos": [
+        "ver_flutuantes",
+        "limpar_flutuantes"
+      ]
+    },
+    "kael:tools\\cmd_game.py": {
+      "mtime": 1798478975.75,
+      "simbolos": [
+        "ver_jogo",
+        "construir_jogo",
+        "integrar_jogo",
+        "refatorar"
+      ]
+    },
+    "kael:tools\\cmd_godot.py": {
+      "mtime": 1798478975.75,
+      "simbolos": [
+        "validar_godot"
+      ]
+    },
+    "kael:tools\\cmd_organizar.py": {
+      "mtime": 1798478975.75,
+      "simbolos": [
+        "analisar_script",
+        "classificar_script",
+        "cmd_organizar",
+        "cmd_status_organizacao",
+        "cmd_aplicar_organizacao"
+      ]
+    },
+    "kael:tools\\cmd_plugin.py": {
+      "mtime": 1798478975.75,
+      "simbolos": [
+        "_parse_tokens",
+        "cmd_plugin"
+      ]
+    },
+    "kael:tools\\cmd_research.py": {
+      "mtime": 1798478975.75,
+      "simbolos": [
+        "pesquisar_jogos"
+      ]
+    },
+    "kael:tools\\cmd_studio.py": {
+      "mtime": 1798478975.75,
+      "simbolos": [
+        "_bridge",
+        "ping_studio",
+        "pedir_visao",
+        "pedir_print",
+        "studio_status"
+      ]
+    },
+    "kael:tools\\cmd_system.py": {
+      "mtime": 1798478975.75,
+      "simbolos": [
+        "_ok",
+        "status",
+        "teste_conexao",
+        "help_cmd",
+        "gerenciar",
+        "parar"
+      ]
+    },
+    "kael:tools\\cmd_test.py": {
+      "mtime": 1798478975.75,
+      "simbolos": [
+        "register_commands"
+      ]
+    },
+    "kael:tools\\file_download.py": {
+      "mtime": 1798478975.75,
+      "simbolos": [
+        "DownloadError",
+        "_validate_url",
+        "validate_download_request",
+        "download_file"
+      ]
+    },
+    "kael:tools\\floating_detector.py": {
+      "mtime": 1798478975.75,
+      "simbolos": [
+        "FloatingDetector"
+      ]
+    },
+    "kael:tools\\game_bridge.py": {
+      "mtime": 1798478975.75,
+      "simbolos": [
+        "template_save_commands",
+        "GameBridge"
+      ]
+    },
+    "kael:tools\\godot_runner.py": {
+      "mtime": 1798478975.75,
+      "simbolos": [
+        "GodotRunner"
+      ]
+    },
+    "kael:tools\\studio_bridge.py": {
+      "mtime": 1798478975.76,
+      "simbolos": [
+        "KaelContext",
+        "ToolRegistry",
+        "health",
+        "get_historico",
+        "chat",
+        "stream",
+        "proxima_tarefa_compat",
+        "estado_jogo_compat"
+      ]
+    },
+    "kael:tools\\web_research.py": {
+      "mtime": 1798478975.76,
+      "simbolos": [
+        "WebResearch"
+      ]
+    },
+    "kael:ui\\__init__.py": {
+      "mtime": 1798478975.76,
+      "simbolos": []
+    },
+    "kael:web\\dashboard.py": {
+      "mtime": 1798478975.76,
+      "simbolos": [
+        "index",
+        "api_status",
+        "api_export"
+      ]
+    },
+    "kael:web\\dashboard_auth.py": {
+      "mtime": 1798478975.76,
+      "simbolos": [
+        "login_required",
+        "login",
+        "logout",
+        "dashboard",
+        "api_status"
+      ]
+    }
+  }
 }
