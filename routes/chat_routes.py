@@ -650,8 +650,20 @@ def register_chat_routes(app, ns: dict):
                     "temperature": float(temperature or 0.7),
                 }
                 _kael_set_etapa("consultando modelo 8080")
-                response = requests.post("http://127.0.0.1:8080/v1/chat/completions", json=_payload_8080, timeout=25)
-                response.raise_for_status()
+                # Retry: se o motor acabou de acordar, pode não estar pronto
+                _retry_8080 = 2
+                for _attempt_8080 in range(_retry_8080):
+                    try:
+                        response = requests.post("http://127.0.0.1:8080/v1/chat/completions", json=_payload_8080, timeout=25)
+                        response.raise_for_status()
+                        break
+                    except Exception as _exc_8080_retry:
+                        if _attempt_8080 < _retry_8080 - 1:
+                            import time as _time_retry
+                            _time_retry.sleep(3)
+                            kael_sleep_manager.wake_up()
+                        else:
+                            raise
                 _j8080 = response.json()
                 _txt8080 = (_j8080.get("choices") or [{}])[0].get("message", {}).get("content", "")
                 res_data = {"message": {"content": _txt8080}}
