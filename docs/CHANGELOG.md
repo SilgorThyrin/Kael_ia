@@ -1,5 +1,11 @@
 # 📅 Kael IA — Changelog
 
+## 🔧 Fase 10: GitHub + Skills (2026-12-29)
+- ToolCatalog +3 ferramentas (agent/tools_github.py): git_sync (add+commit+push), github_api (buscar_repos/ler_arquivo/listar_releases), instalar_skill (clone publico -> SKILL.md obrigatorio -> auditor de seguranca -> skills/ + registro no chat)
+- Token GitHub: gh auth token (fresco, renovado) -> SecretsVault (fallback); gh na allowlist
+- Skill de terceiros so instala se passar no security_auditor (critico/alto bloqueiam)
+- 10 testes novos (tests/test_github_tools.py), rede mockada — suite 353 OK (1 skip)
+
 ## ⚡ Fase 9.1: Modelo leve no PC (2026-12-29)
 - Padrão local: Qwen3-4B-Instruct-2507 Q4_K_M (2,3 GB) com -ngl 99 e ctx 6144 → ~2 GB de VRAM livre
 - Qwen3-8B permanece sob demanda: garantir_motor(MODELO_PESADO) (perfil antigo -ngl 35 / ctx 4096)

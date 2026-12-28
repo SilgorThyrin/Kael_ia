@@ -26,7 +26,7 @@ def validar_subtask(subtask, project_path=""):
 
 COMANDOS_PERMITIDOS = {
     "python", "python3", "pip", "pip3", "git", "ls", "dir",
-    "cat", "type", "echo", "pwd", "which", "where",
+    "cat", "type", "echo", "pwd", "which", "where", "gh",
 }
 _METACARACTERES_SHELL = (";", "&&", "||", "|", ">", "<", "`", "$(")
 
@@ -60,6 +60,13 @@ class ToolCatalog:
         self._specs = {}
         for spec in self._build_specs():
             self._specs[spec.name] = spec
+        # Fase 10: ferramentas GitHub/skills (aditivo, opcional)
+        try:
+            from agent.tools_github import specs_extras
+            for spec in specs_extras(self):
+                self._specs[spec.name] = spec
+        except Exception:
+            pass
 
     def _resolver_caminho(self, caminho: str) -> str:
         if not caminho or not str(caminho).strip():
